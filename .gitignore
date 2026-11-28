@@ -78,3 +78,4 @@ scripts/cookies/watcher_test_*.json
 scripts/cookies/*.json
 !scripts/cookies/README.md
 !scripts/cookies/archive/**
+scripts/cookies/archive/*.json
