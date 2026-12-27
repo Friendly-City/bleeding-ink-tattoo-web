@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import html as html_lib
 import json
 import re
 import sys
@@ -75,7 +76,18 @@ def parse_caption(html: str) -> str:
     m = re.search(r'<meta\s+property="og:description"\s+content="([^"]+)"', html)
     if not m:
         return ""
-    return re.sub(r"\s+", " ", m.group(1)).strip()[:300]
+    return re.sub(r"\s+", " ", html_lib.unescape(m.group(1))).strip()[:300]
+
+
+def parse_og_image(html: str) -> str | None:
+    for pat in (
+        r'<meta\s+property="og:image"\s+content="([^"]+)"',
+        r'<meta\s+content="([^"]+)"\s+property="og:image"',
+    ):
+        m = re.search(pat, html)
+        if m:
+            return html_lib.unescape(m.group(1))
+    return None
 
 
 async def run_login() -> int:
@@ -165,36 +177,95 @@ async def pull_media(
         saved_count = 0
 
         for kind, shortcode, url in targets:
-            captured: dict[str, bytes] = {}
-
-            async def on_resp(resp):
-                u = resp.url
-                if ("cdninstagram" in u or "fbcdn" in u) and (".jpg" in u or ".webp" in u or "image/" in (resp.headers.get("content-type", ""))):
-                    try:
-                        body = await resp.body()
-                        if len(body) >= 45_000:
-                            captured[u] = body
-                    except Exception:
-                        pass
-
-            listener = lambda r: asyncio.create_task(on_resp(r))
-            page.on("response", listener)
             caption = ""
+            best_bytes: bytes | None = None
             try:
                 await page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                await page.wait_for_timeout(2200)
-                caption = parse_caption(await page.content())
+                await page.wait_for_timeout(1800)
+                page_html = await page.content()
+                caption = parse_caption(page_html)
+
+                # Prefer clean full-resolution DOM images / video posters from the PRIMARY
+                # post/reel container only (ignoring suggested Explore reels further down
+                # the page). Fall back to og:image only if no clean primary HD image exists.
+                dom_urls = await page.evaluate(
+                    """() => {
+                        const out = [];
+                        const firstVideo = document.querySelector('main video, article video, video');
+                        if (firstVideo && firstVideo.poster) out.push(firstVideo.poster);
+
+                        // Scope to the primary post/reel container near the top of the viewport
+                        const primaryRoot =
+                            document.querySelector('article') ||
+                            (firstVideo ? firstVideo.closest('div[role="presentation"], section, main') : null) ||
+                            document.querySelector('main') ||
+                            document;
+
+                        const imgs = [...primaryRoot.querySelectorAll('img[src]')].filter((img) => {
+                            if (img.naturalWidth < 400 || img.naturalHeight < 400) return false;
+                            const rect = img.getBoundingClientRect();
+                            // Must sit inside the primary viewport area, not a suggested reel below
+                            return rect.width >= 200 && rect.top >= -100 && rect.top < 700;
+                        });
+                        imgs.sort((a, b) => (b.naturalWidth * b.naturalHeight) - (a.naturalWidth * a.naturalHeight));
+                        for (const img of imgs.slice(0, 3)) {
+                            if (img.src) out.push(img.src);
+                        }
+                        return out;
+                    }"""
+                )
+                candidate_urls: list[str] = []
+                for u in dom_urls:
+                    if isinstance(u, str) and u not in candidate_urls:
+                        candidate_urls.append(u)
+                og_img = parse_og_image(page_html)
+                if og_img and og_img not in candidate_urls:
+                    candidate_urls.append(og_img)
+
+                best_score = 0
+                for idx_c, img_url in enumerate(candidate_urls):
+                    if not img_url.startswith("http"):
+                        continue
+                    resp = await ctx.request.get(img_url, timeout=15000)
+                    if not resp.ok:
+                        continue
+                    data = await resp.body()
+                    if len(data) < 20_000:
+                        continue
+                    # Penalize og:image fallback slightly so a clean HD DOM image always wins
+                    is_og_fallback = img_url == og_img and idx_c == len(candidate_urls) - 1 and len(candidate_urls) > 1
+                    score = len(data) // (4 if is_og_fallback else 1)
+                    if score > best_score:
+                        best_score = score
+                        best_bytes = data
+                        if not is_og_fallback and len(data) >= 80_000:
+                            break
+
+                # If only a low-res (<60 KB) og:image thumbnail was available and a <video>
+                # element is playing cleanly on screen, capture a crisp video frame directly.
+                if (best_bytes is None or len(best_bytes) < 60_000) and kind == "reel":
+                    try:
+                        vid = page.locator("main video, article video, video").first
+                        if await vid.count() > 0:
+                            await page.evaluate(
+                                """() => {
+                                    const v = document.querySelector('main video, article video, video');
+                                    if (v) { v.muted = true; v.pause(); }
+                                }"""
+                            )
+                            await page.wait_for_timeout(400)
+                            shot = await vid.screenshot(type="jpeg", quality=92)
+                            if len(shot) > (len(best_bytes) if best_bytes else 0):
+                                best_bytes = shot
+                    except Exception:
+                        pass
             except Exception as e:
                 print(f"  [warn] {shortcode} failed: {e}")
-            finally:
-                page.remove_listener("response", listener)
 
-            if not captured:
-                print(f"  [skip] {kind}/{shortcode}: no full-res image captured")
+            if not best_bytes:
+                print(f"  [skip] {kind}/{shortcode}: no canonical image found")
                 continue
 
-            # Pick the highest-resolution (largest byte size) image captured for this post
-            _, best_bytes = max(captured.items(), key=lambda kv: len(kv[1]))
             out_name = f"{kind}_{shortcode}.jpg"
             out_path = staging_dir / out_name
             out_path.write_bytes(best_bytes)

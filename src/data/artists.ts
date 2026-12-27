@@ -15,7 +15,7 @@ export const ARTISTS: Artist[] = [
     role: "Owner · Lead Artist",
     instagram: "ibleedink_600",
     yearsTattooing: undefined, // owner to confirm
-    specialties: ["Custom", "Black & Grey", "Coverups", "Color"],
+    specialties: ["Custom", "Black & Grey", "Coverups", "Color", "Fine Line"],
     bio: "Owner and lead artist at Bleeding Ink. Custom pieces, black & grey realism, coverups, and color work are the focus. Approach is hands-on with every client — bring your idea, leave with ink you actually want to live with.",
     joinedYear: 2024,
     photo: STUDIO_IMAGE,

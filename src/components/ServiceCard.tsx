@@ -30,9 +30,10 @@ export default function ServiceCard({ service }: ServiceCardProps) {
         <img
           src={service.image}
           alt={
-            service.slug === "consultations"
+            service.imageAlt ??
+            (service.slug === "consultations"
               ? "Isiah Jackson inside the Bleeding Ink studio at Johnstown Galleria"
-              : `${service.name} — tattoo concept illustration`
+              : `${service.name} by Bleeding Ink Tattooing`)
           }
           width={512}
           height={512}

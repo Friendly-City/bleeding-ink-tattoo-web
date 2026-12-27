@@ -19,7 +19,8 @@ export const SERVICES: Service[] = [
       "Every custom tattoo starts with a free consultation. We'll talk through placement, size, style, and budget, then sketch and refine before any ink goes down. Most custom work needs 2–4 hours per session.",
     startingPrice: "From $150",
     duration: "2–4 hr / session",
-    image: "/images/generated/service-custom.jpg",
+    image: "/images/portfolio/isiah/cherub-skeleton-hand.jpg",
+    imageAlt: "Custom black-and-grey hand tattoo by Isiah Jackson at Bleeding Ink",
   },
   {
     slug: "coverups",
@@ -30,7 +31,8 @@ export const SERVICES: Service[] = [
       "Coverups require a careful eye — color, density, and placement all matter. Some coverups can be done in one session; others benefit from laser lightening first. Consultation is free; we'll tell you upfront what's realistic.",
     startingPrice: "From $250",
     duration: "Usually 1 session",
-    image: "/images/generated/service-coverup.jpg",
+    image: "/images/portfolio/isiah/skull-hand-piece.jpg",
+    imageAlt: "Heavy blackwork skull hand coverup tattoo by Isiah Jackson",
   },
   {
     slug: "color-work",
@@ -39,7 +41,8 @@ export const SERVICES: Service[] = [
       "Saturated, long-lasting color. We work in a range of palettes — bold full-color pieces, crimson florals, traditional Americana — whatever fits the design.",
     startingPrice: "From $180",
     duration: "Varies by piece",
-    image: "/images/generated/service-color.jpg",
+    image: "/images/portfolio/isiah/roses-forearm.jpg",
+    imageAlt: "Vibrant crimson roses forearm color tattoo by Isiah Jackson",
   },
   {
     slug: "consultations",
@@ -50,6 +53,7 @@ export const SERVICES: Service[] = [
     startingPrice: "Always free",
     duration: "15–30 min",
     image: STUDIO_IMAGE,
+    imageAlt: "Isiah Jackson inside the Bleeding Ink studio at Johnstown Galleria",
   },
 ];
 

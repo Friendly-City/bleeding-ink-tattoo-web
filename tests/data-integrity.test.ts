@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ARTISTS } from "@/data/artists";
 import { PORTFOLIO } from "@/data/portfolio";
 import { SERVICES } from "@/data/services";
+import { FALLBACK_INSTAGRAM_POSTS } from "@/lib/instagram";
 import { OG_IMAGE, STUDIO_IMAGE } from "@/lib/constants";
 import sitemap from "@/app/sitemap";
 
@@ -45,7 +46,7 @@ describe("Static asset & data integrity", () => {
     }
   });
 
-  it("every SERVICES image and ARTISTS photo exists on disk", () => {
+  it("every SERVICES image, ARTISTS photo, and FALLBACK_INSTAGRAM_POSTS image exists on disk", () => {
     for (const svc of SERVICES) {
       if (svc.image) {
         expect(publicFileExists(svc.image), `Missing service image: ${svc.image}`).toBe(true);
@@ -55,6 +56,9 @@ describe("Static asset & data integrity", () => {
       if (artist.photo) {
         expect(publicFileExists(artist.photo), `Missing artist photo: ${artist.photo}`).toBe(true);
       }
+    }
+    for (const post of FALLBACK_INSTAGRAM_POSTS) {
+      expect(publicFileExists(post.image), `Missing IG fallback image: ${post.image}`).toBe(true);
     }
   });
 

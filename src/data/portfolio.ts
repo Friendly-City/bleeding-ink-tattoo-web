@@ -1,14 +1,70 @@
 /**
  * Portfolio pieces — verified real work from Isiah Jackson (@ibleedink_600),
- * authorized for site display 2026-08-19.
+ * authorized for site display and refreshed with Nov/Dec 2026 pieces.
  *
  * Every entry's title, style, placement, and description matches the actual
- * cropped photograph stored in /public/images/portfolio/isiah/.
+ * clean-cropped photograph stored in /public/images/portfolio/isiah/.
  */
 
 import type { PortfolioPiece } from "@/types";
 
 export const PORTFOLIO: PortfolioPiece[] = [
+  {
+    id: "isiah-leopard-sleeve",
+    title: "Prowling Leopard Realism Sleeve",
+    style: "Black & Grey",
+    artist: "isiah-jackson",
+    description:
+      "Full upper-arm black-and-grey realism sleeve pairing a detailed leopard portrait and outstretched claws with organic rosette spot shading.",
+    placement: "Upper arm",
+    sizeInches: "6×12",
+    imageUrl: "/images/portfolio/isiah/leopard-sleeve.jpg",
+    instagramUrl: "https://www.instagram.com/reel/DgD_-VWNej0/",
+    svgStyle: "snake",
+    accent: "#8A8A8A",
+  },
+  {
+    id: "isiah-joker-mask-leg",
+    title: "Joker Dual-Mask Portrait",
+    style: "Color",
+    artist: "isiah-jackson",
+    description:
+      "Expressive full-color dual Joker portrait featuring painted clown makeup, teal and crimson accents, and script detailing down the thigh.",
+    placement: "Thigh",
+    sizeInches: "6×10",
+    imageUrl: "/images/portfolio/isiah/joker-mask-leg.jpg",
+    instagramUrl: "https://www.instagram.com/reel/DgnWmWNx6nL/",
+    svgStyle: "flame",
+    accent: "#E63946",
+  },
+  {
+    id: "isiah-pinhead-coverup-forearm",
+    title: "Hellraiser Coverup Sleeve",
+    style: "Coverup",
+    artist: "isiah-jackson",
+    description:
+      "Heavy black-and-grey horror coverup sleeve centered on Pinhead with deep shadow packing and fine gridwork built to conceal older ink underneath.",
+    placement: "Forearm",
+    sizeInches: "5×10",
+    imageUrl: "/images/portfolio/isiah/pinhead-coverup-forearm.jpg",
+    instagramUrl: "https://www.instagram.com/reel/DgnXon5xy5_/",
+    svgStyle: "skull",
+    accent: "#8B0000",
+  },
+  {
+    id: "isiah-floral-lilies-fineline",
+    title: "Botanical Lilies Forearm",
+    style: "Fine Line",
+    artist: "isiah-jackson",
+    description:
+      "Flowing cluster of custom fine-line lilies with delicate pepper shading and botanical petal texture wrapping naturally along the forearm.",
+    placement: "Forearm",
+    sizeInches: "4×9",
+    imageUrl: "/images/portfolio/isiah/floral-lilies-fineline.jpg",
+    instagramUrl: "https://www.instagram.com/reel/DgUEwYUNV1e/",
+    svgStyle: "rose",
+    accent: "#C9A84C",
+  },
   {
     id: "isiah-nosferatu-forearm",
     title: "Nosferatu Horror Portrait",
@@ -22,6 +78,62 @@ export const PORTFOLIO: PortfolioPiece[] = [
     instagramUrl: "https://www.instagram.com/reel/DbwCcvsJfMp/",
     svgStyle: "skull",
     accent: "#8B0000",
+  },
+  {
+    id: "isiah-cherub-skeleton-hand",
+    title: "Truly Blessed Hand Piece",
+    style: "Black & Grey",
+    artist: "isiah-jackson",
+    description:
+      "Custom black-and-grey full hand composition combining a sleeping cherub portrait, script lettering, rolled currency, and skeletal finger work.",
+    placement: "Hand",
+    sizeInches: "5×7",
+    imageUrl: "/images/portfolio/isiah/cherub-skeleton-hand.jpg",
+    instagramUrl: "https://www.instagram.com/reel/DgUD-y3toFP/",
+    svgStyle: "skull",
+    accent: "#8A8A8A",
+  },
+  {
+    id: "isiah-swallow-neck",
+    title: "Flight Swallow Neck Piece",
+    style: "Blackwork",
+    artist: "isiah-jackson",
+    description:
+      "Crisp blackwork swallow positioned cleanly along the side of the neck with feathered wing detail and sweeping tail lines.",
+    placement: "Neck",
+    sizeInches: "3×4",
+    imageUrl: "/images/portfolio/isiah/swallow-neck.jpg",
+    instagramUrl: "https://www.instagram.com/reel/Df01EoGtSWc/",
+    svgStyle: "phoenix",
+    accent: "#F5F1E8",
+  },
+  {
+    id: "isiah-sleeping-cat-fineline",
+    title: "Sleeping Cat Fine-Line Piece",
+    style: "Fine Line",
+    artist: "isiah-jackson",
+    description:
+      "Minimalist single-needle fine-line curled sleeping cat with delicate whiskers and a tiny floating heart on the inner forearm.",
+    placement: "Forearm",
+    sizeInches: "3×2",
+    imageUrl: "/images/portfolio/isiah/sleeping-cat-fineline.jpg",
+    instagramUrl: "https://www.instagram.com/reel/DgUF0-5BZ7L/",
+    svgStyle: "moon",
+    accent: "#C9A84C",
+  },
+  {
+    id: "isiah-memorial-paw-dotwork",
+    title: "Stippled Memorial Paw Print",
+    style: "Blackwork",
+    artist: "isiah-jackson",
+    description:
+      "True-to-life pet memorial paw print rendered in crisp dotwork stippling to preserve natural ink-pad texture on the lower leg.",
+    placement: "Ankle",
+    sizeInches: "3×3",
+    imageUrl: "/images/portfolio/isiah/memorial-paw-dotwork.jpg",
+    instagramUrl: "https://www.instagram.com/reel/Df3XsoJo500/",
+    svgStyle: "compass",
+    accent: "#F5F1E8",
   },
   {
     id: "isiah-mummies-upper-arm",

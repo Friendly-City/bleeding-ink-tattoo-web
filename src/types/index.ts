@@ -36,6 +36,7 @@ export interface Service {
   startingPrice?: string;
   duration?: string;
   image?: string;
+  imageAlt?: string;
 }
 
 export interface FAQ {

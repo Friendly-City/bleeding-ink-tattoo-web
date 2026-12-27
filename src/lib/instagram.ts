@@ -10,7 +10,6 @@
  * home page never breaks.
  */
 
-import { STUDIO_IMAGE } from "@/lib/constants";
 import { readServerEnv } from "@/lib/email";
 
 export interface InstagramPost {
@@ -25,23 +24,30 @@ export const FALLBACK_INSTAGRAM_POSTS: InstagramPost[] = [
   {
     id: "DbwCcvsJfMp",
     image: "/images/portfolio/isiah/nosferatu-forearm.jpg",
-    caption: "Black-and-grey Nosferatu forearm portrait",
+    caption: "Black-and-grey Nosferatu horror forearm portrait",
     style: "Black & Grey",
     href: "https://www.instagram.com/reel/DbwCcvsJfMp/",
   },
   {
-    id: "Db4ouQDh_mB",
-    image: STUDIO_IMAGE,
-    caption: "Behind the chair inside Bleeding Ink at the Johnstown Galleria",
-    style: "The Studio",
-    href: "https://www.instagram.com/reel/Db4ouQDh_mB/",
+    id: "Df01EoGtSWc",
+    image: "/images/portfolio/isiah/swallow-neck.jpg",
+    caption: "Crisp blackwork swallow behind the ear",
+    style: "Blackwork",
+    href: "https://www.instagram.com/reel/Df01EoGtSWc/",
   },
   {
-    id: "Dbwo6UrxaMd",
-    image: "/images/portfolio/isiah/mummies-upper-arm.jpg",
-    caption: "See No Evil mummies upper-arm composition",
-    style: "Black & Grey",
-    href: "https://www.instagram.com/reel/Dbwo6UrxaMd/",
+    id: "DgUF0-5BZ7L",
+    image: "/images/portfolio/isiah/sleeping-cat-fineline.jpg",
+    caption: "Fine-line sleeping cat forearm piece",
+    style: "Fine Line",
+    href: "https://www.instagram.com/reel/DgUF0-5BZ7L/",
+  },
+  {
+    id: "Df3XsoJo500",
+    image: "/images/portfolio/isiah/memorial-paw-dotwork.jpg",
+    caption: "Stippled dotwork memorial paw print",
+    style: "Blackwork",
+    href: "https://www.instagram.com/reel/Df3XsoJo500/",
   },
   {
     id: "DboD1JlRD1X",
@@ -51,18 +57,11 @@ export const FALLBACK_INSTAGRAM_POSTS: InstagramPost[] = [
     href: "https://www.instagram.com/reel/DboD1JlRD1X/",
   },
   {
-    id: "DbxUqMCxU5l",
-    image: "/images/portfolio/isiah/roses-forearm.jpg",
-    caption: "Crimson roses and heart vine forearm work",
-    style: "Color",
-    href: "https://www.instagram.com/reel/DbxUqMCxU5l/",
-  },
-  {
-    id: "DcKnY34x1qH",
-    image: "/images/portfolio/isiah/bats-forearm.jpg",
-    caption: "Night flight bats blackwork forearm piece",
+    id: "DbxWBsfx-R6",
+    image: "/images/portfolio/isiah/gothic-cathedral-arm.jpg",
+    caption: "Gothic cathedral spires blackwork upper-arm piece",
     style: "Blackwork",
-    href: "https://www.instagram.com/reel/DcKnY34x1qH/",
+    href: "https://www.instagram.com/reel/DbxWBsfx-R6/",
   },
 ];
 
