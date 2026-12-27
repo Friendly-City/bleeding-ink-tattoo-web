@@ -7,6 +7,7 @@ import { BLEED_RED, BONE_WHITE, INK_BLACK } from "@/lib/constants";
 import { getArtist } from "@/data/artists";
 import type { PortfolioPiece } from "@/types";
 import TattooSVG from "./TattooSVG";
+import OptimizedPhoto from "./OptimizedPhoto";
 
 interface PortfolioCardProps {
   piece: PortfolioPiece;
@@ -23,8 +24,7 @@ export default function PortfolioCard({ piece, onOpen }: PortfolioCardProps) {
   const artistName = getArtist(piece.artist)?.name ?? "Bleeding Ink";
 
   const imageNode = piece.imageUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <OptimizedPhoto
       src={piece.imageUrl}
       alt={`${piece.title} — ${piece.style} tattoo on ${piece.placement.toLowerCase()} by ${artistName}`}
       width={900}

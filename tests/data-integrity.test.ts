@@ -6,6 +6,7 @@ import { PORTFOLIO } from "@/data/portfolio";
 import { SERVICES } from "@/data/services";
 import { FALLBACK_INSTAGRAM_POSTS } from "@/lib/instagram";
 import { OG_IMAGE, STUDIO_IMAGE } from "@/lib/constants";
+import { toLocalWebpPath } from "@/components/OptimizedPhoto";
 import sitemap from "@/app/sitemap";
 
 const PUBLIC_DIR = path.resolve(__dirname, "../public");
@@ -70,6 +71,44 @@ describe("Static asset & data integrity", () => {
         expect(img.endsWith(".png"), `Sitemap OG image should be raster PNG: ${img}`).toBe(true);
         expect(publicFileExists(img), `Missing sitemap image: ${img}`).toBe(true);
       }
+    }
+  });
+
+  it("rewrites only relative local /images/ raster paths to .webp", () => {
+    expect(toLocalWebpPath("/images/portfolio/isiah/leopard-sleeve.jpg")).toBe(
+      "/images/portfolio/isiah/leopard-sleeve.webp"
+    );
+    expect(toLocalWebpPath("/images/portfolio/isiah/piece.JPEG")).toBe(
+      "/images/portfolio/isiah/piece.webp"
+    );
+    expect(toLocalWebpPath("/images/portfolio/isiah/piece.PNG")).toBe(
+      "/images/portfolio/isiah/piece.webp"
+    );
+    expect(toLocalWebpPath("https://cdn.behold.pictures/a.jpg")).toBeNull();
+    expect(toLocalWebpPath("http://example.com/images/a.jpg")).toBeNull();
+    expect(toLocalWebpPath("data:image/jpeg;base64,abc")).toBeNull();
+    expect(toLocalWebpPath("/images/foo.webp")).toBeNull();
+    expect(toLocalWebpPath("/images/foo.svg")).toBeNull();
+    expect(toLocalWebpPath("/icons/logo.png")).toBeNull();
+  });
+
+  it("every local .jpg in PORTFOLIO, SERVICES, ARTISTS, and FALLBACK_INSTAGRAM_POSTS has a .webp companion on disk", () => {
+    const candidates: string[] = [
+      STUDIO_IMAGE,
+      ...PORTFOLIO.map((p) => p.imageUrl).filter((u): u is string => Boolean(u)),
+      ...SERVICES.map((s) => s.image).filter((u): u is string => Boolean(u)),
+      ...ARTISTS.map((a) => a.photo).filter((u): u is string => Boolean(u)),
+      ...FALLBACK_INSTAGRAM_POSTS.map((p) => p.image),
+    ];
+
+    const localJpgs = Array.from(
+      new Set(candidates.filter((src) => src.startsWith("/images/") && /\.jpg$/i.test(src)))
+    );
+
+    expect(localJpgs.length).toBeGreaterThanOrEqual(16);
+    for (const jpg of localJpgs) {
+      const webp = jpg.replace(/\.jpg$/i, ".webp");
+      expect(publicFileExists(webp), `Missing WebP companion for ${jpg}: ${webp}`).toBe(true);
     }
   });
 });

@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { BLEED_RED, BONE_WHITE, INK_BLACK } from "@/lib/constants";
 import type { Service } from "@/types";
+import OptimizedPhoto from "./OptimizedPhoto";
 
 interface ServiceCardProps {
   service: Service;
@@ -26,8 +27,7 @@ export default function ServiceCard({ service }: ServiceCardProps) {
       }}
     >
       {service.image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <OptimizedPhoto
           src={service.image}
           alt={
             service.imageAlt ??

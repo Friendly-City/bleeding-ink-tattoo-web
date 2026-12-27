@@ -8,6 +8,7 @@
 
 import { BONE_WHITE, BLEED_RED_BRIGHT, INK_BLACK, SHOP } from "@/lib/constants";
 import { fetchInstagramPosts } from "@/lib/instagram";
+import OptimizedPhoto from "./OptimizedPhoto";
 
 export default async function InstagramFeed() {
   const { posts } = await fetchInstagramPosts(6);
@@ -75,8 +76,7 @@ export default async function InstagramFeed() {
             }}
             aria-label={`Instagram post: ${post.caption}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <OptimizedPhoto
               src={post.image}
               alt={post.caption}
               width={900}

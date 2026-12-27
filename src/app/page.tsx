@@ -32,6 +32,7 @@ import SectionHeading from "@/components/SectionHeading";
 import ServiceCard from "@/components/ServiceCard";
 import InstagramFeed from "@/components/InstagramFeed";
 import PortfolioCard from "@/components/PortfolioCard";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
 import { ARTISTS } from "@/data/artists";
 import { SERVICES } from "@/data/services";
 import { PORTFOLIO } from "@/data/portfolio";
@@ -133,8 +134,7 @@ export default function HomePage() {
                 }}
               >
                 {artist.photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <OptimizedPhoto
                     src={artist.photo}
                     alt={`${artist.name} in the studio`}
                     width={72}

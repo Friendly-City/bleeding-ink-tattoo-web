@@ -11,6 +11,7 @@ import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PortfolioCard from "@/components/PortfolioCard";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
 import { ARTISTS, getArtist } from "@/data/artists";
 import { PORTFOLIO } from "@/data/portfolio";
 import { BLEED_RED_BRIGHT, INK_BLACK, SHOP, SITE_URL } from "@/lib/constants";
@@ -82,8 +83,7 @@ export default async function ArtistDetailPage({ params }: PageProps) {
           {/* Bio + photo */}
           <div>
             {artist.photo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <OptimizedPhoto
                 src={artist.photo}
                 alt={`${artist.name} inside the Bleeding Ink studio`}
                 width={960}
