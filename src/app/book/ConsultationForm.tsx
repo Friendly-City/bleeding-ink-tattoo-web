@@ -12,7 +12,6 @@
  */
 
 import { useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { useSearchParams } from "next/navigation";
 import {
   BLEED_RED,
   BLEED_RED_BRIGHT,
@@ -128,37 +127,52 @@ async function compressImageFile(file: File): Promise<File> {
   });
 }
 
+function subscribeQuery(listener: () => void): () => void {
+  window.addEventListener("popstate", listener);
+  return () => window.removeEventListener("popstate", listener);
+}
+
+function getQuerySnapshot(): string {
+  return window.location.search;
+}
+
 export default function ConsultationForm() {
-  const searchParams = useSearchParams();
+  const queryString = useSyncExternalStore(subscribeQuery, getQuerySnapshot, () => "");
+  const searchParams = new URLSearchParams(queryString);
   const paramArtist = searchParams.get("artist") ?? "";
   const paramStyle = searchParams.get("style") ?? "";
   const paramService = searchParams.get("service") ?? "";
   const paramRef = searchParams.get("ref") ?? "";
 
-  const initialCoverup =
+  const paramCoverup =
     paramService.toLowerCase() === "coverups" || paramStyle.toLowerCase() === "coverup";
-  const initialArtist = VALID_ARTISTS.has(paramArtist) ? paramArtist : "no-preference";
+  const paramValidArtist = VALID_ARTISTS.has(paramArtist) ? paramArtist : "";
   const initialRefLabel = [paramRef, paramStyle].filter(Boolean).join(" · ");
+  const paramSeedIdea = paramRef
+    ? `Interested in a ${paramStyle ? `${paramStyle} ` : ""}piece inspired by "${paramRef}". `
+    : paramService === "coverups"
+      ? "Looking for a coverup consultation for an existing tattoo. "
+      : "";
 
   const defaultFields = (): DraftFields => ({
     name: "",
     phone: "",
     email: "",
     instagram: "",
-    idea: paramRef
-      ? `Interested in a ${paramStyle ? `${paramStyle} ` : ""}piece inspired by "${paramRef}". `
-      : paramService === "coverups"
-        ? "Looking for a coverup consultation for an existing tattoo. "
-        : "",
+    idea: "",
     size: "",
     placement: "",
     dates: "",
-    artist: initialArtist,
+    artist: "no-preference",
     firstTattoo: "no",
-    isCoverup: initialCoverup,
+    isCoverup: false,
   });
 
   const [fields, setFields] = useState<DraftFields>(defaultFields);
+  const [touched, setTouched] = useState<{ artist?: boolean; idea?: boolean; isCoverup?: boolean }>({});
+  const effectiveArtist = touched.artist ? fields.artist : paramValidArtist || fields.artist;
+  const effectiveIdea = touched.idea ? fields.idea : fields.idea || paramSeedIdea;
+  const effectiveCoverup = touched.isCoverup ? fields.isCoverup : paramCoverup || fields.isCoverup;
   const [photos, setPhotos] = useState<CompressedPhoto[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [dismissedDraftBanner, setDismissedDraftBanner] = useState(false);
@@ -180,6 +194,9 @@ export default function ConsultationForm() {
     fields.phone === "";
 
   function updateField<K extends keyof DraftFields>(key: K, value: DraftFields[K]) {
+    if (key === "artist" || key === "idea" || key === "isCoverup") {
+      setTouched((prev) => ({ ...prev, [key]: true }));
+    }
     setFields((prev) => {
       const next = { ...prev, [key]: value };
       saveDraftStorage(next);
@@ -191,6 +208,7 @@ export default function ConsultationForm() {
     if (!savedDraftJson) return;
     try {
       const parsed = JSON.parse(savedDraftJson) as Partial<DraftFields>;
+      setTouched({ artist: true, idea: true, isCoverup: true });
       setFields((prev) => ({
         ...prev,
         ...parsed,
@@ -205,6 +223,7 @@ export default function ConsultationForm() {
 
   function clearDraft() {
     saveDraftStorage(null);
+    setTouched({ artist: true, idea: true, isCoverup: true });
     setFields(defaultFields());
     photos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
     setPhotos([]);
@@ -262,7 +281,9 @@ export default function ConsultationForm() {
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    formData.set("isCoverup", fields.isCoverup ? "yes" : "no");
+    formData.set("isCoverup", effectiveCoverup ? "yes" : "no");
+    formData.set("artist", effectiveArtist);
+    formData.set("idea", effectiveIdea);
     if (initialRefLabel) {
       formData.set("referencePiece", initialRefLabel);
     }
@@ -489,8 +510,8 @@ export default function ConsultationForm() {
           alignItems: "flex-start",
           gap: 12,
           padding: "14px 16px",
-          background: fields.isCoverup ? "rgba(230, 57, 70, 0.12)" : "rgba(245, 241, 232, 0.04)",
-          border: `1px solid ${fields.isCoverup ? BLEED_RED_BRIGHT : "rgba(245, 241, 232, 0.16)"}`,
+          background: effectiveCoverup ? "rgba(230, 57, 70, 0.12)" : "rgba(245, 241, 232, 0.04)",
+          border: `1px solid ${effectiveCoverup ? BLEED_RED_BRIGHT : "rgba(245, 241, 232, 0.16)"}`,
           cursor: "pointer",
         }}
       >
@@ -498,7 +519,7 @@ export default function ConsultationForm() {
           type="checkbox"
           name="isCoverup"
           value="yes"
-          checked={fields.isCoverup}
+          checked={effectiveCoverup}
           onChange={(e) => updateField("isCoverup", e.target.checked)}
           style={{ width: 18, height: 18, marginTop: 2, accentColor: BLEED_RED_BRIGHT }}
         />
@@ -515,7 +536,7 @@ export default function ConsultationForm() {
         name="idea"
         required
         placeholder="What do you want? Describe the design, style, coverup details, or reference ideas. Even rough concepts are great."
-        value={fields.idea}
+        value={effectiveIdea}
         onChange={(v) => updateField("idea", v)}
       />
 
@@ -524,7 +545,7 @@ export default function ConsultationForm() {
         style={{
           padding: 16,
           background: "rgba(245, 241, 232, 0.04)",
-          border: `1px dashed ${fields.isCoverup ? BLEED_RED_BRIGHT : "rgba(245, 241, 232, 0.28)"}`,
+          border: `1px dashed ${effectiveCoverup ? BLEED_RED_BRIGHT : "rgba(245, 241, 232, 0.28)"}`,
         }}
       >
         <div
@@ -538,14 +559,14 @@ export default function ConsultationForm() {
           }}
         >
           <span style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: BONE_WHITE }}>
-            {fields.isCoverup ? "Existing tattoo & inspiration photos" : "Reference photos (optional)"}
+            {effectiveCoverup ? "Existing tattoo & inspiration photos" : "Reference photos (optional)"}
           </span>
           <span style={{ fontSize: 12, opacity: 0.7, color: BONE_WHITE }}>
             {photos.length}/{MAX_PHOTOS} attached · JPG/PNG/WebP
           </span>
         </div>
         <p style={{ fontSize: 13, opacity: 0.75, margin: "0 0 12px", lineHeight: 1.5, color: BONE_WHITE }}>
-          {fields.isCoverup
+          {effectiveCoverup
             ? "Upload a well-lit, in-focus photo of your old tattoo (plus 1–2 style references)."
             : "Attach up to 3 reference images or placement photos — compressed automatically before sending."}
         </p>
@@ -666,7 +687,7 @@ export default function ConsultationForm() {
         <FieldSelect
           label="Artist preference"
           name="artist"
-          value={fields.artist}
+          value={effectiveArtist}
           onChange={(v) => updateField("artist", v)}
           options={[
             { value: "no-preference", label: "No preference — match me" },
@@ -712,7 +733,7 @@ export default function ConsultationForm() {
           {pending ? "Sending..." : "Send Consultation Request"}
         </button>
 
-        {(fields.name || fields.idea || photos.length > 0) && (
+        {(fields.name || effectiveIdea || photos.length > 0) && (
           <button
             type="button"
             onClick={clearDraft}

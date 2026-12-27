@@ -5,7 +5,6 @@
  * URL query param sync, and accessible full-res PortfolioLightbox.
  */
 
-import { Suspense } from "react";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -75,15 +74,7 @@ export default function PortfolioPage() {
           >
             A curated selection of recent work across our core styles. Tap any photo to inspect detail or filter by style — every piece shown was inked in-studio at the Johnstown Galleria.
           </p>
-          <Suspense
-            fallback={
-              <p style={{ textAlign: "center", color: BONE_WHITE, opacity: 0.7, padding: "40px 0" }}>
-                Loading portfolio…
-              </p>
-            }
-          >
-            <PortfolioGrid />
-          </Suspense>
+          <PortfolioGrid />
         </div>
       </section>
 

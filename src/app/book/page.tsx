@@ -6,7 +6,6 @@
  * booking tab once NEXT_PUBLIC_GLOSSGENIUS_URL is configured.
  */
 
-import { Suspense } from "react";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -96,15 +95,7 @@ export default function BookPage() {
               The more detail — style, size, placement, reference or coverup photos — the faster we can give you an accurate reply.
             </p>
             <GlossGeniusEmbed bookingUrl={glossGeniusUrl}>
-              <Suspense
-                fallback={
-                  <p style={{ color: BONE_WHITE, opacity: 0.75, padding: "24px 0" }}>
-                    Loading consultation form…
-                  </p>
-                }
-              >
-                <ConsultationForm />
-              </Suspense>
+              <ConsultationForm />
             </GlossGeniusEmbed>
           </div>
 

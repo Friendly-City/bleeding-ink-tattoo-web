@@ -3,36 +3,50 @@
 /**
  * PortfolioGrid — style + artist filterable portfolio grid with URL query sync
  * (?style=...&artist=...) and full-resolution PortfolioLightbox.
+ *
+ * Uses useSyncExternalStore over window.location.search so static SSR HTML renders
+ * all portfolio cards immediately (optimal SEO & LCP, no Suspense fallback flash)
+ * while still honoring shared URLs like /portfolio?style=Coverup on the client.
  */
 
-import { useCallback, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { PORTFOLIO, PORTFOLIO_ARTISTS, PORTFOLIO_STYLES } from "@/data/portfolio";
 import { getArtist } from "@/data/artists";
 import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE } from "@/lib/constants";
 import PortfolioCard from "./PortfolioCard";
 import PortfolioLightbox from "./PortfolioLightbox";
 
+const urlListeners = new Set<() => void>();
+
+function subscribeSearch(listener: () => void): () => void {
+  urlListeners.add(listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    urlListeners.delete(listener);
+    window.removeEventListener("popstate", listener);
+  };
+}
+
+function getSearchSnapshot(): string {
+  return window.location.search;
+}
+
 export default function PortfolioGrid() {
-  const searchParams = useSearchParams();
-
-  const initialStyle = (() => {
-    const param = searchParams.get("style");
-    if (!param) return null;
-    return PORTFOLIO_STYLES.find((s) => s.toLowerCase() === param.toLowerCase()) ?? null;
-  })();
-
-  const initialArtist = (() => {
-    const param = searchParams.get("artist");
-    if (!param) return null;
-    return PORTFOLIO_ARTISTS.find((a) => a === param) ?? null;
-  })();
-
-  const [styleFilter, setStyleFilter] = useState<string | null>(initialStyle);
-  const [artistFilter, setArtistFilter] = useState<string | null>(initialArtist);
+  const search = useSyncExternalStore(subscribeSearch, getSearchSnapshot, () => "");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const syncUrl = useCallback((nextStyle: string | null, nextArtist: string | null) => {
+  const params = new URLSearchParams(search);
+  const rawStyle = params.get("style");
+  const rawArtist = params.get("artist");
+
+  const styleFilter = rawStyle
+    ? PORTFOLIO_STYLES.find((s) => s.toLowerCase() === rawStyle.toLowerCase()) ?? null
+    : null;
+  const artistFilter = rawArtist
+    ? PORTFOLIO_ARTISTS.find((a) => a === rawArtist) ?? null
+    : null;
+
+  const updateUrl = useCallback((nextStyle: string | null, nextArtist: string | null) => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     if (nextStyle) url.searchParams.set("style", nextStyle);
@@ -40,18 +54,17 @@ export default function PortfolioGrid() {
     if (nextArtist) url.searchParams.set("artist", nextArtist);
     else url.searchParams.delete("artist");
     window.history.replaceState({}, "", url.pathname + url.search);
+    urlListeners.forEach((fn) => fn());
   }, []);
 
   const selectStyle = (next: string | null) => {
-    setStyleFilter(next);
     setLightboxIndex(null);
-    syncUrl(next, artistFilter);
+    updateUrl(next, artistFilter);
   };
 
   const selectArtist = (next: string | null) => {
-    setArtistFilter(next);
     setLightboxIndex(null);
-    syncUrl(styleFilter, next);
+    updateUrl(styleFilter, next);
   };
 
   const visible = PORTFOLIO.filter((p) => {
