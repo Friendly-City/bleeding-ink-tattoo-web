@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { ARTISTS } from "@/data/artists";
 import { PORTFOLIO } from "@/data/portfolio";
 import { SERVICES } from "@/data/services";
+import { GUIDES, getGuide } from "@/data/guides";
 import { FALLBACK_INSTAGRAM_POSTS } from "@/lib/instagram";
-import { OG_IMAGE, STUDIO_IMAGE } from "@/lib/constants";
+import { OG_IMAGE, SITE_URL, STUDIO_IMAGE } from "@/lib/constants";
 import { toLocalWebpPath } from "@/components/OptimizedPhoto";
 import sitemap from "@/app/sitemap";
 
@@ -110,6 +111,45 @@ describe("Static asset & data integrity", () => {
     for (const asset of localAssets) {
       const webp = toLocalWebpPath(asset)!;
       expect(publicFileExists(webp), `Missing WebP companion for ${asset}: ${webp}`).toBe(true);
+    }
+  });
+
+  it("GUIDES has >= 3 unique local guides with >= 3 sections each, raster PNG images, and sitemap entries", () => {
+    expect(GUIDES.length).toBeGreaterThanOrEqual(3);
+
+    const slugs = new Set<string>();
+    const expectedSlugs = [
+      "first-tattoo-johnstown",
+      "coverup-tattoo-guide",
+      "tattoo-pricing-explained",
+    ];
+
+    for (const guide of GUIDES) {
+      expect(slugs.has(guide.slug), `Duplicate guide slug: ${guide.slug}`).toBe(false);
+      slugs.add(guide.slug);
+      expect(guide.sections.length, `Guide ${guide.slug} should have >= 3 sections`).toBeGreaterThanOrEqual(3);
+      expect(guide.image.endsWith(".png"), `Guide image should be raster PNG: ${guide.image}`).toBe(true);
+      expect(publicFileExists(guide.image), `Missing guide image: ${guide.image}`).toBe(true);
+      expect(getGuide(guide.slug)?.slug).toBe(guide.slug);
+    }
+    expect(getGuide("nonexistent-guide")).toBeUndefined();
+
+    for (const slug of expectedSlugs) {
+      expect(slugs.has(slug), `Missing expected guide slug: ${slug}`).toBe(true);
+    }
+
+    const entries = sitemap();
+    const byUrl = new Map(entries.map((e) => [e.url, e]));
+
+    const expectedUrls = [`${SITE_URL}/guides`, ...GUIDES.map((g) => `${SITE_URL}/guides/${g.slug}`)];
+    for (const url of expectedUrls) {
+      const entry = byUrl.get(url);
+      expect(entry, `Missing sitemap entry for ${url}`).toBeDefined();
+      expect(entry?.images?.length ?? 0, `Missing OG image in sitemap for ${url}`).toBeGreaterThanOrEqual(1);
+      for (const img of entry?.images ?? []) {
+        expect(img.endsWith(".png"), `Sitemap guide image must be raster PNG: ${img}`).toBe(true);
+        expect(publicFileExists(img), `Missing sitemap guide image on disk: ${img}`).toBe(true);
+      }
     }
   });
 });

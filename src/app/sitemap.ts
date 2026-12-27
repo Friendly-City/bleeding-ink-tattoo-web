@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ARTISTS } from "@/data/artists";
+import { GUIDES } from "@/data/guides";
 import { OG_IMAGE, SITE_URL } from "@/lib/constants";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/book`,      lastModified: now, changeFrequency: "monthly", priority: 0.9, images: [`${SITE_URL}/og/book.png`] },
     { url: `${SITE_URL}/contact`,   lastModified: now, changeFrequency: "yearly",  priority: 0.5, images: [`${SITE_URL}${OG_IMAGE}`] },
     { url: `${SITE_URL}/aftercare`, lastModified: now, changeFrequency: "monthly", priority: 0.7, images: [`${SITE_URL}/og/aftercare.png`] },
+    { url: `${SITE_URL}/guides`,    lastModified: now, changeFrequency: "monthly", priority: 0.75, images: [`${SITE_URL}${OG_IMAGE}`] },
     { url: `${SITE_URL}/legal`,     lastModified: now, changeFrequency: "yearly",  priority: 0.3, images: [`${SITE_URL}${OG_IMAGE}`] },
     { url: `${SITE_URL}/pricing`,   lastModified: now, changeFrequency: "monthly", priority: 0.7, images: [`${SITE_URL}${OG_IMAGE}`] },
     { url: `${SITE_URL}/about`,     lastModified: now, changeFrequency: "yearly",  priority: 0.6, images: [`${SITE_URL}${OG_IMAGE}`] },
@@ -28,5 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     images: [`${SITE_URL}/og/artists.png`],
   }));
 
-  return [...staticRoutes, ...artistRoutes];
+  const guideRoutes: MetadataRoute.Sitemap = GUIDES.map((g) => ({
+    url: `${SITE_URL}/guides/${g.slug}`,
+    lastModified: new Date(g.modifiedDate),
+    changeFrequency: "monthly",
+    priority: 0.7,
+    images: [`${SITE_URL}${g.image}`],
+  }));
+
+  return [...staticRoutes, ...artistRoutes, ...guideRoutes];
 }

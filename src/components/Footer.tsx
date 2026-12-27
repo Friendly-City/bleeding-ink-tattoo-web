@@ -14,6 +14,7 @@ const QUICK_LINKS = [
   { href: "/coverups",  label: "Coverups" },
   { href: "/pricing",   label: "Pricing" },
   { href: "/aftercare", label: "Aftercare" },
+  { href: "/guides",    label: "Guides" },
   { href: "/faq",       label: "FAQ" },
   { href: "/about",     label: "About" },
   { href: "/contact",   label: "Contact" },
