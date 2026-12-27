@@ -8,6 +8,7 @@ import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import AftercareTracker from "@/components/AftercareTracker";
 import TocList from "@/components/TocList";
 import {
   BLEED_RED,
@@ -15,7 +16,9 @@ import {
   BONE_WHITE,
   DEPOSIT_MIN,
   INK_BLACK,
+  POLICIES,
   SHOP,
+  SITE_URL,
 } from "@/lib/constants";
 import { formatUSD, telLink } from "@/lib/utils";
 
@@ -132,26 +135,82 @@ const SECTIONS = [
 ];
 
 export default function AftercarePage() {
+  const openHours = SHOP.hours.find((h) => h.hours !== "Closed")?.hours ?? "";
+  const openDays = SHOP.hours
+    .filter((h) => h.hours !== "Closed")
+    .map((h) => h.day.slice(0, 3));
+  const hoursSummary =
+    openDays.length >= 2 && openHours
+      ? `${openDays[0]}–${openDays[openDays.length - 1]} ${openHours}`
+      : openHours;
+
   return (
     <>
-      <Hero
-        variant="compact"
-        eyebrow="Aftercare"
-        headline="HEAL GUIDE"
-        tagline="Fresh ink is the start. How you care for it determines how sharp it looks years from now."
-      />
+      {/* Print-only letterhead so printed sheets are crisp, branded, and compact */}
+      <div className="print-only print-care-header">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "baseline",
+            gap: 16,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <div
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "20pt",
+                textTransform: "uppercase",
+                letterSpacing: "-0.01em",
+                lineHeight: 1,
+              }}
+            >
+              {SHOP.legal} — Tattoo Aftercare Sheet
+            </div>
+            <div style={{ fontSize: "9pt", marginTop: 4 }}>
+              {SHOP.address.mall} · {SHOP.address.street}
+              {SHOP.address.suite ? `, ${SHOP.address.suite}` : ""},{" "}
+              {SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}
+            </div>
+          </div>
+          <div style={{ textAlign: "right", fontSize: "9pt", lineHeight: 1.35 }}>
+            <div>
+              <strong>{SHOP.phone.display}</strong>
+            </div>
+            <div>{hoursSummary}</div>
+            <div>{SITE_URL}/aftercare</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="no-print">
+        <Hero
+          variant="compact"
+          eyebrow="Aftercare"
+          headline="HEAL GUIDE"
+          tagline="Fresh ink is the start. How you care for it determines how sharp it looks years from now."
+        />
+      </div>
 
       {/* Breadcrumbs immediately below Hero (consistent with every inner page) */}
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Aftercare", href: "/aftercare" },
-        ]}
-      />
+      <div className="no-print">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Aftercare", href: "/aftercare" },
+          ]}
+        />
+      </div>
+
+      {/* Interactive healing stage tracker + print button */}
+      <AftercareTracker />
 
       {/* TOC */}
       <nav
         aria-label="Table of contents"
+        className="no-print"
         style={{
           padding: "24px 20px 0",
           background: INK_BLACK,
@@ -191,12 +250,16 @@ export default function AftercarePage() {
       </nav>
 
       {/* Sections */}
-      <section style={{ padding: "48px 20px 80px", background: INK_BLACK, color: BONE_WHITE }}>
+      <section
+        className="print-care-sheet"
+        style={{ padding: "48px 20px 80px", background: INK_BLACK, color: BONE_WHITE }}
+      >
         <div style={{ maxWidth: 800, margin: "0 auto" }}>
           {SECTIONS.map((s, i) => (
             <article
               key={s.id}
               id={s.id}
+              className="print-care-article"
               style={{
                 scrollMarginTop: 88,
                 paddingTop: 40,
@@ -206,6 +269,7 @@ export default function AftercarePage() {
             >
               <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginBottom: 8 }}>
                 <span
+                  className="print-care-number"
                   style={{
                     fontFamily: "var(--font-display)",
                     fontSize: 44,
@@ -231,6 +295,7 @@ export default function AftercarePage() {
               </div>
 
               <p
+                className="print-care-summary"
                 style={{
                   fontSize: 17,
                   color: BONE_WHITE,
@@ -244,6 +309,7 @@ export default function AftercarePage() {
               </p>
 
               <ul
+                className="print-care-list"
                 style={{
                   margin: 0,
                   padding: 0,
@@ -263,6 +329,7 @@ export default function AftercarePage() {
                     }}
                   >
                     <span
+                      className="print-care-bullet"
                       style={{
                         position: "absolute",
                         left: 0,
@@ -283,8 +350,18 @@ export default function AftercarePage() {
         </div>
       </section>
 
+      {/* Print-only footer reminder */}
+      <div className="print-only print-care-footer">
+        <strong>Questions or signs of infection?</strong> Call {SHOP.legal} at{" "}
+        {SHOP.phone.display} ({hoursSummary}) or see a doctor promptly. Touch-up
+        assessment window: {POLICIES.touchUpWindow}.
+      </div>
+
       {/* Quick reminder card */}
-      <section style={{ padding: "60px 20px", background: BLEED_RED, color: BONE_WHITE }}>
+      <section
+        className="no-print"
+        style={{ padding: "60px 20px", background: BLEED_RED, color: BONE_WHITE }}
+      >
         <div style={{ maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
           <h2
             style={{
@@ -323,6 +400,7 @@ export default function AftercarePage() {
 
       {/* Bottom nav to portfolio */}
       <section
+        className="no-print"
         style={{
           padding: "60px 20px",
           background: BONE_WHITE,
