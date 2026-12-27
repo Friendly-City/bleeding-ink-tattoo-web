@@ -9,10 +9,12 @@ import { telLink } from "@/lib/utils";
 
 const QUICK_LINKS = [
   { href: "/artists",   label: "Artists" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/services",  label: "Services" },
-  { href: "/coverups",  label: "Coverups" },
-  { href: "/pricing",   label: "Pricing" },
+  { href: "/portfolio",  label: "Portfolio" },
+  { href: "/flash",      label: "Flash & Walk-Ins" },
+  { href: "/services",   label: "Services" },
+  { href: "/coverups",   label: "Coverups" },
+  { href: "/pricing",    label: "Pricing" },
+  { href: "/gift-cards", label: "Gift Cards" },
   { href: "/aftercare", label: "Aftercare" },
   { href: "/guides",    label: "Guides" },
   { href: "/faq",       label: "FAQ" },
