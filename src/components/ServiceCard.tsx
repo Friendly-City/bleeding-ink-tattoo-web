@@ -126,7 +126,7 @@ export default function ServiceCard({ service }: ServiceCardProps) {
 
         <div style={{ marginTop: "auto" }}>
           <Link
-            href="/book"
+            href={`/book?service=${service.slug}`}
             style={{
               fontSize: 13,
               fontWeight: 700,

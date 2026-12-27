@@ -3,16 +3,22 @@
  *
  * - Reads secrets from process.env (Node / Vercel / Workers nodejs_compat)
  *   with safe fallback to @opennextjs/cloudflare getCloudflareContext({ async: true }).
- * - Sends via Resend REST API (works identically in Node and Cloudflare Workers
- *   without pulling the unused `resend` Node SDK into the bundle).
- * - Never logs raw client PII when running in unconfigured demo mode.
+ * - Sends via Resend REST API with optional base64 image attachments.
+ * - Never logs raw client PII or binary attachment bytes in demo mode.
  */
+
+export interface EmailAttachment {
+  filename: string;
+  /** Base64-encoded file payload for Resend REST API. */
+  content: string;
+}
 
 export interface ShopEmailPayload {
   subject: string;
   replyTo: string;
   html: string;
   text: string;
+  attachments?: EmailAttachment[];
   /** Non-PII metadata for operational logs (e.g. route, style, size). */
   meta: Record<string, string | number | boolean>;
 }
@@ -64,29 +70,35 @@ export async function sendShopEmail(payload: ShopEmailPayload): Promise<SendEmai
     "Bleeding Ink Website <onboarding@resend.dev>";
 
   if (!apiKey || !toEmail) {
-    // Demo / unconfigured mode: log strictly non-PII telemetry only
     console.info("[mailer:demo] email delivery not configured; recorded submission metadata:", {
       when: new Date().toISOString(),
+      attachments: payload.attachments?.length ?? 0,
       ...payload.meta,
     });
     return { ok: true, mode: "demo" };
   }
 
   try {
+    const bodyObj: Record<string, unknown> = {
+      from: fromAddress,
+      to: toEmail,
+      reply_to: payload.replyTo,
+      subject: payload.subject,
+      html: payload.html,
+      text: payload.text,
+    };
+
+    if (payload.attachments && payload.attachments.length > 0) {
+      bodyObj.attachments = payload.attachments;
+    }
+
     const resp = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from: fromAddress,
-        to: toEmail,
-        reply_to: payload.replyTo,
-        subject: payload.subject,
-        html: payload.html,
-        text: payload.text,
-      }),
+      body: JSON.stringify(bodyObj),
     });
 
     if (!resp.ok) {

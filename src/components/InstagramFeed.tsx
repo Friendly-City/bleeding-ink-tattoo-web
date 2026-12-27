@@ -1,57 +1,17 @@
 /**
- * InstagramFeed — verified @ibleedink_600 posts displayed on the home page.
- * Each card links directly to the actual Instagram reel/post URL.
+ * InstagramFeed — displays latest @ibleedink_600 posts on the home page.
+ *
+ * Uses src/lib/instagram.ts: automatically switches to live posts when
+ * BEHOLD_FEED_URL or INSTAGRAM_ACCESS_TOKEN is configured (zero cookies,
+ * zero scraping), and falls back cleanly to verified local portfolio posts.
  */
 
-import { BONE_WHITE, BLEED_RED_BRIGHT, INK_BLACK, SHOP, STUDIO_IMAGE } from "@/lib/constants";
+import { BONE_WHITE, BLEED_RED_BRIGHT, INK_BLACK, SHOP } from "@/lib/constants";
+import { fetchInstagramPosts } from "@/lib/instagram";
 
-interface RealPost {
-  image: string;
-  caption: string;
-  style: string;
-  href: string;
-}
+export default async function InstagramFeed() {
+  const { posts } = await fetchInstagramPosts(6);
 
-const POSTS: RealPost[] = [
-  {
-    image: "/images/portfolio/isiah/nosferatu-forearm.jpg",
-    caption: "Black-and-grey Nosferatu forearm portrait",
-    style: "Black & Grey",
-    href: "https://www.instagram.com/reel/DbwCcvsJfMp/",
-  },
-  {
-    image: STUDIO_IMAGE,
-    caption: "Behind the chair inside Bleeding Ink at the Johnstown Galleria",
-    style: "The Studio",
-    href: "https://www.instagram.com/reel/Db4ouQDh_mB/",
-  },
-  {
-    image: "/images/portfolio/isiah/mummies-upper-arm.jpg",
-    caption: "See No Evil mummies upper-arm composition",
-    style: "Black & Grey",
-    href: "https://www.instagram.com/reel/Dbwo6UrxaMd/",
-  },
-  {
-    image: "/images/portfolio/isiah/rosary-lilies-forearm.jpg",
-    caption: "Lilies with pink rosary beads on the forearm",
-    style: "Color",
-    href: "https://www.instagram.com/reel/DboD1JlRD1X/",
-  },
-  {
-    image: "/images/portfolio/isiah/roses-forearm.jpg",
-    caption: "Crimson roses and heart vine forearm work",
-    style: "Color",
-    href: "https://www.instagram.com/reel/DbxUqMCxU5l/",
-  },
-  {
-    image: "/images/portfolio/isiah/bats-forearm.jpg",
-    caption: "Night flight bats blackwork forearm piece",
-    style: "Blackwork",
-    href: "https://www.instagram.com/reel/DcKnY34x1qH/",
-  },
-];
-
-export default function InstagramFeed() {
   return (
     <div>
       <div
@@ -97,9 +57,9 @@ export default function InstagramFeed() {
           gap: 4,
         }}
       >
-        {POSTS.map((post) => (
+        {posts.map((post) => (
           <a
-            key={post.href}
+            key={post.id}
             href={post.href}
             target="_blank"
             rel="noopener noreferrer"
@@ -131,7 +91,6 @@ export default function InstagramFeed() {
               decoding="async"
             />
 
-            {/* Hover / focus overlay (styled once via .ig-card in globals.css) */}
             <div
               className="ig-hover-overlay"
               style={{

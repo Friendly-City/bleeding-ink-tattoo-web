@@ -9,6 +9,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // Allow up to 3 compressed consultation reference/coverup images (<= 4.5 MB total)
+      bodySizeLimit: "6mb",
+    },
+  },
   images: {
     // Pre-optimized static assets in /public — zero runtime image-proxy cost on Cloudflare Workers Free tier
     unoptimized: true,

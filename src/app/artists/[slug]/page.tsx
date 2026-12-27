@@ -176,8 +176,8 @@ export default async function ArtistDetailPage({ params }: PageProps) {
               Free consultation first. {artist.name.split(" ")[0]} will work with you on placement, size, and design before any ink goes down.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href="/book" className="btn-primary" style={{ fontSize: 14 }}>
-                Book a Session
+              <Link href={`/book?artist=${artist.slug}`} className="btn-primary" style={{ fontSize: 14 }}>
+                Book with {artist.name.split(" ")[0]}
               </Link>
               <a href={telLink()} className="btn-secondary-dark" style={{ fontSize: 14 }}>
                 Call {SHOP.phone.display}

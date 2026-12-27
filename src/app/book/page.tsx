@@ -1,12 +1,16 @@
 /**
  * Book a session — /book.
  *
- * 10-field consultation form + sticky "What happens next" & deposit sidebar.
+ * Hybrid booking flow: free custom consultation form (with pre-fill, localStorage
+ * drafts, and reference/coverup photo uploads) + env-gated GlossGenius direct
+ * booking tab once NEXT_PUBLIC_GLOSSGENIUS_URL is configured.
  */
 
+import { Suspense } from "react";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import GlossGeniusEmbed from "@/components/GlossGeniusEmbed";
 import ConsultationForm from "./ConsultationForm";
 import {
   BONE_WHITE,
@@ -21,7 +25,7 @@ import { formatUSD, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Book a Session",
-  description: `Book a free consultation or tattoo session at Bleeding Ink in Johnstown, PA. Tell us your idea, size, placement, and preferred artist. We respond within ${POLICIES.responseSla}.`,
+  description: `Book a free consultation or tattoo session at Bleeding Ink in Johnstown, PA. Tell us your idea, attach reference or coverup photos, and pick your artist. We respond within ${POLICIES.responseSla}.`,
   path: "/book",
   image: "/og/book.png",
   keywords: [
@@ -33,6 +37,8 @@ export const metadata = buildMetadata({
 });
 
 export default function BookPage() {
+  const glossGeniusUrl = process.env.NEXT_PUBLIC_GLOSSGENIUS_URL;
+
   return (
     <>
       <Hero
@@ -60,7 +66,7 @@ export default function BookPage() {
             gap: 32,
           }}
         >
-          {/* Left: form */}
+          {/* Left: hybrid GlossGenius / consultation form */}
           <div>
             <h2
               className="book-form-h2"
@@ -87,9 +93,19 @@ export default function BookPage() {
                 marginBottom: 24,
               }}
             >
-              The more detail — style, size, placement, references — the faster we can give you a useful reply.
+              The more detail — style, size, placement, reference or coverup photos — the faster we can give you an accurate reply.
             </p>
-            <ConsultationForm />
+            <GlossGeniusEmbed bookingUrl={glossGeniusUrl}>
+              <Suspense
+                fallback={
+                  <p style={{ color: BONE_WHITE, opacity: 0.75, padding: "24px 0" }}>
+                    Loading consultation form…
+                  </p>
+                }
+              >
+                <ConsultationForm />
+              </Suspense>
+            </GlossGeniusEmbed>
           </div>
 
           {/* Right: what to expect + deposit info */}

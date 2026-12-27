@@ -43,8 +43,8 @@ const SECTIONS = [
         <p style={{ margin: 0, marginBottom: 16 }}>
           We collect only the information you submit directly through our Contact
           or Book Consultation forms: your name, phone number, email address,
-          optional Instagram handle, and the details of the tattoo you want to
-          discuss.
+          optional Instagram handle, tattoo details, and any reference or existing
+          tattoo photos you choose to attach.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
           We use this information solely to respond to your inquiry and schedule
@@ -136,7 +136,22 @@ const SECTIONS = [
       <>
         <p style={{ margin: 0, marginBottom: 16 }}>
           This website does not set third-party advertising cookies or cross-site
-          tracking pixels.
+          tracking pixels. While filling out the consultation form on{" "}
+          <Link href="/book" style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}>
+            /book
+          </Link>
+          , your text draft is saved locally in your browser&rsquo;s{" "}
+          <code
+            style={{
+              background: "rgba(245, 241, 232, 0.1)",
+              padding: "2px 6px",
+              color: BONE_WHITE,
+            }}
+          >
+            localStorage
+          </code>{" "}
+          so you don&rsquo;t lose your progress — it stays strictly on your device
+          and can be cleared with one click at any time.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
           Our hosting provider (Cloudflare) may process standard edge security

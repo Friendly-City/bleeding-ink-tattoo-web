@@ -129,6 +129,49 @@ describe("submitConsultation (/book)", () => {
     expect(logged).not.toContain("Secret Client Name");
     expect(logged).not.toContain("secret-email@example.com");
   });
+
+  it("attaches valid reference/coverup images as base64 to Resend and rejects bad types", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.RESEND_TO_EMAIL = "shop@example.com";
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ id: "email_att" }), { status: 200 }));
+
+    const fd = toFormData({
+      name: "Sam Coverup",
+      email: "sam@example.com",
+      phone: "8145550123",
+      idea: "Looking to cover an older faded band around my forearm with dark roses.",
+      size: "medium",
+      placement: "forearm",
+      isCoverup: "yes",
+      referencePiece: "Crimson Roses & Heart Vine · Color",
+    });
+    fd.append("references", new File([new Uint8Array([0xff, 0xd8, 0xff])], "old tattoo!.jpg", { type: "image/jpeg" }));
+
+    const okRes = await submitConsultation(fd);
+    expect(okRes.ok).toBe(true);
+    const [, init] = fetchSpy.mock.calls[0]!;
+    const body = JSON.parse(String(init?.body));
+    expect(body.subject).toContain("Coverup Consultation");
+    expect(body.html).toContain("Crimson Roses &amp; Heart Vine");
+    expect(body.attachments).toHaveLength(1);
+    expect(body.attachments[0].filename).toBe("old-tattoo.jpg");
+    expect(body.attachments[0].content).toBe("/9j/");
+
+    const badFd = toFormData({
+      name: "Sam Coverup",
+      email: "sam@example.com",
+      phone: "8145550123",
+      idea: "Looking to cover an older faded band around my forearm with dark roses.",
+      size: "medium",
+      placement: "forearm",
+    });
+    badFd.append("references", new File(["not an image"], "malware.exe", { type: "application/octet-stream" }));
+    const badRes = await submitConsultation(badFd);
+    expect(badRes.ok).toBe(false);
+    expect(badRes.error).toMatch(/JPG, PNG, or WebP/i);
+  });
 });
 
 describe("submitContact (/contact)", () => {

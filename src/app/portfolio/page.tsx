@@ -1,9 +1,11 @@
 /**
  * Portfolio — /portfolio.
  *
- * Showcases verified pieces in src/data/portfolio.ts with style filter chips.
+ * Showcases verified pieces in src/data/portfolio.ts with style/artist filters,
+ * URL query param sync, and accessible full-res PortfolioLightbox.
  */
 
+import { Suspense } from "react";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -15,7 +17,7 @@ import { formatUSD } from "@/lib/utils";
 export const metadata = buildMetadata({
   title: "Portfolio",
   description:
-    "Browse recent tattoos by Isiah Jackson at Bleeding Ink in Johnstown, PA — black & grey, color work, blackwork, and coverups. Filter by style.",
+    "Browse recent tattoos by Isiah Jackson at Bleeding Ink in Johnstown, PA — black & grey, color work, blackwork, and coverups. Filter by style and inspect pieces up close.",
   path: "/portfolio",
   image: "/og/portfolio.png",
   keywords: [
@@ -34,7 +36,7 @@ export default function PortfolioPage() {
         variant="compact"
         eyebrow="Portfolio"
         headline="OUR WORK"
-        tagline="Real tattoos inked at Bleeding Ink. Filter by style — see something you love? Drop us a line."
+        tagline="Real tattoos inked at Bleeding Ink. Tap any piece to zoom in — see something you love? Book a consultation."
       />
 
       <Breadcrumbs
@@ -71,10 +73,17 @@ export default function PortfolioPage() {
               textAlign: "center",
             }}
           >
-            A curated selection of recent work across our core styles. Tap a filter
-            to narrow by style — every piece shown was inked in-studio at the Johnstown Galleria.
+            A curated selection of recent work across our core styles. Tap any photo to inspect detail or filter by style — every piece shown was inked in-studio at the Johnstown Galleria.
           </p>
-          <PortfolioGrid />
+          <Suspense
+            fallback={
+              <p style={{ textAlign: "center", color: BONE_WHITE, opacity: 0.7, padding: "40px 0" }}>
+                Loading portfolio…
+              </p>
+            }
+          >
+            <PortfolioGrid />
+          </Suspense>
         </div>
       </section>
 
