@@ -26,6 +26,8 @@ describe("submitConsultation (/book)", () => {
     delete process.env.RESEND_API_KEY;
     delete process.env.RESEND_TO_EMAIL;
     delete process.env.CONTACT_TO_EMAIL;
+    delete process.env.TURNSTILE_SECRET;
+    delete process.env.TURNSTILE_HOSTNAMES;
   });
 
   afterEach(() => {
@@ -181,6 +183,8 @@ describe("submitContact (/contact)", () => {
     delete process.env.RESEND_API_KEY;
     delete process.env.RESEND_TO_EMAIL;
     delete process.env.CONTACT_TO_EMAIL;
+    delete process.env.TURNSTILE_SECRET;
+    delete process.env.TURNSTILE_HOSTNAMES;
   });
 
   afterEach(() => {
@@ -219,5 +223,98 @@ describe("submitContact (/contact)", () => {
     expect(res.ok).toBe(true);
     expect(res.preview?.name).toBe("Jordan Lee");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("enforces Turnstile verification before sending email when TURNSTILE_SECRET is set", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.RESEND_TO_EMAIL = "shop@example.com";
+    process.env.TURNSTILE_SECRET = "0x4AAAAAAA_secret";
+    process.env.TURNSTILE_HOSTNAMES = "bleedinginktattoo.com";
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    // Missing token blocks before Resend call
+    const blocked = await submitContact(
+      toFormData({
+        name: "Jordan Lee",
+        email: "jordan@example.com",
+        message: "Hi, I have an old forearm tattoo I would love to cover with a floral piece.",
+      })
+    );
+    expect(blocked.ok).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Valid Turnstile token allows contact email through
+    fetchSpy
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            action: "contact",
+            hostname: "bleedinginktattoo.com",
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "email_ok" }), { status: 200 }));
+
+    const allowed = await submitContact(
+      toFormData({
+        name: "Jordan Lee",
+        email: "jordan@example.com",
+        message: "Hi, I have an old forearm tattoo I would love to cover with a floral piece.",
+        "cf-turnstile-response": "good-contact-token",
+      })
+    );
+    expect(allowed.ok).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+    );
+    expect(fetchSpy.mock.calls[1]?.[0]).toBe("https://api.resend.com/emails");
+  });
+});
+
+describe("submitConsultation Turnstile enforcement", () => {
+  const origEnv = { ...process.env };
+
+  afterEach(() => {
+    process.env = { ...origEnv };
+    vi.restoreAllMocks();
+  });
+
+  it("rejects consultation submissions when Turnstile fails or replays contact action", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.RESEND_TO_EMAIL = "shop@example.com";
+    process.env.TURNSTILE_SECRET = "0x4AAAAAAA_secret";
+    process.env.TURNSTILE_HOSTNAMES = "bleedinginktattoo.com";
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          action: "contact",
+          hostname: "bleedinginktattoo.com",
+        }),
+        { status: 200 }
+      )
+    );
+
+    const res = await submitConsultation(
+      toFormData({
+        name: "Alex Smith",
+        email: "alex@example.com",
+        phone: "8145550199",
+        idea: "Black and grey forearm wolf with moon & pine trees around the wrist.",
+        size: "medium",
+        placement: "forearm",
+        "cf-turnstile-response": "replayed-contact-token",
+      })
+    );
+    expect(res.ok).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+    );
   });
 });

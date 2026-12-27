@@ -9,6 +9,7 @@ import { mapsLink } from "@/lib/utils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileStickyCTA from "@/components/MobileStickyCTA";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
 const anton = Anton({
@@ -169,6 +170,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <MobileStickyCTA />
+        <Analytics />
 
         <noscript>
           <div

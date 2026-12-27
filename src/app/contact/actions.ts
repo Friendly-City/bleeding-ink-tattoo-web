@@ -9,6 +9,7 @@
 
 import { DEPOSIT_MIN, DEPOSIT_POLICY } from "@/lib/constants";
 import { escapeHtml, sendShopEmail } from "@/lib/email";
+import { getClientIp, verifyTurnstileToken } from "@/lib/turnstile";
 
 export interface ContactResult {
   ok: boolean;
@@ -21,6 +22,18 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   const trap = String(formData.get("website") ?? "").trim();
   if (trap.length > 0) {
     return { ok: true };
+  }
+
+  // Env-gated Cloudflare Turnstile verification (disabled mode when secret is unset)
+  const turnstileToken = String(formData.get("cf-turnstile-response") ?? "");
+  const clientIp = await getClientIp();
+  const verification = await verifyTurnstileToken({
+    token: turnstileToken,
+    expectedAction: "contact",
+    clientIp,
+  });
+  if (!verification.ok) {
+    return { ok: false, error: verification.error ?? "Verification failed — please try again." };
   }
 
   const name = String(formData.get("name") ?? "").trim();

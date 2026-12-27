@@ -23,6 +23,7 @@ import {
   POLICIES,
 } from "@/lib/constants";
 import { formatUSD } from "@/lib/utils";
+import TurnstileField from "@/components/TurnstileField";
 import { submitConsultation } from "./actions";
 
 const DRAFT_KEY = "bleeding-ink:consult-draft:v1";
@@ -177,6 +178,7 @@ export default function ConsultationForm() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [dismissedDraftBanner, setDismissedDraftBanner] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [result, setResult] = useState<{ ok: boolean; error?: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -293,13 +295,17 @@ export default function ConsultationForm() {
     }
 
     startTransition(async () => {
-      const r = await submitConsultation(formData);
-      setResult(r);
-      if (r.ok) {
-        saveDraftStorage(null);
-        photos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-        setPhotos([]);
-        setFields(defaultFields());
+      try {
+        const r = await submitConsultation(formData);
+        setResult(r);
+        if (r.ok) {
+          saveDraftStorage(null);
+          photos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+          setPhotos([]);
+          setFields(defaultFields());
+        }
+      } finally {
+        setTurnstileReset((n) => n + 1);
       }
     });
   }
@@ -708,6 +714,8 @@ export default function ConsultationForm() {
           { value: "first-with-shop", label: "First at Bleeding Ink, but I have others" },
         ]}
       />
+
+      <TurnstileField action="consultation" resetNonce={turnstileReset} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 8 }}>
         <button

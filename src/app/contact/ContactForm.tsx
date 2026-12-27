@@ -7,6 +7,7 @@
 
 import { useState, useTransition } from "react";
 import { submitContact } from "./actions";
+import TurnstileField from "@/components/TurnstileField";
 import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE, INK_BLACK, POLICIES } from "@/lib/constants";
 
 const SUBJECTS = [
@@ -19,6 +20,7 @@ const SUBJECTS = [
 
 export default function ContactForm() {
   const [pending, startTransition] = useTransition();
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [result, setResult] = useState<{
     ok: boolean;
     error?: string;
@@ -30,10 +32,14 @@ export default function ContactForm() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     startTransition(async () => {
-      const res = await submitContact(formData);
-      setResult(res);
-      if (res.ok) {
-        form.reset();
+      try {
+        const res = await submitContact(formData);
+        setResult(res);
+        if (res.ok) {
+          form.reset();
+        }
+      } finally {
+        setTurnstileReset((n) => n + 1);
       }
     });
   }
@@ -219,6 +225,8 @@ export default function ContactForm() {
           {result.error}
         </div>
       )}
+
+      <TurnstileField action="contact" resetNonce={turnstileReset} />
 
       <button
         type="submit"

@@ -1,54 +1,63 @@
 /**
- * Reviews — 3 clearly disclosed demonstration testimonial cards on home page.
+ * Reviews — async Server Component showing live verified Google Business Profile
+ * reviews when configured, with seamless fallback to 3 disclosed demo cards.
  *
- * Replace with verified Google Business Profile reviews once claimed.
- * Never links to fabricated/placeholder Google review URLs.
+ * Emits optional AggregateRating JSON-LD (referencing SITE_URL#business) ONLY
+ * when source === "google" and rating & userRatingCount are valid positive numbers.
+ * Never links to fabricated or placeholder Google review URLs.
  */
 
-import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE, GOLD, INK_BLACK, POLICIES } from "@/lib/constants";
+import {
+  ASH_GRAY,
+  BLEED_RED,
+  BLEED_RED_BRIGHT,
+  BONE_WHITE,
+  GOLD,
+  INK_BLACK,
+  SHOP,
+  SITE_URL,
+} from "@/lib/constants";
+import { fetchStudioReviews } from "@/lib/reviews";
 
-interface Review {
-  name: string;
-  initials: string;
-  location?: string;
-  rating: number;
-  style: string;
-  text: string;
-}
-
-const REVIEWS: Review[] = [
-  {
-    name: "Marcus T. (demo)",
-    initials: "MT",
-    location: "Johnstown, PA",
-    rating: 5,
-    style: "Coverup",
-    text: "Had an old piece I needed gone — Isiah reworked it into something I'm proud to show off. Bold lines, clean saturation, looks like it was always meant to be there.",
-  },
-  {
-    name: "Sarah K. (demo)",
-    initials: "SK",
-    location: "Richland",
-    rating: 5,
-    style: "Color Work",
-    text: "Super welcoming studio right inside the Galleria. Took the time to dial in the placement and color palette before any ink went down, and made sure I was comfortable the whole session.",
-  },
-  {
-    name: "Devon R. (demo)",
-    initials: "DR",
-    location: "Westmont",
-    rating: 5,
-    style: "Black & Grey",
-    text: "Walked in for a consultation and booked my forearm piece the same week. No attitude, fair quote upfront, and healed super clean.",
-  },
-];
-
-const AVATAR_BG = ["#C0382B", "#C9A84C", "#666666"];
+const AVATAR_BG = [BLEED_RED, GOLD, ASH_GRAY];
 const AVATAR_TEXT = [BONE_WHITE, INK_BLACK, BONE_WHITE];
 
-export default function Reviews() {
+export default async function Reviews() {
+  const data = await fetchStudioReviews();
+  const isGoogle = data.source === "google";
+  const hasAggregateRating =
+    isGoogle &&
+    typeof data.rating === "number" &&
+    Number.isFinite(data.rating) &&
+    data.rating > 0 &&
+    data.rating <= 5 &&
+    typeof data.userRatingCount === "number" &&
+    Number.isInteger(data.userRatingCount) &&
+    data.userRatingCount > 0;
+
+  const aggregateJsonLd = hasAggregateRating
+    ? {
+        "@context": "https://schema.org",
+        "@type": ["TattooParlor", "LocalBusiness"],
+        "@id": `${SITE_URL}#business`,
+        name: SHOP.legal,
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: Number(data.rating!.toFixed(1)),
+          reviewCount: data.userRatingCount,
+        },
+      }
+    : null;
+
   return (
     <div>
+      {aggregateJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(aggregateJsonLd) }}
+        />
+      )}
+
       <div style={{ textAlign: "center", marginBottom: 48 }}>
         <p
           style={{
@@ -76,37 +85,75 @@ export default function Reviews() {
         >
           What clients say
         </h2>
-        <div
-          style={{
-            display: "inline-block",
-            padding: "6px 14px",
-            border: `2px solid ${BLEED_RED_BRIGHT}`,
-            color: BLEED_RED_BRIGHT,
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-            margin: "0 auto 16px",
-          }}
-          role="note"
-          aria-label="Demo testimonials disclaimer"
-        >
-          Demo testimonials · awaiting Google review verification
-        </div>
-        <p
-          style={{
-            fontSize: 15,
-            lineHeight: 1.6,
-            margin: 0,
-            opacity: 0.78,
-            maxWidth: 600,
-            marginLeft: "auto",
-            marginRight: "auto",
-          }}
-        >
-          Sample layout quotes shown for preview. Verified client reviews from
-          Google Business Profile will replace these at launch.
-        </p>
+
+        {isGoogle ? (
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 10,
+              flexWrap: "wrap",
+              justifyContent: "center",
+              padding: "8px 16px",
+              background: INK_BLACK,
+              border: `1px solid ${GOLD}`,
+              color: BONE_WHITE,
+              fontSize: 13,
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              margin: "0 auto",
+            }}
+            aria-label="Verified Google reviews summary"
+          >
+            <span style={{ color: GOLD }} aria-hidden="true">
+              ★
+            </span>
+            {hasAggregateRating ? (
+              <span>
+                {data.rating!.toFixed(1)} · {data.userRatingCount} Google{" "}
+                {data.userRatingCount === 1 ? "review" : "reviews"}
+              </span>
+            ) : (
+              <span>Verified Google Reviews</span>
+            )}
+          </div>
+        ) : (
+          <>
+            <div
+              style={{
+                display: "inline-block",
+                padding: "6px 14px",
+                background: INK_BLACK,
+                border: `2px solid ${BLEED_RED_BRIGHT}`,
+                color: BLEED_RED_BRIGHT,
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                margin: "0 auto 16px",
+              }}
+              role="note"
+              aria-label="Demo testimonials disclaimer"
+            >
+              Demo testimonials · awaiting Google review verification
+            </div>
+            <p
+              style={{
+                fontSize: 15,
+                lineHeight: 1.6,
+                margin: 0,
+                opacity: 0.78,
+                maxWidth: 600,
+                marginLeft: "auto",
+                marginRight: "auto",
+              }}
+            >
+              Sample layout quotes shown for preview. Verified client reviews from
+              Google Business Profile will replace these at launch.
+            </p>
+          </>
+        )}
       </div>
 
       <div
@@ -116,12 +163,12 @@ export default function Reviews() {
           gap: 24,
         }}
       >
-        {REVIEWS.map((review, i) => (
+        {data.reviews.map((review, i) => (
           <article
-            key={review.initials}
+            key={review.id}
             style={{
-              background: "rgba(245, 241, 232, 0.04)",
-              border: "1px solid rgba(245, 241, 232, 0.14)",
+              background: INK_BLACK,
+              border: "1px solid rgba(245, 241, 232, 0.16)",
               padding: "28px 28px 32px",
               borderLeft: `4px solid ${BLEED_RED_BRIGHT}`,
             }}
@@ -131,8 +178,8 @@ export default function Reviews() {
                 width: 60,
                 height: 60,
                 borderRadius: "50%",
-                background: AVATAR_BG[i],
-                color: AVATAR_TEXT[i],
+                background: AVATAR_BG[i % AVATAR_BG.length],
+                color: AVATAR_TEXT[i % AVATAR_TEXT.length],
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -173,7 +220,7 @@ export default function Reviews() {
                 margin: 0,
                 marginBottom: 16,
                 color: BONE_WHITE,
-                opacity: 0.88,
+                opacity: 0.9,
                 fontStyle: "italic",
               }}
             >
@@ -183,7 +230,7 @@ export default function Reviews() {
             <div
               style={{
                 paddingTop: 16,
-                borderTop: "1px solid rgba(245, 241, 232, 0.12)",
+                borderTop: "1px solid rgba(245, 241, 232, 0.14)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "baseline",
@@ -202,7 +249,7 @@ export default function Reviews() {
                   {review.name}
                 </div>
                 {review.location && (
-                  <div style={{ fontSize: 12, opacity: 0.7, color: BONE_WHITE }}>
+                  <div style={{ fontSize: 12, opacity: 0.72, color: BONE_WHITE }}>
                     {review.location}
                   </div>
                 )}
@@ -225,19 +272,19 @@ export default function Reviews() {
         ))}
       </div>
 
-      {POLICIES.googleReviewUrl ? (
+      {data.reviewUrl ? (
         <p
           style={{
             fontSize: 14,
             textAlign: "center",
             marginTop: 32,
             marginBottom: 0,
-            opacity: 0.8,
+            opacity: 0.85,
           }}
         >
           Are you a client?{" "}
           <a
-            href={POLICIES.googleReviewUrl}
+            href={data.reviewUrl}
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}
@@ -252,7 +299,7 @@ export default function Reviews() {
             textAlign: "center",
             marginTop: 28,
             marginBottom: 0,
-            opacity: 0.65,
+            opacity: 0.7,
           }}
         >
           Verified Google reviews link activates once the studio&rsquo;s Google Business Profile is claimed.

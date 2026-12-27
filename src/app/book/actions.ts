@@ -10,6 +10,7 @@
 
 import { DEPOSIT_MIN, DEPOSIT_POLICY } from "@/lib/constants";
 import { escapeHtml, sendShopEmail, type EmailAttachment } from "@/lib/email";
+import { getClientIp, verifyTurnstileToken } from "@/lib/turnstile";
 
 const ALLOWED_SIZES = new Set(["small", "medium", "large", "xl", "unsure"]);
 const ALLOWED_PLACEMENTS = new Set([
@@ -51,6 +52,18 @@ export async function submitConsultation(formData: FormData): Promise<BookResult
   const trap = String(formData.get("website") ?? "").trim();
   if (trap.length > 0) {
     return { ok: true };
+  }
+
+  // Env-gated Cloudflare Turnstile verification (disabled mode when secret is unset)
+  const turnstileToken = String(formData.get("cf-turnstile-response") ?? "");
+  const clientIp = await getClientIp();
+  const verification = await verifyTurnstileToken({
+    token: turnstileToken,
+    expectedAction: "consultation",
+    clientIp,
+  });
+  if (!verification.ok) {
+    return { ok: false, error: verification.error ?? "Verification failed — please try again." };
   }
 
   const name = String(formData.get("name") ?? "").trim();
