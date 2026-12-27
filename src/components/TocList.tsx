@@ -1,8 +1,6 @@
-"use client";
-
 /**
- * TOC — client-side hover effects on the table of contents links.
- * Pulled out of /aftercare/page.tsx to keep that page server-rendered.
+ * TocList — pure Server Component table of contents list.
+ * Hover/focus styling lives in globals.css (.toc-link).
  */
 
 interface TocLink {
@@ -25,25 +23,8 @@ export default function TocList({ links }: { links: TocLink[] }) {
     >
       {links.map((link) => (
         <li key={link.href}>
-          <a
-            href={link.href}
-            style={{
-              display: "block",
-              padding: "8px 12px",
-              fontSize: 14,
-              color: "var(--color-bone-white)",
-              textDecoration: "none",
-              borderLeft: "3px solid var(--color-bleed-red)",
-              transition: "background 0.15s ease",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "rgba(139, 0, 0, 0.15)";
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "transparent";
-            }}
-          >
-            <span style={{ opacity: 0.5, marginRight: 8 }}>{link.number}</span>
+          <a href={link.href} className="toc-link">
+            <span style={{ opacity: 0.65, marginRight: 8 }}>{link.number}</span>
             {link.label}
           </a>
         </li>

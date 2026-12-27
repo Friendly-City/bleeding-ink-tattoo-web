@@ -6,13 +6,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "compatibility_date": "2025-01-01",
+  "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat_v2"],
   "observability": {
     "enabled": true
   },
-  // Free-tier friendly: Workers Unpaid plan default
-  // (no paid limits set; will use Workers Free tier: 100k requests/day)
+  // Free-tier friendly: Workers Unpaid plan default (100k requests/day)
   "vars": {
     "ENVIRONMENT": "production"
   }

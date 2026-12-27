@@ -1,24 +1,33 @@
 /**
  * FAQ — /faq.
  *
- * Uses native <details>/<summary> for accordion behavior (no JS).
- * Each FAQ renders as a disclosure — bone-white card on dark background.
+ * Uses native <details>/<summary> with #q1..#qN shareable permalink anchors
+ * matching the FAQPage JSON-LD @ids, plus smooth CSS icon rotation.
  */
 
-import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/metadata";
 import Link from "next/link";
+import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SectionHeading from "@/components/SectionHeading";
 import { FAQS } from "@/data/faqs";
-import { SITE_URL } from "@/lib/constants";
+import {
+  BLEED_RED,
+  BONE_WHITE,
+  DEPOSIT_MIN,
+  INK_BLACK,
+  OG_IMAGE,
+  POLICIES,
+  SITE_URL,
+} from "@/lib/constants";
+import { formatUSD } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "FAQ",
-  description: 'Common questions about Bleeding Ink in Johnstown, PA — walk-ins, $65 deposit, ages, aftercare, coverups.',
+  description: `Common questions about Bleeding Ink in Johnstown, PA — walk-ins, ${formatUSD(DEPOSIT_MIN)} deposit, 18+ age policy, aftercare, and coverups.`,
   path: "/faq",
-    image: "/og/default.svg",});
+  image: OG_IMAGE,
+});
 
 const faqJsonLd = {
   "@context": "https://schema.org",
@@ -44,74 +53,96 @@ export default function FaqPage() {
       />
       <Hero
         variant="compact"
-        headline="FAQ"
+        eyebrow="FAQ"
+        headline="Questions & Answers"
         tagline="Everything you might want to know before stopping by."
       />
 
-      
-      {/* Breadcrumbs */}
-      <Breadcrumbs items={[
-        { label: "Home", href: "/" },
-        { label: "FAQ", href: "/faq" }
-      ]} />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "FAQ", href: "/faq" },
+        ]}
+      />
 
-      <section style={{ padding: "60px 24px 80px" }}>
+      <section style={{ padding: "48px 24px 80px" }}>
         <div style={{ maxWidth: 880, margin: "0 auto" }}>
           <SectionHeading
+            surface="dark"
             eyebrow="Common Questions"
             heading={`${FAQS.length} quick answers`}
-            body="If you don't see your question here, send us a message from the contact page and we'll get back to you within 2 business days."
+            body={`If you don't see your question here, send us a message from the contact page and we'll get back to you within ${POLICIES.responseSla}.`}
           />
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {FAQS.map((faq, i) => (
-              <details
-                key={i}
-                style={{
-                  background: "var(--color-bone-white)",
-                  color: "var(--color-ink-black)",
-                  padding: 0,
-                  border: "1px solid rgba(10, 10, 10, 0.1)",
-                }}
-              >
-                <summary
+            {FAQS.map((faq, i) => {
+              const anchor = `q${i + 1}`;
+              return (
+                <details
+                  key={anchor}
+                  id={anchor}
+                  className="faq-details"
                   style={{
-                    cursor: "pointer",
-                    padding: 24,
-                    fontWeight: 700,
-                    fontSize: 17,
-                    listStyle: "none",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 16,
+                    scrollMarginTop: 96,
+                    background: BONE_WHITE,
+                    color: INK_BLACK,
+                    padding: 0,
+                    border: "1px solid rgba(10, 10, 10, 0.1)",
                   }}
                 >
-                  <span>{faq.question}</span>
-                  <span
-                    aria-hidden
+                  <summary
                     style={{
-                      flexShrink: 0,
-                      width: 24,
-                      height: 24,
-                      display: "inline-flex",
+                      cursor: "pointer",
+                      padding: 24,
+                      fontWeight: 700,
+                      fontSize: 17,
+                      listStyle: "none",
+                      display: "flex",
+                      justifyContent: "space-between",
                       alignItems: "center",
-                      justifyContent: "center",
-                      background: "var(--color-bleed-red)",
-                      color: "var(--color-bone-white)",
-                      fontSize: 18,
-                      fontWeight: 400,
-                      lineHeight: 1,
+                      gap: 16,
                     }}
                   >
-                    +
-                  </span>
-                </summary>
-                <div style={{ padding: "0 24px 24px", fontSize: 15, lineHeight: 1.6 }}>
-                  {faq.answer}
-                </div>
-              </details>
-            ))}
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      className="faq-icon"
+                      style={{
+                        flexShrink: 0,
+                        width: 26,
+                        height: 26,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: BLEED_RED,
+                        color: BONE_WHITE,
+                        fontSize: 18,
+                        fontWeight: 400,
+                        lineHeight: 1,
+                      }}
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <div style={{ padding: "0 24px 24px", fontSize: 15, lineHeight: 1.65 }}>
+                    <p style={{ margin: 0, marginBottom: 10 }}>{faq.answer}</p>
+                    <a
+                      href={`#${anchor}`}
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: BLEED_RED,
+                        textDecoration: "none",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.06em",
+                      }}
+                    >
+                      Permalink #{anchor}
+                    </a>
+                  </div>
+                </details>
+              );
+            })}
           </div>
 
           {/* CTA strip */}
@@ -119,8 +150,8 @@ export default function FaqPage() {
             style={{
               marginTop: 48,
               padding: 32,
-              background: "var(--color-bleed-red)",
-              color: "var(--color-bone-white)",
+              background: BLEED_RED,
+              color: BONE_WHITE,
               textAlign: "center",
             }}
           >
@@ -137,15 +168,15 @@ export default function FaqPage() {
               Still have questions?
             </h3>
             <p style={{ fontSize: 16, margin: 0, marginBottom: 24, opacity: 0.95 }}>
-              Drop us a message and we'll get back to you within 2 business days.
+              Drop us a message and we&rsquo;ll get back to you within {POLICIES.responseSla}.
             </p>
             <Link
               href="/contact"
               style={{
                 display: "inline-block",
                 padding: "14px 28px",
-                background: "var(--color-bone-white)",
-                color: "var(--color-bleed-red)",
+                background: BONE_WHITE,
+                color: BLEED_RED,
                 fontWeight: 700,
                 textTransform: "uppercase",
                 textDecoration: "none",

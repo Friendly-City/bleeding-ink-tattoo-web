@@ -1,56 +1,53 @@
 /**
- * InstagramFeed — real IG photos from @ibleedink_600 embedded on home page.
- *
- * Replaced the previous SVG mock cards with real Isiah Jackson photos.
- * The fabricated like-counts and pieced-together captions are gone; what
- * you see now are real images from the shop's IG + real captions cleaned
- * up to one line each.
- *
- * Each card links to https://www.instagram.com/ibleedink_600/ for the
- * full post.
+ * InstagramFeed — verified @ibleedink_600 posts displayed on the home page.
+ * Each card links directly to the actual Instagram reel/post URL.
  */
 
-import Link from "next/link";
-import { BONE_WHITE, BLEED_RED_BRIGHT } from "@/lib/constants";
+import { BONE_WHITE, BLEED_RED_BRIGHT, INK_BLACK, SHOP, STUDIO_IMAGE } from "@/lib/constants";
 
 interface RealPost {
   image: string;
   caption: string;
-  style: string; // short tag, not fabricated like-count
+  style: string;
+  href: string;
 }
 
-// Real photos from Isiah Jackson's @ibleedink_600.
-// Captions are short summaries, not fabricated likes or engagement metrics.
 const POSTS: RealPost[] = [
   {
-    image: "/images/portfolio/isiah/fresh-ink-forearm.jpg",
-    caption: "Black-grey realism — fresh from a session",
+    image: "/images/portfolio/isiah/nosferatu-forearm.jpg",
+    caption: "Black-and-grey Nosferatu forearm portrait",
     style: "Black & Grey",
+    href: "https://www.instagram.com/reel/DbwCcvsJfMp/",
   },
   {
-    image: "/images/portfolio/isiah/shop-isiah.jpg",
-    caption: "Behind the chair at Bleeding Ink",
-    style: "Shop",
+    image: STUDIO_IMAGE,
+    caption: "Behind the chair inside Bleeding Ink at the Johnstown Galleria",
+    style: "The Studio",
+    href: "https://www.instagram.com/reel/Db4ouQDh_mB/",
   },
   {
-    image: "/images/portfolio/isiah/black-grey-chest.jpg",
-    caption: "Large black-grey chest composition",
+    image: "/images/portfolio/isiah/mummies-upper-arm.jpg",
+    caption: "See No Evil mummies upper-arm composition",
     style: "Black & Grey",
+    href: "https://www.instagram.com/reel/Dbwo6UrxaMd/",
   },
   {
-    image: "/images/portfolio/isiah/sleeve-work.jpg",
-    caption: "Bold color sleeve work",
+    image: "/images/portfolio/isiah/rosary-lilies-forearm.jpg",
+    caption: "Lilies with pink rosary beads on the forearm",
     style: "Color",
+    href: "https://www.instagram.com/reel/DboD1JlRD1X/",
   },
   {
-    image: "/images/portfolio/isiah/color-religious.jpg",
-    caption: "Color realism — cross + rosary + lilies",
+    image: "/images/portfolio/isiah/roses-forearm.jpg",
+    caption: "Crimson roses and heart vine forearm work",
     style: "Color",
+    href: "https://www.instagram.com/reel/DbxUqMCxU5l/",
   },
   {
-    image: "/images/portfolio/isiah/fine-line-lilies.jpg",
-    caption: "Fine-line delicate work",
-    style: "Fine Line",
+    image: "/images/portfolio/isiah/bats-forearm.jpg",
+    caption: "Night flight bats blackwork forearm piece",
+    style: "Blackwork",
+    href: "https://www.instagram.com/reel/DcKnY34x1qH/",
   },
 ];
 
@@ -67,33 +64,26 @@ export default function InstagramFeed() {
           marginBottom: 24,
         }}
       >
-        <h3
+        <h2
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: 28,
+            fontSize: "clamp(28px, 4vw, 36px)",
             textTransform: "uppercase",
             letterSpacing: "-0.01em",
             margin: 0,
             color: BONE_WHITE,
           }}
         >
-          Follow @ibleedink_600
-        </h3>
+          Follow {SHOP.social.instagramHandle}
+        </h2>
         <a
-          href="https://www.instagram.com/ibleedink_600/"
+          href={SHOP.social.instagram}
           target="_blank"
           rel="noopener noreferrer"
+          className="btn-secondary-dark"
           style={{
-            display: "inline-block",
             padding: "8px 16px",
-            background: "transparent",
-            color: BLEED_RED_BRIGHT,
-            border: `2px solid ${BLEED_RED_BRIGHT}`,
             fontSize: 13,
-            fontWeight: 700,
-            letterSpacing: "0.05em",
-            textTransform: "uppercase",
-            textDecoration: "none",
           }}
         >
           Open Instagram →
@@ -107,20 +97,21 @@ export default function InstagramFeed() {
           gap: 4,
         }}
       >
-        {POSTS.map((post, i) => (
+        {POSTS.map((post) => (
           <a
-            key={i}
-            href="https://www.instagram.com/ibleedink_600/"
+            key={post.href}
+            href={post.href}
             target="_blank"
             rel="noopener noreferrer"
+            className="ig-card"
             style={{
               position: "relative",
               aspectRatio: "1 / 1",
-              background: "#0A0A0A",
+              background: INK_BLACK,
               display: "block",
               textDecoration: "none",
               overflow: "hidden",
-              border: "1px solid rgba(245, 241, 232, 0.1)",
+              border: "1px solid rgba(245, 241, 232, 0.12)",
             }}
             aria-label={`Instagram post: ${post.caption}`}
           >
@@ -128,6 +119,8 @@ export default function InstagramFeed() {
             <img
               src={post.image}
               alt={post.caption}
+              width={900}
+              height={900}
               style={{
                 display: "block",
                 width: "100%",
@@ -135,14 +128,17 @@ export default function InstagramFeed() {
                 objectFit: "cover",
               }}
               loading="lazy"
+              decoding="async"
             />
 
-            {/* Hover overlay */}
+            {/* Hover / focus overlay (styled once via .ig-card in globals.css) */}
             <div
+              className="ig-hover-overlay"
               style={{
                 position: "absolute",
                 inset: 0,
-                background: "linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.4) 60%, transparent 100%)",
+                background:
+                  "linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.45) 60%, transparent 100%)",
                 opacity: 0,
                 transition: "opacity 0.2s ease",
                 display: "flex",
@@ -150,7 +146,6 @@ export default function InstagramFeed() {
                 justifyContent: "flex-end",
                 padding: 12,
               }}
-              className="ig-hover-overlay"
             >
               <p
                 style={{
@@ -164,17 +159,18 @@ export default function InstagramFeed() {
               >
                 {post.caption}
               </p>
-              <div style={{ fontSize: 11, color: BONE_WHITE, opacity: 0.7, textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700 }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: BLEED_RED_BRIGHT,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
+                  fontWeight: 700,
+                }}
+              >
                 {post.style}
               </div>
             </div>
-
-            <style>{`
-              a:hover > .ig-hover-overlay,
-              a:focus-visible > .ig-hover-overlay {
-                opacity: 1 !important;
-              }
-            `}</style>
           </a>
         ))}
       </div>

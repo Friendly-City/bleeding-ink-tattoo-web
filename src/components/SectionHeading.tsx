@@ -3,15 +3,17 @@
  *
  * Optional eyebrow text (kicker), big headline, optional body copy.
  * Anton display font on headline; Inter for eyebrow/body.
+ * Pass surface="light" when rendered on BONE_WHITE, or surface="dark" (default) on INK_BLACK.
  */
 
-import { BLEED_RED } from "@/lib/constants";
+import { BLEED_RED, BLEED_RED_BRIGHT } from "@/lib/constants";
 
 interface SectionHeadingProps {
   eyebrow?: string;
   heading: string;
   body?: string;
   align?: "left" | "center";
+  surface?: "dark" | "light";
 }
 
 export default function SectionHeading({
@@ -19,7 +21,10 @@ export default function SectionHeading({
   heading,
   body,
   align = "left",
+  surface = "dark",
 }: SectionHeadingProps) {
+  const eyebrowColor = surface === "light" ? BLEED_RED : BLEED_RED_BRIGHT;
+
   return (
     <div style={{ textAlign: align, marginBottom: 48, maxWidth: align === "center" ? 720 : 960 }}>
       {eyebrow && (
@@ -29,7 +34,7 @@ export default function SectionHeading({
             fontWeight: 700,
             textTransform: "uppercase",
             letterSpacing: "0.15em",
-            color: BLEED_RED,
+            color: eyebrowColor,
             marginBottom: 12,
           }}
         >

@@ -1,10 +1,9 @@
 /**
- * PortfolioCard — one tile in the /portfolio grid.
- *
- * Renders an inline SVG (no licensing needed for demo) + style tags.
+ * PortfolioCard — one tile in the /portfolio and home recent-work grids.
  */
 
-import { BLEED_RED, BONE_WHITE } from "@/lib/constants";
+import { BLEED_RED, BONE_WHITE, INK_BLACK } from "@/lib/constants";
+import { getArtist } from "@/data/artists";
 import type { PortfolioPiece } from "@/types";
 import TattooSVG from "./TattooSVG";
 
@@ -12,7 +11,15 @@ interface PortfolioCardProps {
   piece: PortfolioPiece;
 }
 
+function formatSize(sizeInches: string): string {
+  return /\d/.test(sizeInches) && !sizeInches.includes("″") && !sizeInches.includes('"')
+    ? `${sizeInches}″`
+    : sizeInches;
+}
+
 export default function PortfolioCard({ piece }: PortfolioCardProps) {
+  const artistName = getArtist(piece.artist)?.name ?? "Bleeding Ink";
+
   return (
     <article
       className="card"
@@ -20,18 +27,18 @@ export default function PortfolioCard({ piece }: PortfolioCardProps) {
         display: "flex",
         flexDirection: "column",
         background: BONE_WHITE,
-        color: "#0A0A0A",
+        color: INK_BLACK,
         overflow: "hidden",
       }}
     >
-      {/* Image area — real photo if available, else SVG portrait */}
+      {/* Image area — real cropped photo if available, else SVG fallback */}
       <div
         style={{
           aspectRatio: "1 / 1",
           width: "100%",
           background: piece.imageUrl
-            ? "#0A0A0A"
-            : `linear-gradient(135deg, ${piece.accent}22 0%, #0A0A0A 100%)`,
+            ? INK_BLACK
+            : `linear-gradient(135deg, ${piece.accent}22 0%, ${INK_BLACK} 100%)`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -43,10 +50,11 @@ export default function PortfolioCard({ piece }: PortfolioCardProps) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={piece.imageUrl}
-            alt={`${piece.title} — ${piece.style} tattoo by ${
-              piece.artist === "isiah-jackson" ? "Isiah Jackson" : "Courtney Fetzer"
-            }`}
+            alt={`${piece.title} — ${piece.style} tattoo on ${piece.placement.toLowerCase()} by ${artistName}`}
+            width={900}
+            height={900}
             loading="lazy"
+            decoding="async"
             style={{
               width: "100%",
               height: "100%",
@@ -60,7 +68,7 @@ export default function PortfolioCard({ piece }: PortfolioCardProps) {
       </div>
 
       {/* Body */}
-      <div style={{ padding: "20px 24px 24px", display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ padding: "20px 24px 24px", display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           <span
             style={{
@@ -85,7 +93,7 @@ export default function PortfolioCard({ piece }: PortfolioCardProps) {
               fontWeight: 600,
               letterSpacing: "0.05em",
               textTransform: "uppercase",
-              color: "#0A0A0A",
+              color: INK_BLACK,
               background: "rgba(10, 10, 10, 0.08)",
               borderRadius: 2,
             }}
@@ -100,12 +108,12 @@ export default function PortfolioCard({ piece }: PortfolioCardProps) {
               fontWeight: 600,
               letterSpacing: "0.05em",
               textTransform: "uppercase",
-              color: "#0A0A0A",
+              color: INK_BLACK,
               background: "rgba(10, 10, 10, 0.08)",
               borderRadius: 2,
             }}
           >
-            {piece.sizeInches}"
+            {formatSize(piece.sizeInches)}
           </span>
         </div>
 
@@ -121,7 +129,7 @@ export default function PortfolioCard({ piece }: PortfolioCardProps) {
           {piece.title}
         </h3>
 
-        <p style={{ fontSize: 14, lineHeight: 1.55, margin: 0, opacity: 0.75 }}>
+        <p style={{ fontSize: 14, lineHeight: 1.55, margin: 0, opacity: 0.8 }}>
           {piece.description}
         </p>
       </div>

@@ -1,25 +1,31 @@
 /**
  * Home — /
  *
- * One-page summary. Sections (each is its own <section>):
- *   1. Hero (compact variant)
- *   2. Intro strip + $65 deposit
- *   3. Artists preview (Isiah + Courtney)
- *   4. Services preview (3 of 4)
- *   5. Reviews (3 demos)
- *   6. Instagram feed (6 mock cards)
- *   7. CTA strip (Book + Contact)
- *   8. Location (address + hours + map)
- *
- * Light sections (Artists/Services/Reviews/CTA/Location) have explicit
- * `background: BONE_WHITE` so BLEED_RED labels pass WCAG AA on light bg.
- * Dark sections (Hero/Intro/Instagram) inherit the body's dark bg.
+ * One-page overview linking into every primary flow:
+ *   1. Hero (above-the-fold headline + dual CTAs)
+ *   2. Intro strip + $65 deposit (LIGHT)
+ *   3. Artists preview (LIGHT)
+ *   4. Recent work (DARK, verified @ibleedink_600 photos)
+ *   5. Services preview (LIGHT)
+ *   6. Reviews (DARK, honestly disclosed demo)
+ *   7. Instagram feed (DARK, real posts + direct reel links)
+ *   8. CTA strip (BLEED_RED)
+ *   9. Location + Map (LIGHT)
  */
 
-import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/metadata";
 import Link from "next/link";
-import { SHOP, BLEED_RED, BONE_WHITE, DEPOSIT_MIN } from "@/lib/constants";
+import { buildMetadata } from "@/lib/metadata";
+import {
+  SHOP,
+  BLEED_RED,
+  BLEED_RED_BRIGHT,
+  BONE_WHITE,
+  INK_BLACK,
+  DEPOSIT_MIN,
+  DEPOSIT_POLICY,
+  OG_IMAGE,
+  SITE_DESCRIPTION,
+} from "@/lib/constants";
 import Hero from "@/components/Hero";
 import Reviews from "@/components/Reviews";
 import SectionHeading from "@/components/SectionHeading";
@@ -29,14 +35,14 @@ import PortfolioCard from "@/components/PortfolioCard";
 import { ARTISTS } from "@/data/artists";
 import { SERVICES } from "@/data/services";
 import { PORTFOLIO } from "@/data/portfolio";
-import { telLink, mapsEmbedUrl, mapsLink, formatUSD } from "@/lib/utils";
+import { mapsEmbedUrl, mapsLink, formatUSD, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
-  title: "Bleeding Ink — Custom Tattoos in Johnstown, PA",
-  description: "Custom tattoos, coverups, and color work at Bleeding Ink inside the Johnstown Galleria. Walk-ins welcome. Free consultation. $65 deposit.",
-  artist: "isiah-jackson",
+  title: `${SHOP.name} — Custom Tattoos in Johnstown, PA`,
+  titleAbsolute: true,
+  description: SITE_DESCRIPTION,
   path: "/",
-  image: "/og-default.svg",
+  image: OG_IMAGE,
   keywords: [
     "tattoo Johnstown PA",
     "custom tattoos Johnstown",
@@ -48,43 +54,52 @@ export const metadata = buildMetadata({
 });
 
 export default function HomePage() {
+  const featured = PORTFOLIO.filter((p) => p.artist === "isiah-jackson").slice(0, 4);
+
   return (
     <>
       <Hero
         variant="home"
-        eyebrow="Bleeding Ink Tattooing"
+        eyebrow={SHOP.legal}
         headline="INK. NOT APOLOGIES."
-        tagline="Appointments preferred, walk-ins always welcome. Free consultation. Coverups our specialty. Color work our craft."
+        tagline={`${SHOP.tagline} ${SHOP.taglineExtended}`}
+        primaryCta={{ href: "/book", label: "Book Free Consultation" }}
+        secondaryCta={{ href: "/portfolio", label: "View Our Work" }}
       />
 
-      {/* === 2. Intro strip — LIGHT bg ($65 deposit + value props) === */}
-      <section style={{ background: BONE_WHITE, color: "var(--color-ink-black)", padding: "80px 24px" }}>
+      {/* === 2. Intro strip — LIGHT bg === */}
+      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "72px 24px 48px" }}>
         <div style={{ maxWidth: 960, margin: "0 auto", textAlign: "center" }}>
           <p
             style={{
               fontFamily: "var(--font-marker)",
               fontSize: 24,
               color: BLEED_RED,
-              marginBottom: 24,
+              marginTop: 0,
+              marginBottom: 20,
             }}
           >
-            Appointments preferred, walk-ins always welcome.
+            {SHOP.tagline}
           </p>
-          <p style={{ fontSize: 18, lineHeight: 1.6, margin: 0, opacity: 0.85 }}>
-            Custom pieces, coverups, and color work from a small team in the Johnstown Galleria. Walk in for a free consultation, or book ahead for custom work.{" "}
-            <strong style={{ color: BLEED_RED }}>{formatUSD(DEPOSIT_MIN)} non-refundable deposit</strong> secures your slot.
+          <p style={{ fontSize: 18, lineHeight: 1.65, margin: 0, opacity: 0.85 }}>
+            Custom pieces, coverups, and color work inside the {SHOP.address.mall}. Walk in for a free consultation, or book ahead for custom work.{" "}
+            <strong style={{ color: BLEED_RED }}>
+              {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY} deposit
+            </strong>{" "}
+            secures your appointment and goes toward your final tattoo.
           </p>
         </div>
       </section>
 
       {/* === 3. Artists preview — LIGHT bg === */}
-      <section style={{ background: BONE_WHITE, color: "var(--color-ink-black)", padding: "80px 24px" }}>
+      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "48px 24px 80px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, marginBottom: 48 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, marginBottom: 40 }}>
             <SectionHeading
+              surface="light"
               eyebrow="The Team"
               heading="Artists"
-              body="Two artists, two distinct styles. Pick the one that fits your idea, or come in for a free consultation and we'll match you."
+              body="Two artists, distinct perspectives. Pick the one who fits your idea, or walk in for a free consultation and we'll match you."
             />
             <Link
               href="/artists"
@@ -105,48 +120,79 @@ export default function HomePage() {
               <Link
                 key={artist.slug}
                 href={`/artists/${artist.slug}`}
+                className="card"
                 style={{
-                  background: "var(--color-bone-white)",
-                  border: "1px solid rgba(0,0,0,0.08)",
+                  background: BONE_WHITE,
+                  border: "1px solid rgba(10, 10, 10, 0.1)",
                   padding: 28,
-                  color: "var(--color-ink-black)",
+                  color: INK_BLACK,
                   textDecoration: "none",
+                  display: "flex",
+                  gap: 20,
+                  alignItems: "center",
                 }}
               >
-                <div
-                  style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 28,
-                    background: BLEED_RED,
-                    color: BONE_WHITE,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontFamily: "var(--font-display)",
-                    fontSize: 22,
-                    marginBottom: 16,
-                  }}
-                >
-                  {artist.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
-                </div>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: 22,
-                    textTransform: "uppercase",
-                    margin: 0,
-                    marginBottom: 6,
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  {artist.name}
-                </h3>
-                <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                  {artist.role}
-                </div>
-                <div style={{ fontSize: 14, lineHeight: 1.5, opacity: 0.85 }}>
-                  {artist.specialties.slice(0, 3).join(" · ")}
+                {artist.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={artist.photo}
+                    alt={`${artist.name} in the studio`}
+                    width={72}
+                    height={72}
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                      width: 72,
+                      height: 72,
+                      borderRadius: 36,
+                      objectFit: "cover",
+                      objectPosition: "center 20%",
+                      flexShrink: 0,
+                      border: `2px solid ${BLEED_RED}`,
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: 72,
+                      height: 72,
+                      borderRadius: 36,
+                      background: BLEED_RED,
+                      color: BONE_WHITE,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily: "var(--font-display)",
+                      fontSize: 24,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {artist.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </div>
+                )}
+                <div>
+                  <h3
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: 24,
+                      textTransform: "uppercase",
+                      margin: 0,
+                      marginBottom: 4,
+                      letterSpacing: "-0.01em",
+                    }}
+                  >
+                    {artist.name}
+                  </h3>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: BLEED_RED, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                    {artist.role}
+                  </div>
+                  <div style={{ fontSize: 14, lineHeight: 1.5, opacity: 0.85 }}>
+                    {artist.specialties.slice(0, 4).join(" · ")}
+                  </div>
                 </div>
               </Link>
             ))}
@@ -154,84 +200,105 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* === 4. Services preview — LIGHT bg === */}
-      {/* === 3.5. Featured work — DARK bg (real IG photos) === */}
-      {(() => {
-        const featured = PORTFOLIO.filter((p) => p.artist === "isiah-jackson").slice(0, 4);
-        if (featured.length === 0) return null;
-        return (
-          <section style={{ padding: "60px 24px 80px" }}>
-            <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between",
-                            flexWrap: "wrap", gap: 16, marginBottom: 32 }}>
-                <div>
-                  <span
-                    style={{
-                      display: "inline-block",
-                      fontFamily: "var(--font-marker)",
-                      fontSize: 14,
-                      color: BLEED_RED,
-                      marginBottom: 8,
-                    }}
-                  >
-                    Fresh ink
-                  </span>
-                  <h2
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "clamp(32px, 4vw, 44px)",
-                      textTransform: "uppercase",
-                      margin: 0,
-                      letterSpacing: "-0.01em",
-                    }}
-                  >
-                    Recent work
-                  </h2>
-                </div>
-                <Link
-                  href="/portfolio"
-                  className="btn-secondary"
-                  style={{ fontSize: 13 }}
+      {/* === 4. Recent work — DARK bg === */}
+      {featured.length > 0 && (
+        <section style={{ padding: "72px 24px 80px" }}>
+          <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 16,
+                marginBottom: 32,
+              }}
+            >
+              <div>
+                <span
+                  style={{
+                    display: "inline-block",
+                    fontFamily: "var(--font-marker)",
+                    fontSize: 15,
+                    color: BLEED_RED_BRIGHT,
+                    marginBottom: 8,
+                  }}
                 >
-                  See full portfolio →
-                </Link>
+                  Fresh ink
+                </span>
+                <h2
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: "clamp(32px, 4vw, 48px)",
+                    textTransform: "uppercase",
+                    margin: 0,
+                    letterSpacing: "-0.01em",
+                  }}
+                >
+                  Recent work
+                </h2>
               </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                  gap: 20,
-                }}
+              <Link
+                href="/portfolio"
+                className="btn-secondary-dark"
+                style={{ fontSize: 13, padding: "10px 20px" }}
               >
-                {featured.map((piece) => (
-                  <PortfolioCard key={piece.id} piece={piece} />
-                ))}
-              </div>
+                See full portfolio →
+              </Link>
             </div>
-          </section>
-        );
-      })()}
-      <section style={{ background: BONE_WHITE, color: "var(--color-ink-black)", padding: "80px 24px" }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                gap: 20,
+              }}
+            >
+              {featured.map((piece) => (
+                <PortfolioCard key={piece.id} piece={piece} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* === 5. Services preview — LIGHT bg === */}
+      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "80px 24px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, marginBottom: 48 }}>
             <SectionHeading
+              surface="light"
               eyebrow="What We Do"
               heading="Services"
-              body="Custom work, coverups, color. Every piece starts with a conversation."
+              body="Custom work, coverups, color, and free consultations. Every piece starts with a real conversation."
             />
-            <Link
-              href="/services"
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                color: BLEED_RED,
-                textDecoration: "none",
-              }}
-            >
-              See all services →
-            </Link>
+            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+              <Link
+                href="/pricing"
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  color: BLEED_RED,
+                  textDecoration: "none",
+                }}
+              >
+                View pricing →
+              </Link>
+              <Link
+                href="/services"
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  color: BLEED_RED,
+                  textDecoration: "none",
+                }}
+              >
+                See all services →
+              </Link>
+            </div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24 }}>
             {SERVICES.slice(0, 3).map((service) => (
@@ -241,21 +308,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* === 5. Reviews — DARK bg (intentional for hero testimonial look) === */}
+      {/* === 6. Reviews — DARK bg === */}
       <section style={{ padding: "80px 24px", borderTop: "1px solid rgba(245, 241, 232, 0.08)" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <Reviews />
         </div>
       </section>
 
-      {/* === 6. Instagram feed — DARK bg === */}
+      {/* === 7. Instagram feed — DARK bg === */}
       <section style={{ padding: "80px 24px", borderTop: "1px solid rgba(245, 241, 232, 0.08)" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <InstagramFeed />
         </div>
       </section>
 
-      {/* === 7. CTA strip — BLEED_RED bg === */}
+      {/* === 8. CTA strip — BLEED_RED bg === */}
       <section
         style={{
           background: BLEED_RED,
@@ -306,8 +373,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* === 8. Location — LIGHT bg === */}
-      <section style={{ background: BONE_WHITE, color: "var(--color-ink-black)", padding: "80px 24px" }}>
+      {/* === 9. Location — LIGHT bg === */}
+      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "80px 24px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <div
             style={{
@@ -318,14 +385,14 @@ export default function HomePage() {
             }}
           >
             <div>
-              <SectionHeading eyebrow="Find Us" heading="Visit the Shop" />
+              <SectionHeading surface="light" eyebrow="Find Us" heading="Visit the Shop" />
               <div style={{ fontSize: 16, lineHeight: 1.8 }}>
                 <div style={{ fontWeight: 700, marginBottom: 8 }}>{SHOP.address.mall}</div>
                 <div>{SHOP.address.street}{SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}</div>
                 <div>{SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}</div>
                 <div style={{ marginTop: 16, fontSize: 24, fontWeight: 700, color: BLEED_RED }}>
                   <a
-                    href={`tel:${SHOP.phone.tel}`}
+                    href={telLink()}
                     style={{ color: "inherit", textDecoration: "none" }}
                     aria-label={`Call Bleeding Ink at ${SHOP.phone.display}`}
                   >
@@ -349,7 +416,7 @@ export default function HomePage() {
               <iframe
                 src={mapsEmbedUrl()}
                 width="100%"
-                height="240"
+                height="260"
                 style={{ border: 0, display: "block" }}
                 allowFullScreen
                 loading="lazy"

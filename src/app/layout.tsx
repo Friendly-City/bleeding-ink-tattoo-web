@@ -1,19 +1,16 @@
 /**
- * Root layout — fonts, metadata, JSON-LD schema.
- *
- * T0.4 (fonts) + T0.5 (metadata baseline) landed together since they
- * share the same file.
+ * Root layout — fonts, metadata, JSON-LD LocalBusiness + TattooParlor schema.
  */
 
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter, Permanent_Marker } from "next/font/google";
-import { SHOP, SITE_URL, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/constants";
+import { SHOP, SITE_URL, SITE_DESCRIPTION, OG_IMAGE, POLICIES } from "@/lib/constants";
+import { mapsLink } from "@/lib/utils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileStickyCTA from "@/components/MobileStickyCTA";
 import "./globals.css";
 
-// Fonts — Street / Hustle direction
 const anton = Anton({
   weight: "400",
   subsets: ["latin"],
@@ -34,7 +31,6 @@ const permanentMarker = Permanent_Marker({
   display: "swap",
 });
 
-// SEO baseline — overridden per page via generateMetadata where needed
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -56,8 +52,6 @@ export const metadata: Metadata = {
   creator: SHOP.owner,
   publisher: SHOP.legal,
   robots: { index: true, follow: true },
-
-  // OpenGraph
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -74,38 +68,31 @@ export const metadata: Metadata = {
       },
     ],
   },
-
-  // Twitter / X
   twitter: {
     card: "summary_large_image",
     title: `${SHOP.name} — Custom Tattoos in Johnstown, PA`,
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE],
   },
-
-  // Verification tags (added at Phase 4 after GBP + Bing Webmaster setup)
-  // verification: { google: "...", bing: "..." },
-
-  // Icons (placeholder paths — replaced in T3.1)
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
-
-  // Canonical
   alternates: {
     canonical: SITE_URL,
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#8B0000",  // bleed red — matches Android address bar
+  themeColor: "#8B0000",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
 
-// JSON-LD LocalBusiness + TattooParlor schema (per `research/04-seo-keywords.md`)
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": ["TattooParlor", "LocalBusiness"],
@@ -115,10 +102,18 @@ const jsonLd = {
   description: SITE_DESCRIPTION,
   url: SITE_URL,
   telephone: SHOP.phone.display,
-  // email: SHOP.email.primary,  // empty until owner provides
   image: `${SITE_URL}${OG_IMAGE}`,
   logo: `${SITE_URL}/icons/logo.png`,
+  hasMap: mapsLink(),
   priceRange: "$$",
+  paymentAccepted: POLICIES.paymentMethods,
+  areaServed: [
+    "Johnstown, PA",
+    "Cambria County, PA",
+    "Richland, PA",
+    "Westmont, PA",
+    "Windber, PA",
+  ],
   address: {
     "@type": "PostalAddress",
     streetAddress: SHOP.address.street,
@@ -126,6 +121,11 @@ const jsonLd = {
     addressRegion: SHOP.address.state,
     postalCode: SHOP.address.zip,
     addressCountry: "US",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: SHOP.address.geo.latitude,
+    longitude: SHOP.address.geo.longitude,
   },
   openingHoursSpecification: SHOP.hours
     .filter((h) => h.hours !== "Closed")
@@ -140,7 +140,6 @@ const jsonLd = {
     "@type": "Person",
     name: SHOP.owner,
   },
-  aggregateRating: undefined, // added once reviews come in
 };
 
 export default function RootLayout({
@@ -153,19 +152,24 @@ export default function RootLayout({
       lang="en"
       className={`${anton.variable} ${inter.variable} ${permanentMarker.variable}`}
     >
-      <body className="font-body" style={{ background: "var(--color-ink-black)", color: "var(--color-bone-white)" }}>
-        {/* JSON-LD for search engines */}
+      <body
+        className="font-body"
+        style={{ background: "var(--color-ink-black)", color: "var(--color-bone-white)" }}
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <a href="#main" className="skip-link">Skip to content</a>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <Navbar />
-        <main id="main" style={{ minHeight: "60vh" }}>{children}</main>
+        <main id="main" style={{ minHeight: "60vh" }}>
+          {children}
+        </main>
         <Footer />
         <MobileStickyCTA />
 
-        {/* Noscript fallback for JS-disabled visitors */}
         <noscript>
           <div
             style={{
@@ -182,7 +186,7 @@ export default function RootLayout({
               fontWeight: 600,
             }}
           >
-            Bleeding Ink works best with JavaScript enabled. For bookings, call (215) 980-1386.
+            Bleeding Ink works best with JavaScript enabled. For bookings, call {SHOP.phone.display}.
           </div>
         </noscript>
       </body>

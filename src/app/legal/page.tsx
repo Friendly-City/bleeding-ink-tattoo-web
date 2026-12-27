@@ -1,29 +1,37 @@
 /**
  * Legal — /legal.
  *
- * Combined Privacy Policy + Terms of Service. Single page (one scroll)
- * keeps the demo simple. Real shop would split + review with an attorney.
- *
- * Privacy & Terms are placeholder content marked as "demo" — a real launch
- * requires attorney review before collecting personal data.
+ * Combined Privacy Policy + Terms of Service aligned with studio policies
+ * (18+ strict, 60-day touch-ups, $65 non-refundable deposit, 48h reschedule).
+ * Marked clearly for attorney review before full production launch.
  */
 
-import type { Metadata } from "next";
+import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { SHOP, BONE_WHITE, BLEED_RED } from "@/lib/constants";
+import {
+  BLEED_RED,
+  BLEED_RED_BRIGHT,
+  BONE_WHITE,
+  DEPOSIT_MIN,
+  DEPOSIT_POLICY,
+  OG_IMAGE,
+  POLICIES,
+  SHOP,
+} from "@/lib/constants";
+import { formatUSD, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Privacy & Terms",
   description:
-    "Bleeding Ink's privacy policy and terms of service. How we collect, store, and use your information when you book a consultation or browse this site.",
+    "Bleeding Ink's privacy policy and terms of service — how we handle consultation inquiries, deposits, age verification, and portfolio photos.",
   path: "/legal",
-  image: "/og-default.svg",
-  keywords: ["bleeding ink privacy", "tattoo shop terms", "consent form"],
+  image: OG_IMAGE,
+  keywords: ["bleeding ink privacy", "tattoo shop terms", "tattoo deposit policy"],
 });
 
-const LAST_UPDATED = "August 18, 2026";
+const LAST_UPDATED = "December 27, 2026";
 
 const SECTIONS = [
   {
@@ -33,32 +41,29 @@ const SECTIONS = [
     body: (
       <>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          We collect information you give us directly: your name, phone, email,
-          Instagram handle (if you provide one), the description of the tattoo
-          you want, and the photos you attach to your booking inquiry.
+          We collect only the information you submit directly through our Contact
+          or Book Consultation forms: your name, phone number, email address,
+          optional Instagram handle, and the details of the tattoo you want to
+          discuss.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          We use this information for one purpose: getting back to you about your
-          tattoo. Your name + phone + description goes to Isiah and Courtney. Your
-          email gets a copy of the conversation if you provide one. We do not
-          sell, rent, or trade your information with third parties. We don&apos;t run
-          ad retargeting on this site.
+          We use this information solely to respond to your inquiry and schedule
+          your consultation or appointment. We do not sell, rent, or trade your
+          personal information with third parties, and we do not run advertising
+          retargeting trackers on this site.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          Consultation inquiries stored on our booking system (GlossGenius, after
-          launch) are retained for the duration of our business relationship plus
-          seven years for tax purposes. You can ask us to delete your inquiry
-          records at any time by emailing{" "}
-          <code style={{ background: "rgba(10,10,10,0.06)", padding: "2px 6px" }}>
-            privacy@bleedingink.example
-          </code>
+          When live booking or email delivery is enabled, inquiries are routed
+          securely to the studio team so we can reply within {POLICIES.responseSla}.
+          You can request deletion of your inquiry records at any time through our{" "}
+          <Link href="/contact" style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}>
+            Contact page
+          </Link>{" "}
+          or by calling{" "}
+          <a href={telLink()} style={{ color: BONE_WHITE, fontWeight: 700 }}>
+            {SHOP.phone.display}
+          </a>
           .
-        </p>
-        <p style={{ margin: 0, marginBottom: 16 }}>
-          This demo site is hosted on Cloudflare Workers. Cloudflare logs visit
-          metadata (timestamp, country-level IP, requested URL) for 30 days
-          for abuse mitigation. We do not have access to logs from the workers
-          tier beyond aggregate visitor counts.
         </p>
       </>
     ),
@@ -70,31 +75,33 @@ const SECTIONS = [
     body: (
       <>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          <strong>Walk-ins are always welcome</strong> for consultations and small
-          flash work. For custom pieces, we book sessions by appointment once a
-          deposit is on file.
+          <strong>Walk-ins are always welcome</strong> for consultations and
+          small pieces during shop hours. For custom work, sessions are booked by
+          appointment once your deposit is received.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          <strong>The $65 deposit is non-refundable.</strong> It comes off the
-          final price of your tattoo. Reschedules with 48+ hours notice keep the
-          deposit on file for a future appointment. Reschedules within 48 hours,
-          or no-shows, forfeit the deposit and require a fresh one.
+          <strong>
+            The {formatUSD(DEPOSIT_MIN)} deposit is {DEPOSIT_POLICY}.
+          </strong>{" "}
+          It comes directly off the final price of your tattoo. Reschedules with{" "}
+          {POLICIES.rescheduleNoticeHours}+ hours notice transfer your deposit to
+          a new appointment date (one time). Reschedules inside{" "}
+          {POLICIES.rescheduleNoticeHours} hours, or no-shows, forfeit the deposit.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          <strong>You must be 18+</strong> to get tattooed at this shop, or have a
-          parent or guardian present at the consultation (we&apos;ll explain the rest
-          in person — state law applies). Valid photo ID required at every session.
+          <strong>Age requirement:</strong> {POLICIES.minAge}. Valid
+          government-issued photo ID is required at every tattoo session.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          <strong>Consent and care</strong> happen at the consultation: allergies,
-          skin conditions, medications, and any prior complications all need a
-          heads-up. We follow CDC and state health-department guidelines for
-          sterilization and aseptic technique.
+          <strong>Health &amp; consent:</strong> Allergies, skin conditions,
+          medications, and any prior healing complications must be disclosed
+          before tattooing. We follow strict single-use needle and sterilization
+          standards.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          <strong>Refund policy:</strong> deposits are non-refundable. Refunds on
-          the final tattoo price, where applicable, are determined case-by-case.
-          Touch-ups within six months of the original session are included.
+          <strong>Touch-ups &amp; refunds:</strong> Deposits are {DEPOSIT_POLICY}.
+          Complimentary touch-ups are included within {POLICIES.touchUpWindow} of
+          your original session (assuming proper aftercare).
         </p>
       </>
     ),
@@ -102,26 +109,21 @@ const SECTIONS = [
   {
     id: "photos",
     eyebrow: "Photo + portfolio rights",
-    title: "If we post your piece",
+    title: "If we photograph your piece",
     body: (
       <>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          We love showing finished work. <strong>By default we use your tattoo in
-          portfolio photos and social media posts</strong> — it&apos;s a huge part of
-          how new clients find us.
+          We love showcasing finished work in our portfolio and social channels.
+          Your artist will always ask before photographing your tattoo for the
+          website or social media.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          If you&apos;d rather we didn&apos;t, tell us at the consultation or any time
-          afterward by emailing{" "}
-          <code style={{ background: "rgba(10,10,10,0.06)", padding: "2px 6px" }}>
-            studio@bleedingink.example
-          </code>
-          . We&apos;ll keep your piece off our feed and offline portfolio, retroactive
-          if needed.
-        </p>
-        <p style={{ margin: 0, marginBottom: 16 }}>
-          When we post your piece, we attach your first name and Instagram handle
-          only if you ask us to. Anonymous portfolio photos are also welcome.
+          If you&rsquo;d prefer your tattoo stay private, let your artist know at
+          the session — or reach out later via our{" "}
+          <Link href="/contact" style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}>
+            Contact page
+          </Link>{" "}
+          and we&rsquo;ll promptly remove it.
         </p>
       </>
     ),
@@ -129,20 +131,26 @@ const SECTIONS = [
   {
     id: "cookies",
     eyebrow: "Cookies + analytics",
-    title: "How this site tracks you",
+    title: "How this site handles browser data",
     body: (
       <>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          This demo site uses no analytics, no tracking pixels, and no
-          advertising cookies. The only state we store in your browser is the
-          consultation form draft you have typed but not yet submitted, which we
-          keep in <code>localStorage</code> so a refresh doesn&apos;t lose your work.
+          This website does not set third-party advertising cookies or cross-site
+          tracking pixels.
         </p>
         <p style={{ margin: 0, marginBottom: 16 }}>
-          Cloudflare Workers sets a single technical cookie for load balancing
-          (<code>__cf_bm</code>) to distinguish bots from real visitors. That
-          cookie expires after 30 minutes of inactivity. We do not use it to
-          track you across sessions.
+          Our hosting provider (Cloudflare) may process standard edge security
+          metadata (such as request timestamps and bot-mitigation cookies like{" "}
+          <code
+            style={{
+              background: "rgba(245, 241, 232, 0.1)",
+              padding: "2px 6px",
+              color: BONE_WHITE,
+            }}
+          >
+            __cf_bm
+          </code>
+          ) strictly to protect the site from abuse and keep pages fast.
         </p>
       </>
     ),
@@ -153,16 +161,17 @@ const SECTIONS = [
     title: "How to reach us",
     body: (
       <p style={{ margin: 0 }}>
-                Email{" "}
-                <code style={{ background: "rgba(10,10,10,0.06)", padding: "2px 6px" }}>
-                  studio@bleedingink.example
-                </code>{" "}
-                or call{" "}
-                <code style={{ background: "rgba(10,10,10,0.06)", padding: "2px 6px" }}>
-                  {SHOP.phone.display}
-                </code>
-                . In person: {SHOP.address.mall}, {SHOP.address.city}.
-              </p>
+        Use our{" "}
+        <Link href="/contact" style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}>
+          Contact page
+        </Link>{" "}
+        or call{" "}
+        <a href={telLink()} style={{ color: BONE_WHITE, fontWeight: 700 }}>
+          {SHOP.phone.display}
+        </a>{" "}
+        during shop hours. In person: {SHOP.address.mall}, {SHOP.address.street},{" "}
+        {SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}.
+      </p>
     ),
   },
 ];
@@ -172,22 +181,23 @@ export default function LegalPage() {
     <>
       <Hero variant="compact" eyebrow="Legal" headline="PRIVACY & TERMS" />
 
-      <Breadcrumbs items={[
-        { label: "Home", href: "/" },
-        { label: "Legal", href: "/legal" },
-      ]} />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Legal", href: "/legal" },
+        ]}
+      />
 
       {/* Demo notice bar */}
       <section style={{ background: BLEED_RED, color: BONE_WHITE, padding: "12px 24px", textAlign: "center" }}>
         <p style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>
-          DEMO CONTENT — placeholder text. Real launch requires attorney review before any personal data is collected.
+          DRAFT STUDIO POLICIES — have an attorney review before full production launch.
         </p>
       </section>
 
-      {/* Last updated */}
-      <section style={{ padding: "40px 24px 16px" }}>
+      <section style={{ padding: "36px 24px 16px" }}>
         <div style={{ maxWidth: 800, margin: "0 auto" }}>
-          <p style={{ margin: 0, fontSize: 13, opacity: 0.7, textAlign: "center" }}>
+          <p style={{ margin: 0, fontSize: 13, opacity: 0.72, textAlign: "center" }}>
             Last updated: {LAST_UPDATED}
           </p>
         </div>
@@ -197,16 +207,26 @@ export default function LegalPage() {
       <section style={{ padding: "0 24px 32px" }}>
         <div style={{ maxWidth: 800, margin: "0 auto" }}>
           <nav
-            aria-label="Sections"
+            aria-label="Legal sections"
             style={{
               padding: 20,
-              border: "1px solid rgba(245, 241, 232, 0.15)",
+              border: "1px solid rgba(245, 241, 232, 0.16)",
               background: "rgba(245, 241, 232, 0.04)",
             }}
           >
-            <h2 style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", margin: 0, marginBottom: 12, opacity: 0.7 }}>
+            <p
+              style={{
+                fontSize: 12,
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                margin: 0,
+                marginBottom: 12,
+                color: BLEED_RED_BRIGHT,
+              }}
+            >
               Jump to
-            </h2>
+            </p>
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
               {SECTIONS.map((s) => (
                 <li key={s.id}>
@@ -227,30 +247,34 @@ export default function LegalPage() {
       <section style={{ padding: "20px 24px 80px" }}>
         <div style={{ maxWidth: 800, margin: "0 auto", display: "flex", flexDirection: "column", gap: 56 }}>
           {SECTIONS.map((s) => (
-            <article key={s.id} id={s.id} style={{ scrollMarginTop: 80 }}>
-              <p style={{
-                fontSize: 13,
-                fontWeight: 700,
-                letterSpacing: "0.2em",
-                textTransform: "uppercase",
-                color: BLEED_RED,
-                margin: 0,
-                marginBottom: 12,
-              }}>
+            <article key={s.id} id={s.id} style={{ scrollMarginTop: 92 }}>
+              <p
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  textTransform: "uppercase",
+                  color: BLEED_RED_BRIGHT,
+                  margin: 0,
+                  marginBottom: 12,
+                }}
+              >
                 {s.eyebrow}
               </p>
-              <h3 style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(28px, 4vw, 36px)",
-                textTransform: "uppercase",
-                letterSpacing: "-0.01em",
-                margin: 0,
-                marginBottom: 24,
-                lineHeight: 1.05,
-              }}>
+              <h2
+                style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: "clamp(28px, 4vw, 36px)",
+                  textTransform: "uppercase",
+                  letterSpacing: "-0.01em",
+                  margin: 0,
+                  marginBottom: 24,
+                  lineHeight: 1.05,
+                }}
+              >
                 {s.title}
-              </h3>
-              <div style={{ fontSize: 16, lineHeight: 1.65, opacity: 0.85 }}>
+              </h2>
+              <div style={{ fontSize: 16, lineHeight: 1.65, opacity: 0.88 }}>
                 {s.body}
               </div>
             </article>

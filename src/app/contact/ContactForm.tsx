@@ -2,14 +2,12 @@
 
 /**
  * ContactForm — client component for /contact.
- *
  * Uses the server action submitContact() defined in ./actions.ts.
- * Shows success / error state inline.
  */
 
 import { useState, useTransition } from "react";
 import { submitContact } from "./actions";
-import { BLEED_RED } from "@/lib/constants";
+import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE, INK_BLACK, POLICIES } from "@/lib/constants";
 
 const SUBJECTS = [
   "General inquiry",
@@ -21,16 +19,21 @@ const SUBJECTS = [
 
 export default function ContactForm() {
   const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<{ ok: boolean; error?: string; preview?: Record<string, string> } | null>(null);
+  const [result, setResult] = useState<{
+    ok: boolean;
+    error?: string;
+    preview?: Record<string, string>;
+  } | null>(null);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     startTransition(async () => {
       const res = await submitContact(formData);
       setResult(res);
       if (res.ok) {
-        (e.target as HTMLFormElement).reset();
+        form.reset();
       }
     });
   }
@@ -40,8 +43,8 @@ export default function ContactForm() {
       <div
         style={{
           padding: 32,
-          background: "var(--color-bone-white)",
-          color: "var(--color-ink-black)",
+          background: BONE_WHITE,
+          color: INK_BLACK,
           border: `2px solid ${BLEED_RED}`,
         }}
         role="status"
@@ -53,7 +56,7 @@ export default function ContactForm() {
               width: 32,
               height: 32,
               background: BLEED_RED,
-              color: "var(--color-bone-white)",
+              color: BONE_WHITE,
               borderRadius: 16,
               display: "flex",
               alignItems: "center",
@@ -61,7 +64,7 @@ export default function ContactForm() {
               fontWeight: 700,
               fontSize: 18,
             }}
-            aria-hidden
+            aria-hidden="true"
           >
             ✓
           </span>
@@ -78,10 +81,9 @@ export default function ContactForm() {
           </h3>
         </div>
         <p style={{ margin: "0 0 16px", opacity: 0.85, fontSize: 15, lineHeight: 1.6 }}>
-          We'll respond within <strong>1 business day</strong>. For anything urgent, give us a call during shop hours.
+          We&rsquo;ll respond within <strong>{POLICIES.responseSla}</strong>. For anything urgent, give us a call during shop hours.
         </p>
 
-        {/* Summary of what they submitted (helps them remember they sent it) */}
         {result.preview && (
           <details
             style={{
@@ -105,8 +107,10 @@ export default function ContactForm() {
             <dl style={{ margin: 0, fontSize: 13 }}>
               {Object.entries(result.preview).map(([k, v]) => (
                 <div key={k} style={{ marginBottom: 6 }}>
-                  <dt style={{ display: "inline", fontWeight: 700, textTransform: "capitalize", marginRight: 6 }}>{k}:</dt>
-                  <dd style={{ display: "inline", margin: 0, opacity: 0.8 }}>{v}</dd>
+                  <dt style={{ display: "inline", fontWeight: 700, textTransform: "capitalize", marginRight: 6 }}>
+                    {k}:
+                  </dt>
+                  <dd style={{ display: "inline", margin: 0, opacity: 0.85 }}>{v}</dd>
                 </div>
               ))}
             </dl>
@@ -137,25 +141,40 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <div>
-        <label htmlFor="name" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-          Your name *
-        </label>
-        <input id="name" name="name" type="text" required className="form-input" />
+      {/* Hidden anti-spam honeypot */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: "-9999px",
+          width: 1,
+          height: 1,
+          overflow: "hidden",
+        }}
+      >
+        <label htmlFor="contact-website">Website</label>
+        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20 }}>
+      <div>
+        <label htmlFor="name" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
+          Your name <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>
+        </label>
+        <input id="name" name="name" type="text" required autoComplete="name" className="form-input" />
+      </div>
+
+      <div className="form-row-2">
         <div>
           <label htmlFor="email" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-            Email *
+            Email <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>
           </label>
-          <input id="email" name="email" type="email" required className="form-input" />
+          <input id="email" name="email" type="email" required autoComplete="email" className="form-input" />
         </div>
         <div>
           <label htmlFor="phone" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
             Phone (optional)
           </label>
-          <input id="phone" name="phone" type="tel" className="form-input" />
+          <input id="phone" name="phone" type="tel" autoComplete="tel" className="form-input" />
         </div>
       </div>
 
@@ -172,7 +191,7 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="message" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-          Tell us about your idea *
+          Tell us about your idea <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>
         </label>
         <textarea
           id="message"
@@ -188,11 +207,12 @@ export default function ContactForm() {
 
       {result?.error && (
         <div
+          role="alert"
           style={{
-            padding: 12,
-            background: "rgba(139, 0, 0, 0.1)",
-            border: `1px solid ${BLEED_RED}`,
-            color: BLEED_RED,
+            padding: 14,
+            background: "rgba(230, 57, 70, 0.16)",
+            border: `2px solid ${BLEED_RED_BRIGHT}`,
+            color: BONE_WHITE,
             fontSize: 14,
           }}
         >
@@ -209,8 +229,8 @@ export default function ContactForm() {
         {pending ? "Sending..." : "Send Message"}
       </button>
 
-      <p style={{ fontSize: 12, opacity: 0.6, margin: 0 }}>
-        We respond within 2 business days. Your info stays with us — we never share or sell.
+      <p style={{ fontSize: 13, opacity: 0.72, margin: 0 }}>
+        We respond within {POLICIES.responseSla}. Your info stays with us — we never share or sell it.
       </p>
     </form>
   );

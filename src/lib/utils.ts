@@ -1,5 +1,5 @@
 /**
- * Utility helpers. Keep small — bigger utilities go in their own file.
+ * Utility helpers. Keep small — domain helpers live in their own modules.
  */
 import { SHOP } from "./constants";
 
@@ -25,34 +25,12 @@ export function slugify(name: string): string {
   return name
     .toLowerCase()
     .trim()
-    .replace(/['']/g, "")
+    .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
-/** Format a deposit amount as USD */
+/** Format a dollar amount as USD */
 export function formatUSD(amount: number): string {
   return `$${amount.toLocaleString("en-US")}`;
-}
-
-/** Get current shop status: open/closed/closing-soon (returns null if not implementable) */
-export function shopStatus(now: Date = new Date()): { open: boolean; label: string } | null {
-  const dayIndex = now.getDay(); // 0=Sun, 6=Sat
-  const hour = now.getHours();
-  const minute = now.getMinutes();
-  const time = hour + minute / 60;
-
-  // Sun(0), Mon(1): closed
-  if (dayIndex === 0 || dayIndex === 1) {
-    return { open: false, label: "Closed today" };
-  }
-
-  // Tue(2)-Sat(6): 11am - 7pm
-  if (time >= 11 && time < 19) {
-    const closingIn = 19 - time;
-    if (closingIn <= 1) return { open: true, label: `Closing soon (${Math.round(closingIn * 60)} min)` };
-    return { open: true, label: "Open now" };
-  }
-  if (time < 11) return { open: false, label: "Opens at 11 AM" };
-  return { open: false, label: "Closed" };
 }

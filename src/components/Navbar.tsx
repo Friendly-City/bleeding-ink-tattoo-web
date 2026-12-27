@@ -1,36 +1,57 @@
 /**
- * Navbar — site header with sticky behavior, mobile drawer, tap-to-call.
+ * Navbar — site header with sticky backdrop, accessible mobile drawer, tap-to-call.
  *
- * - Logo/wordmark left (links to /)
- * - Center nav: Artists · Portfolio · Services · FAQ · Aftercare · Contact · Book
- * - Right: tap-to-call phone (desktop) / hamburger (mobile)
- * - Sticky on scroll: transparent at top, ink-black backdrop after scroll
- * - Mobile: hamburger opens drawer with same nav links
- * - Active link gets aria-current="page" for a11y + visual underline
+ * - Wordmark uses BLEED_RED_BRIGHT (#E63946, 4.75:1 on INK_BLACK)
+ * - Includes all top-level pages (including /pricing and /about)
+ * - Collapses cleanly to hamburger below 1024px so desktop nav stays single-line
+ * - Focus moves into drawer on open and restores to menu button on close
  */
 
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { BLEED_RED, BONE_WHITE, INK_BLACK, SHOP } from "@/lib/constants";
+import { useEffect, useRef, useState } from "react";
+import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE, INK_BLACK, SHOP } from "@/lib/constants";
 import { telLink } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/artists",   label: "Artists" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/services",  label: "Services" },
-  { href: "/faq",       label: "FAQ" },
+  { href: "/pricing",   label: "Pricing" },
   { href: "/aftercare", label: "Aftercare" },
+  { href: "/faq",       label: "FAQ" },
+  { href: "/about",     label: "About" },
   { href: "/contact",   label: "Contact" },
   { href: "/book",      label: "Book" },
 ] as const;
+
+function PhoneIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
 
   // Sticky scroll behavior — backdrop after 32px scroll
   useEffect(() => {
@@ -40,51 +61,54 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close drawer on route change
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [pathname]);
-
-  // Lock body scroll when drawer open
+  // Body scroll lock + focus management when mobile drawer opens/closes
   useEffect(() => {
     if (drawerOpen) {
+      wasOpenRef.current = true;
       document.body.style.overflow = "hidden";
+      closeBtnRef.current?.focus();
     } else {
       document.body.style.overflow = "";
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        menuBtnRef.current?.focus();
+      }
     }
     return () => {
       document.body.style.overflow = "";
     };
   }, [drawerOpen]);
 
-  // Escape key closes drawer
-    useEffect(() => {
-      if (!drawerOpen) return;
-      const onKey = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setDrawerOpen(false);
-        // Focus trap: cycle focus through drawer's focusable elements
-        if (e.key === "Tab") {
-                  const drawer = document.getElementById("mobile-drawer");
-                  if (!drawer) return;
-                  const focusable = drawer.querySelectorAll<HTMLElement>(
-                    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-                  );
-                  if (focusable.length === 0) return;
-                  const first = focusable[0];
-                  const last = focusable[focusable.length - 1];
-                  if (!first || !last) return;
-                  if (e.shiftKey && document.activeElement === first) {
-                    e.preventDefault();
-                    last.focus();
-                  } else if (!e.shiftKey && document.activeElement === last) {
-                    e.preventDefault();
-                    first.focus();
-                  }
-                }
-      };
-      window.addEventListener("keydown", onKey);
-      return () => window.removeEventListener("keydown", onKey);
-    }, [drawerOpen]);
+  // Escape key & focus trap while drawer is open
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+        return;
+      }
+      if (e.key === "Tab") {
+        const drawer = document.getElementById("mobile-drawer");
+        if (!drawer) return;
+        const focusable = drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
 
   const headerStyle: React.CSSProperties = {
     position: "fixed",
@@ -92,9 +116,11 @@ export default function Navbar() {
     left: 0,
     right: 0,
     zIndex: 50,
-    background: scrolled ? INK_BLACK : "transparent",
+    background: scrolled ? "rgba(10, 10, 10, 0.96)" : "transparent",
+    backdropFilter: scrolled ? "blur(10px)" : "none",
+    WebkitBackdropFilter: scrolled ? "blur(10px)" : "none",
     transition: "background 0.2s ease",
-    borderBottom: scrolled ? `1px solid rgba(${BLEED_RED.slice(1).match(/.{2}/g)?.map((h) => parseInt(h, 16)).join(", ")}, 0.3)` : "none",
+    borderBottom: scrolled ? "1px solid rgba(230, 57, 70, 0.3)" : "none",
   };
 
   const isCurrent = (href: string) =>
@@ -107,39 +133,40 @@ export default function Navbar() {
           style={{
             maxWidth: 1280,
             margin: "0 auto",
-            padding: "16px 24px",
+            padding: "14px 24px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 24,
+            gap: 16,
           }}
           aria-label="Main"
         >
-          {/* Wordmark — Anton display font, all-caps */}
+          {/* Wordmark — Anton display font */}
           <Link
             href="/"
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: 28,
+              fontSize: 26,
               fontWeight: 400,
               letterSpacing: "-0.02em",
               color: BONE_WHITE,
               textDecoration: "none",
               textTransform: "uppercase",
               whiteSpace: "nowrap",
+              flexShrink: 0,
             }}
             aria-label="Bleeding Ink — Home"
           >
-            Bleeding <span style={{ color: BLEED_RED }}>Ink</span>
+            Bleeding <span style={{ color: BLEED_RED_BRIGHT }}>Ink</span>
           </Link>
 
-          {/* Center nav (desktop) */}
+          {/* Center nav (desktop >= 1024px) */}
           <div
             className="desktop-nav"
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 28,
+              gap: 18,
             }}
           >
             {NAV_LINKS.map((link) => {
@@ -152,7 +179,7 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                   style={{
                     opacity: active ? 1 : 0.85,
-                    borderBottom: active ? `2px solid ${BLEED_RED}` : "2px solid transparent",
+                    borderBottom: active ? `2px solid ${BLEED_RED_BRIGHT}` : "2px solid transparent",
                     paddingBottom: 4,
                   }}
                 >
@@ -162,32 +189,34 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Right side — tap-to-call (desktop) */}
+          {/* Right side — tap-to-call (desktop >= 1024px) */}
           <a
             href={telLink()}
-            className="desktop-cta"
+            className="desktop-cta btn-ui"
             style={{
               display: "flex",
               alignItems: "center",
               gap: 8,
-              padding: "10px 18px",
+              padding: "9px 14px",
               background: BLEED_RED,
               color: BONE_WHITE,
               textDecoration: "none",
               fontWeight: 700,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: "0.02em",
               textTransform: "uppercase",
               border: `2px solid ${BLEED_RED}`,
-              transition: "background 0.15s ease, color 0.15s ease",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
             }}
           >
-            <span aria-hidden="true">📞</span>
-            <span>Call {SHOP.phone.display}</span>
+            <PhoneIcon />
+            <span>{SHOP.phone.display}</span>
           </a>
 
-          {/* Hamburger (mobile) */}
+          {/* Hamburger (mobile & tablet < 1024px) */}
           <button
+            ref={menuBtnRef}
             type="button"
             className="mobile-menu-btn"
             onClick={() => setDrawerOpen(true)}
@@ -231,21 +260,26 @@ export default function Navbar() {
             display: "flex",
             flexDirection: "column",
             padding: "20px 24px",
+            overflowY: "auto",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 40 }}>
-            <span
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+            <Link
+              href="/"
+              onClick={() => setDrawerOpen(false)}
               style={{
                 fontFamily: "var(--font-display)",
                 fontSize: 28,
                 color: BONE_WHITE,
                 textTransform: "uppercase",
                 letterSpacing: "-0.02em",
+                textDecoration: "none",
               }}
             >
-              Bleeding <span style={{ color: BLEED_RED }}>Ink</span>
-            </span>
+              Bleeding <span style={{ color: BLEED_RED_BRIGHT }}>Ink</span>
+            </Link>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
@@ -276,16 +310,17 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  onClick={() => setDrawerOpen(false)}
                   aria-current={active ? "page" : undefined}
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontSize: 40,
-                    color: active ? BLEED_RED : BONE_WHITE,
+                    fontSize: 32,
+                    color: active ? BLEED_RED_BRIGHT : BONE_WHITE,
                     textDecoration: "none",
                     textTransform: "uppercase",
-                    padding: "16px 0",
-                    borderBottom: `1px solid rgba(245, 241, 232, 0.15)`,
-                    letterSpacing: "-0.02em",
+                    padding: "12px 0",
+                    borderBottom: "1px solid rgba(245, 241, 232, 0.14)",
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   {link.label}
@@ -294,7 +329,7 @@ export default function Navbar() {
             })}
           </nav>
 
-          <div style={{ marginTop: "auto", paddingTop: 40 }}>
+          <div style={{ marginTop: "auto", paddingTop: 28 }}>
             <a
               href={telLink()}
               style={{
@@ -313,7 +348,7 @@ export default function Navbar() {
                 textTransform: "uppercase",
               }}
             >
-              <span aria-hidden="true">📞</span>
+              <PhoneIcon />
               <span>Call {SHOP.phone.display}</span>
             </a>
           </div>

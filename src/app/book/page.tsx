@@ -1,24 +1,30 @@
 /**
  * Book a session — /book.
  *
- * Demo: real consultation form (10 fields) that submits to a server action
- * which logs to console. In production this would email Isiah + Courtney
- * via Resend/SMS/CRM.
+ * 10-field consultation form + sticky "What happens next" & deposit sidebar.
  */
 
-import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ConsultationForm from "./ConsultationForm";
-import { BONE_WHITE, BLEED_RED } from "@/lib/constants";
+import {
+  BONE_WHITE,
+  BLEED_RED,
+  DEPOSIT_MIN,
+  DEPOSIT_POLICY,
+  INK_BLACK,
+  POLICIES,
+  SHOP,
+} from "@/lib/constants";
+import { formatUSD, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Book a Session",
-  description:
-    "Book a free consultation or tattoo session at Bleeding Ink in Johnstown, PA. Tell us your idea, size, placement, and preferred artist. We'll respond within 1 business day.",
+  description: `Book a free consultation or tattoo session at Bleeding Ink in Johnstown, PA. Tell us your idea, size, placement, and preferred artist. We respond within ${POLICIES.responseSla}.`,
   path: "/book",
-    image: "/og/book.svg",  keywords: [
+  image: "/og/book.png",
+  keywords: [
     "book tattoo johnstown pa",
     "tattoo consultation johnstown",
     "tattoo appointment johnstown",
@@ -36,21 +42,21 @@ export default function BookPage() {
         tagline="Free consultation first. We'll go over your idea, sizing, placement, and schedule — no commitment required to chat."
       />
 
-      
-      {/* Breadcrumbs */}
-      <Breadcrumbs items={[
-        { label: "Home", href: "/" },
-        { label: "Book a Session", href: "/book" }
-      ]} />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Book a Session", href: "/book" },
+        ]}
+      />
 
-      <section style={{ padding: "60px 20px", background: "#0A0A0A" }}>
+      <section style={{ padding: "48px 20px 80px", background: INK_BLACK }}>
         <div
           className="book-grid"
           style={{
-            maxWidth: 800,
+            maxWidth: 1080,
             margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "1fr",  // mobile: single column
+            gridTemplateColumns: "1fr",
             gap: 32,
           }}
         >
@@ -60,13 +66,12 @@ export default function BookPage() {
               className="book-form-h2"
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: 26,
+                fontSize: 28,
                 margin: 0,
                 marginBottom: 8,
                 color: BONE_WHITE,
                 textTransform: "uppercase",
                 letterSpacing: "-0.01em",
-                display: "none",  // hidden on mobile — Hero title already labels the page
               }}
             >
               Tell us about your idea
@@ -77,10 +82,9 @@ export default function BookPage() {
                 fontSize: 15,
                 lineHeight: 1.6,
                 color: BONE_WHITE,
-                opacity: 0.7,
+                opacity: 0.78,
                 margin: 0,
                 marginBottom: 24,
-                display: "none",  // hidden on mobile (keep form above the fold)
               }}
             >
               The more detail — style, size, placement, references — the faster we can give you a useful reply.
@@ -88,13 +92,13 @@ export default function BookPage() {
             <ConsultationForm />
           </div>
 
-          {/* Right: what to expect + deposit info — STICKY so it stays visible while user scrolls the form */}
-          <aside style={{ position: "sticky", top: 80, alignSelf: "flex-start" }}>
+          {/* Right: what to expect + deposit info */}
+          <aside className="book-sidebar" style={{ alignSelf: "flex-start" }}>
             <div
               style={{
                 background: "rgba(245, 241, 232, 0.05)",
-                border: "1px solid rgba(245, 241, 232, 0.15)",
-                padding: "24px 24px",
+                border: "1px solid rgba(245, 241, 232, 0.16)",
+                padding: "24px",
                 borderRadius: 2,
                 marginBottom: 24,
               }}
@@ -112,23 +116,23 @@ export default function BookPage() {
               >
                 What happens next
               </h2>
-              <ol style={{ margin: 0, padding: 0, listStyle: "none", counterReset: "step" }}>
+              <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
                 {[
-                  "We'll reply within 1 business day with questions or a time to chat.",
-                  "Free consultation (in-person or by phone) to nail down the design.",
-                  "Once you're ready, $65 non-refundable deposit locks your appointment.",
-                  "Show up, get tattooed, leave with a piece you'll love.",
+                  `We'll reply within ${POLICIES.responseSla} with questions or a time to chat.`,
+                  "Free consultation (in-person or by phone) to nail down the design and final quote.",
+                  `Once you're ready, a ${formatUSD(DEPOSIT_MIN)} ${DEPOSIT_POLICY} deposit locks your appointment.`,
+                  "Show up with valid photo ID (18+), get tattooed, and leave with a piece you'll love.",
                 ].map((step, i) => (
                   <li
                     key={i}
                     style={{
                       display: "flex",
                       gap: 14,
-                      marginBottom: 14,
+                      marginBottom: i === 3 ? 0 : 14,
                       color: BONE_WHITE,
                       fontSize: 14,
-                      lineHeight: 1.5,
-                      opacity: 0.85,
+                      lineHeight: 1.55,
+                      opacity: 0.88,
                     }}
                   >
                     <span
@@ -148,7 +152,7 @@ export default function BookPage() {
                     >
                       {i + 1}
                     </span>
-                    {step}
+                    <span>{step}</span>
                   </li>
                 ))}
               </ol>
@@ -165,17 +169,17 @@ export default function BookPage() {
               <h3
                 style={{
                   fontFamily: "var(--font-display)",
-                  fontSize: 18,
+                  fontSize: 19,
                   margin: 0,
                   marginBottom: 8,
                   textTransform: "uppercase",
                   letterSpacing: "0.02em",
                 }}
               >
-                Deposit: $65 non-refundable
+                Deposit: {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY}
               </h3>
               <p style={{ fontSize: 13, lineHeight: 1.55, margin: 0, opacity: 0.95 }}>
-                Applies to the final cost. Cancels inside 48 hours forfeit the deposit. Reschedule free with 48+ hours notice.
+                Applies toward the final cost of your tattoo. Reschedule once for free with {POLICIES.rescheduleNoticeHours}+ hours notice; late cancellations or no-shows forfeit the deposit.
               </p>
             </div>
 
@@ -183,26 +187,36 @@ export default function BookPage() {
               style={{
                 marginTop: 24,
                 padding: "20px 0",
-                borderTop: "1px solid rgba(245, 241, 232, 0.15)",
+                borderTop: "1px solid rgba(245, 241, 232, 0.16)",
                 color: BONE_WHITE,
-                fontSize: 13,
+                fontSize: 14,
                 lineHeight: 1.6,
-                opacity: 0.7,
+                opacity: 0.82,
               }}
             >
               <p style={{ margin: 0, marginBottom: 8 }}>
-                <strong style={{ opacity: 1 }}>Walk-ins always welcome</strong> for flash pieces and small consults.
+                <strong style={{ opacity: 1 }}>Walk-ins always welcome</strong> for small pieces and consultations during shop hours.
               </p>
               <p style={{ margin: 0 }}>
-                For custom work, this form is the fastest path. Or call us directly.
+                Prefer to call? Reach us at{" "}
+                <a href={telLink()} style={{ color: BONE_WHITE, fontWeight: 700 }}>
+                  {SHOP.phone.display}
+                </a>
+                .
               </p>
             </div>
           </aside>
         </div>
         <style>{`
-          @media (min-width: 640px) {
-            .book-form-h2, .book-form-p { display: block !important; }
-            .book-grid { gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr) !important"; gap: "48px !important"; }
+          @media (min-width: 900px) {
+            .book-grid {
+              grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important;
+              gap: 48px !important;
+            }
+            .book-sidebar {
+              position: sticky;
+              top: 92px;
+            }
           }
         `}</style>
       </section>

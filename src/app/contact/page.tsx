@@ -6,49 +6,51 @@
  * - Right: shop info, hours, map, phone CTA
  */
 
-import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SectionHeading from "@/components/SectionHeading";
 import ContactForm from "./ContactForm";
-import { SHOP, BLEED_RED, BONE_WHITE } from "@/lib/constants";
-import { mapsEmbedUrl, mapsLink } from "@/lib/utils";
+import { SHOP, BLEED_RED_BRIGHT, BONE_WHITE, OG_IMAGE, POLICIES } from "@/lib/constants";
+import { mapsEmbedUrl, mapsLink, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Contact",
-  description: 'Get in touch with Bleeding Ink in Johnstown, PA. Phone (215) 980-1386, hours, location at the Johnstown Galleria, and consultation form.',
+  description: `Get in touch with Bleeding Ink in Johnstown, PA. Call ${SHOP.phone.display}, view hours and directions at the ${SHOP.address.mall}, or send a consultation message.`,
   path: "/contact",
-    image: "/og/default.svg",});
+  image: OG_IMAGE,
+});
 
 export default function ContactPage() {
   return (
     <>
       <Hero
         variant="compact"
+        eyebrow="Contact"
         headline="Get in Touch"
-        tagline="Free consultation, no obligation. Drop a message and we'll get back within 2 business days."
+        tagline={`Free consultation, no obligation. Drop a message and we'll get back within ${POLICIES.responseSla}.`}
       />
 
-      
-      {/* Breadcrumbs */}
-      <Breadcrumbs items={[
-        { label: "Home", href: "/" },
-        { label: "Contact", href: "/contact" }
-      ]} />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Contact", href: "/contact" },
+        ]}
+      />
 
-      <section style={{ padding: "60px 24px 80px" }}>
+      <section style={{ padding: "48px 24px 80px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
               gap: 48,
             }}
           >
             {/* Form */}
             <div>
               <SectionHeading
+                surface="dark"
                 eyebrow="Send a Message"
                 heading="Tell us about your idea"
                 body="The more detail you give us — style, size, placement, references — the faster we can give you a useful reply."
@@ -59,15 +61,25 @@ export default function ContactPage() {
             {/* Shop info */}
             <div>
               <SectionHeading
+                surface="dark"
                 eyebrow="Visit or Call"
                 heading="Walk-ins welcome"
               />
 
               <div style={{ marginBottom: 32 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: BLEED_RED, marginBottom: 8 }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.1em",
+                    color: BLEED_RED_BRIGHT,
+                    marginBottom: 8,
+                  }}
+                >
                   Address
                 </div>
-                <div style={{ fontSize: 17, lineHeight: 1.6 }}>
+                <div style={{ fontSize: 17, lineHeight: 1.6, color: BONE_WHITE }}>
                   <div style={{ fontWeight: 700 }}>{SHOP.address.mall}</div>
                   <div>{SHOP.address.street}{SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}</div>
                   <div>{SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}</div>
@@ -83,7 +95,7 @@ export default function ContactPage() {
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
-                    color: BLEED_RED,
+                    color: BLEED_RED_BRIGHT,
                     textDecoration: "none",
                   }}
                 >
@@ -92,11 +104,20 @@ export default function ContactPage() {
               </div>
 
               <div style={{ marginBottom: 32 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: BLEED_RED, marginBottom: 8 }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.1em",
+                    color: BLEED_RED_BRIGHT,
+                    marginBottom: 8,
+                  }}
+                >
                   Phone
                 </div>
                 <a
-                  href={`tel:${SHOP.phone.tel}`}
+                  href={telLink()}
                   style={{
                     display: "inline-block",
                     fontFamily: "var(--font-display)",
@@ -111,14 +132,39 @@ export default function ContactPage() {
               </div>
 
               <div style={{ marginBottom: 32 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: BLEED_RED, marginBottom: 8 }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.1em",
+                    color: BLEED_RED_BRIGHT,
+                    marginBottom: 8,
+                  }}
+                >
                   Hours
                 </div>
-                <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 15, lineHeight: 1.8 }}>
+                <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 15, lineHeight: 1.9 }}>
                   {SHOP.hours.map((h) => (
-                    <li key={h.day} style={{ display: "flex", justifyContent: "space-between", gap: 16, maxWidth: 280, color: "var(--color-ink-black)" }}>
+                    <li
+                      key={h.day}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 16,
+                        maxWidth: 300,
+                        color: BONE_WHITE,
+                      }}
+                    >
                       <span>{h.day}</span>
-                      <span style={{ fontWeight: h.hours === "Closed" ? 400 : 600, color: h.hours === "Closed" ? "#666" : "var(--color-ink-black)" }}>{h.hours}</span>
+                      <span
+                        style={{
+                          fontWeight: h.hours === "Closed" ? 400 : 600,
+                          color: h.hours === "Closed" ? "rgba(245, 241, 232, 0.65)" : BONE_WHITE,
+                        }}
+                      >
+                        {h.hours}
+                      </span>
                     </li>
                   ))}
                 </ul>

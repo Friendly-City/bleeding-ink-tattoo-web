@@ -22,8 +22,20 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-# Make the library importable
-sys.path.insert(0, "C:/Users/bbask/Hermes-Workspace/scripts")
+# Make the optional shared scrape library importable if configured or present
+import os
+
+_scrape_lib = os.environ.get("SCRAPE_LIB_PATH")
+if _scrape_lib and Path(_scrape_lib).exists():
+    sys.path.insert(0, _scrape_lib)
+else:
+    for _candidate in (
+        Path(__file__).resolve().parents[2] / "hermes-workspace" / "scripts",
+        Path(__file__).resolve().parents[2] / "Hermes-Workspace" / "scripts",
+    ):
+        if _candidate.exists():
+            sys.path.insert(0, str(_candidate))
+            break
 
 from scrape.models import ScrapeResult, ImageRef  # noqa: E402
 
@@ -54,12 +66,9 @@ def extract_reel_links(html: str) -> list[str]:
     return out
 
 
-def parse_posts_data(html: str, post_links: list[str]) -> list[dict]:
+def parse_posts_data(post_htmls: dict[str, str], post_links: list[str]) -> list[dict]:
     """
-    Minimal post parser - extracts (shortcode, og:description) per link.
-
-    IG serves each post's metadata in the HTML response. For reels, the
-    og:description is the caption. We don't try to parse full JSON here.
+    Minimal post parser - extracts (shortcode, per-post og:description) per link.
     """
     posts = []
     for url in post_links:
@@ -67,7 +76,7 @@ def parse_posts_data(html: str, post_links: list[str]) -> list[dict]:
         if not m:
             continue
         shortcode = m.group(1)
-        # caption appears in og:description meta tag (one per page)
+        html = post_htmls.get(shortcode, "")
         desc_match = re.search(
             r'<meta\s+property="og:description"\s+content="([^"]+)"', html
         )
@@ -166,7 +175,8 @@ async def scrape_artist(username: str, *, max_posts: int, cookies_path: Path | N
             await browser.close()
             return {"error": str(e)}
 
-        # 2. Per-post pass: capture og:image
+        # 2. Per-post pass: capture og:image and per-post HTML caption without leaking listeners
+        post_htmls: dict[str, str] = {}
         for url in post_links:
             shortcode = url.rstrip("/").split("/")[-1]
             try:
@@ -179,16 +189,21 @@ async def scrape_artist(username: str, *, max_posts: int, cookies_path: Path | N
                                 captured.setdefault(sc, {})[url2] = body
                         except Exception:
                             pass
-                page.on("response", lambda r, sc=shortcode: asyncio.create_task(handle_post(r, sc)))
-                await page.goto(url, wait_until="domcontentloaded", timeout=20000)
-                await page.wait_for_timeout(2500)
-                page.remove_listener("response", handle_post)
+
+                listener = lambda r, sc=shortcode, fn=handle_post: asyncio.create_task(fn(r, sc))
+                page.on("response", listener)
+                try:
+                    await page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                    await page.wait_for_timeout(2500)
+                    post_htmls[shortcode] = await page.content()
+                finally:
+                    page.remove_listener("response", listener)
             except Exception as e:
                 print(f"  !! {shortcode} failed: {e}")
 
         await browser.close()
 
-    posts_data = parse_posts_data(profile_html, post_links)
+    posts_data = parse_posts_data(post_htmls, post_links)
     return {"profile_html": profile_html, "posts": posts_data, "captured": captured}
 
 

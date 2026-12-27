@@ -11,17 +11,19 @@ export interface Artist {
   specialties: string[];
   bio: string;
   joinedYear: number;
+  photo?: string;
 }
 
 export interface PortfolioPiece {
   id: string;
   title: string;
-  style: string;       // traditional | fine-line | realism | blackwork | coverup | color | neo-traditional | Japanese
+  style: string;       // Black & Grey | Blackwork | Color | Coverup | Fine Line | Realism | Traditional
   artist: "isiah-jackson" | "courtney-fetzer";
   description: string;
-  placement: string;    // forearm, back, ribs, calf, etc.
-  sizeInches: string;   // 4x6, 6x8, full sleeve, etc.
-  imageUrl?: string;    // /public/images/portfolio/<artist>/<file>.jpg (preferred over svgStyle)
+  placement: string;    // Forearm, Upper arm, Hand, etc.
+  sizeInches: string;   // e.g. "5×7", "6×8"
+  imageUrl?: string;    // /images/portfolio/<artist>/<file>.jpg (preferred over svgStyle)
+  instagramUrl?: string;
   svgStyle: "rose" | "skull" | "mountain" | "snake" | "compass" | "phoenix" | "moon" | "flame";
   accent: string;       // hex color for SVG fallback
 }
@@ -33,7 +35,7 @@ export interface Service {
   longDescription?: string;
   startingPrice?: string;
   duration?: string;
-  image?: string;  // /images/generated/<file>.png (sketch-style AI illustration)
+  image?: string;
 }
 
 export interface FAQ {

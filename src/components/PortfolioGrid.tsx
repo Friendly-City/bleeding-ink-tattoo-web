@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Portfolio client component — handles style filter state.
+ * PortfolioGrid — interactive style-filtered portfolio grid.
  */
 
 import { useState } from "react";
@@ -19,6 +19,8 @@ export default function PortfolioGrid() {
     <>
       {/* Style filter */}
       <div
+        role="group"
+        aria-label="Filter portfolio by style"
         style={{
           display: "flex",
           flexWrap: "wrap",
@@ -30,11 +32,12 @@ export default function PortfolioGrid() {
         <button
           type="button"
           onClick={() => setFilter(null)}
+          aria-pressed={filter === null}
           style={{
             padding: "8px 16px",
             background: filter === null ? BLEED_RED : "transparent",
-            color: filter === null ? BONE_WHITE : BONE_WHITE,
-            border: `2px solid ${filter === null ? BLEED_RED : "rgba(245, 241, 232, 0.3)"}`,
+            color: BONE_WHITE,
+            border: `2px solid ${filter === null ? BLEED_RED : "rgba(245, 241, 232, 0.35)"}`,
             fontSize: 13,
             fontWeight: 700,
             letterSpacing: "0.05em",
@@ -54,11 +57,12 @@ export default function PortfolioGrid() {
               key={style}
               type="button"
               onClick={() => setFilter(style)}
+              aria-pressed={active}
               style={{
                 padding: "8px 16px",
                 background: active ? BLEED_RED : "transparent",
                 color: BONE_WHITE,
-                border: `2px solid ${active ? BLEED_RED : "rgba(245, 241, 232, 0.3)"}`,
+                border: `2px solid ${active ? BLEED_RED : "rgba(245, 241, 232, 0.35)"}`,
                 fontSize: 13,
                 fontWeight: 700,
                 letterSpacing: "0.05em",
@@ -80,7 +84,7 @@ export default function PortfolioGrid() {
           style={{
             textAlign: "center",
             color: BONE_WHITE,
-            opacity: 0.6,
+            opacity: 0.7,
             fontSize: 16,
             padding: "60px 20px",
           }}

@@ -1,51 +1,55 @@
 /**
  * Services offered at Bleeding Ink.
  *
- * Pricing follows the "DM for quote" posture confirmed Austin 2026-08-17:
- * no hourly rates published on the site; visitor must contact for estimate.
- * $65 non-refundable deposit is the only price shown publicly.
+ * Pricing follows our confirmed posture: honest starting points shown here,
+ * no published hourly rates, and final quotes given in person at the free
+ * consultation. Deposit ($65 non-refundable) comes from DEPOSIT_MIN.
  */
 
 import type { Service } from "@/types";
-import { DEPOSIT_MIN } from "@/lib/constants";
+import { DEPOSIT_MIN, DEPOSIT_POLICY, STUDIO_IMAGE } from "@/lib/constants";
 
 export const SERVICES: Service[] = [
   {
     slug: "custom-tattoos",
     name: "Custom Tattoos",
-    shortDescription: "Original designs built around your idea. Bring reference photos, a description, or a vague feeling — we'll work it out together in the consultation.",
+    shortDescription:
+      "Original designs built around your idea. Bring reference photos, a description, or a vague feeling — we'll work it out together in the consultation.",
     longDescription:
-      "Every custom tattoo starts with a free consultation. We'll talk through placement, size, style, and budget, then sketch and refine before any ink goes down. Most custom work needs 2-4 hours per session.",
+      "Every custom tattoo starts with a free consultation. We'll talk through placement, size, style, and budget, then sketch and refine before any ink goes down. Most custom work needs 2–4 hours per session.",
     startingPrice: "From $150",
     duration: "2–4 hr / session",
-    image: "/images/generated/service-custom.png",
+    image: "/images/generated/service-custom.jpg",
   },
   {
     slug: "coverups",
     name: "Coverups",
-    shortDescription: "Specialty of the shop. If you've got an old tattoo you're done with, we'll work with you to design something that covers it without losing the style you actually want.",
+    shortDescription:
+      "Specialty of the shop. If you've got an old tattoo you're done with, we'll work with you to design something that covers it without losing the style you actually want.",
     longDescription:
-      "Coverups require a careful eye — color, density, and placement all matter. Some coverups can be done in one session; others need a laser pre-treatment to lighten the old ink first. Consultation is free; we'll tell you upfront what's realistic.",
+      "Coverups require a careful eye — color, density, and placement all matter. Some coverups can be done in one session; others benefit from laser lightening first. Consultation is free; we'll tell you upfront what's realistic.",
     startingPrice: "From $250",
     duration: "Usually 1 session",
-    image: "/images/generated/service-coverup.png",
+    image: "/images/generated/service-coverup.jpg",
   },
   {
     slug: "color-work",
     name: "Color Work",
-    shortDescription: "Saturated, long-lasting color. We work in a range of palettes — saturated full-color pieces, soft pastels, traditional Americana — whatever fits the design.",
+    shortDescription:
+      "Saturated, long-lasting color. We work in a range of palettes — bold full-color pieces, crimson florals, traditional Americana — whatever fits the design.",
     startingPrice: "From $180",
-    duration: "varies",
-    image: "/images/generated/service-color.png",
+    duration: "Varies by piece",
+    image: "/images/generated/service-color.jpg",
   },
   {
     slug: "consultations",
     name: "Free Consultations",
-    shortDescription: "Every custom piece starts with a conversation. Bring your idea, we'll bring the questions.",
-    longDescription: `Walk-ins welcome for consultations. No appointment needed. We'll look at placement, size, style, and budget, and give you a realistic timeline and quote. Deposits are $${DEPOSIT_MIN} (non-refundable) when you're ready to book a session.`,
+    shortDescription:
+      "Every custom piece starts with a conversation. Walk in or book ahead — bring your idea, we'll bring honest advice.",
+    longDescription: `Walk-ins welcome for consultations and small pieces. We'll look at placement, size, style, and budget, and give you a realistic timeline and quote. Deposits are $${DEPOSIT_MIN} (${DEPOSIT_POLICY}) when you're ready to lock in a session.`,
     startingPrice: "Always free",
     duration: "15–30 min",
-    image: "/images/generated/service-walkins.png",
+    image: STUDIO_IMAGE,
   },
 ];
 

@@ -1,81 +1,105 @@
-"""Self-test the bleeding-ink demo site.
+"""Self-test the bleeding-ink website (local or deployed).
 
-Hits every page + the SEO endpoints. Prints a pass/fail summary.
+Hits every page, favicon/OG raster assets, and SEO endpoints. Prints pass/fail summary.
 
 Usage:
   python scripts/selftest-demo.py
+  python scripts/selftest-demo.py --url http://127.0.0.1:3009
 """
+import argparse
 import sys
-import urllib.request
 import time
+import urllib.error
+import urllib.request
 
-URL = "https://bleeding-ink-tattoo-web.inquiry-970.workers.dev"
+DEFAULT_URL = "https://bleeding-ink-tattoo-web.inquiry-970.workers.dev"
 
-# (path, must_contain_substring_or_None)
+# (path, must_contain_substrings_or_None)
 ROUTES = [
-    ("/",                  ["Bleeding Ink", "Johnstown"]),
-    ("/artists",           ["Isiah Jackson", "Courtney Fetzer"]),
-    ("/artists/isiah-jackson", ["Isiah Jackson", "Owner"]),
-    ("/services",          ["Tattoo", "Custom"]),
-    ("/portfolio",         ["portfolio", "Tattoo"]),
-    ("/faq",               ["FAQ", "walk-in", "deposit"]),
-    ("/book",              ["consultation", "deposit", "Isiah"]),
-    ("/contact",           ["contact", "form", "215"]),
-    ("/aftercare",         ["aftercare", "24", "healing"]),
-    ("/legal",             ["Privacy", "Terms", "deposit"]),
-    ("/pricing",           ["Pricing", "deposit", "consultation"]),
-    ("/about",             ["About", "studio", "Johnstown"]),
-    ("/sitemap.xml",       ["<urlset", "bleedinginktattoo.com"]),
-    ("/robots.txt",        ["User-Agent", "Sitemap"]),
-    ("/og-default.svg",    ["<svg"]),
+    ("/",                       ["Bleeding Ink", "Book Free Consultation", "Johnstown"]),
+    ("/artists",                ["Isiah Jackson", "Courtney Fetzer"]),
+    ("/artists/isiah-jackson",  ["Isiah Jackson", "Owner"]),
+    ("/artists/courtney-fetzer",["Courtney Fetzer", "Apprentice"]),
+    ("/services",               ["Tattoo", "Custom", "Coverups"]),
+    ("/portfolio",              ["Nosferatu", "Portfolio"]),
+    ("/faq",                    ["FAQ", "walk-in", "deposit", 'id="q1"']),
+    ("/book",                   ["consultation", "deposit", "Isiah"]),
+    ("/contact",                ["Contact", "215", "Tuesday"]),
+    ("/aftercare",              ["aftercare", "24", "healing"]),
+    ("/legal",                  ["Privacy", "Terms", "18+"]),
+    ("/pricing",                ["Pricing", "deposit", "consultation"]),
+    ("/about",                  ["About", "Johnstown Galleria"]),
+    ("/sitemap.xml",            ["<urlset", "bleedinginktattoo.com", "/og/default.png"]),
+    ("/robots.txt",             ["User-Agent", "Sitemap"]),
+    ("/og/default.png",         None),
+    ("/favicon.ico",            None),
+    ("/icons/apple-touch-icon.png", None),
+    ("/icons/logo.png",         None),
 ]
 
-def fetch(path):
-    req = urllib.request.Request(URL + path, headers={'User-Agent': 'self-test/1.0'})
+
+def fetch(base_url: str, path: str):
+    req = urllib.request.Request(base_url.rstrip("/") + path, headers={"User-Agent": "self-test/2.0"})
     try:
         r = urllib.request.urlopen(req, timeout=20)
-        return r.status, r.read().decode(errors='replace'), r.headers.get('content-type', '')
+        raw = r.read()
+        return r.status, raw, r.headers.get("content-type", "")
     except urllib.error.HTTPError as e:
-        return e.code, '', ''
+        return e.code, b"", ""
     except Exception as e:
-        return 0, f'ERR: {e}', ''
+        return 0, f"ERR: {e}".encode(), ""
+
 
 def main():
+    parser = argparse.ArgumentParser(description="Smoke-test all routes and assets")
+    parser.add_argument("--url", default=DEFAULT_URL, help="Base URL to test")
+    args = parser.parse_args()
+
     start = time.time()
     results = []
     for path, must in ROUTES:
-        status, body, ctype = fetch(path)
-        ok = status == 200
+        status, raw, _ = fetch(args.url, path)
+        ok = status == 200 and len(raw) > 0
+        body = raw.decode(errors="replace") if must else ""
         if ok and must:
             ok = all(m in body for m in must)
         marker = "PASS" if ok else "FAIL"
         miss = ""
-        if ok and must:
-            miss = ""  # all good
-        elif status == 200 and must:
-            miss = " (missing: " + ",".join(m for m in must if m not in body) + ")"
-        elif status == 0:
-            miss = f" ({body})"
-        else:
-            miss = f" (HTTP {status})"
+        if not ok:
+            if status == 200 and must:
+                miss = " (missing: " + ",".join(m for m in must if m not in body) + ")"
+            elif status == 0:
+                miss = f" ({raw.decode(errors='replace')})"
+            else:
+                miss = f" (HTTP {status})"
         print(f"  [{marker}] {path}{miss}")
         results.append((marker, path))
 
-    # Special check: JSON-LD on home
-    status, body, _ = fetch("/")
-    if status == 200:
-        has_jsonld = '"@type":"TattooParlor"' in body or '"@type": "TattooParlor"' in body or 'TattooParlor' in body
+    # JSON-LD + security header checks on /
+    req = urllib.request.Request(args.url.rstrip("/") + "/", headers={"User-Agent": "self-test/2.0"})
+    try:
+        r = urllib.request.urlopen(req, timeout=20)
+        body = r.read().decode(errors="replace")
+        has_jsonld = "TattooParlor" in body and "GeoCoordinates" in body
         marker = "PASS" if has_jsonld else "FAIL"
-        print(f"  [{marker}] / contains TattooParlor JSON-LD")
+        print(f"  [{marker}] / contains TattooParlor + GeoCoordinates JSON-LD")
         results.append((marker, "/ JSON-LD"))
 
-    # Total
+        nosniff = r.headers.get("x-content-type-options", "").lower() == "nosniff"
+        marker = "PASS" if nosniff else "FAIL"
+        print(f"  [{marker}] / serves X-Content-Type-Options: nosniff")
+        results.append((marker, "/ security headers"))
+    except Exception as e:
+        print(f"  [FAIL] / metadata/headers check ({e})")
+        results.append(("FAIL", "/ metadata"))
+
     passed = sum(1 for r, _ in results if r == "PASS")
     elapsed = time.time() - start
     print()
     print(f"=== {passed}/{len(results)} checks passed in {elapsed:.1f}s ===")
     if passed != len(results):
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

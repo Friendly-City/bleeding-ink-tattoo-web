@@ -2,12 +2,9 @@
  * Button — reusable CTA button (renders <Link> when href is provided, else <button>).
  *
  * Variants:
- *   - "primary"   : bleed-red bg, bone-white text
- *   - "secondary" : transparent bg, bleed-red border + text
+ *   - "primary"   : bleed-red bg, bone-white text (WCAG AAA 8.88:1)
+ *   - "secondary" : transparent bg, surface-safe red border + text
  *   - "ghost"     : transparent, bone-white text (for dark backgrounds)
- *
- * Sizes:
- *   - "sm" / "md" / "lg"
  */
 
 "use client";
@@ -22,6 +19,7 @@ type Size = "sm" | "md" | "lg";
 interface ButtonBaseProps {
   variant?: Variant;
   size?: Size;
+  surface?: "dark" | "light";
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -54,6 +52,7 @@ export default function Button(props: ButtonProps) {
   const {
     variant = "primary",
     size = "md",
+    surface = "dark",
     children,
     className = "",
     style = {},
@@ -61,6 +60,7 @@ export default function Button(props: ButtonProps) {
   } = props;
 
   const dims = SIZES[size];
+  const secondaryColor = surface === "light" ? BLEED_RED : BLEED_RED_BRIGHT;
 
   const variantStyles: CSSProperties =
     variant === "primary"
@@ -72,8 +72,8 @@ export default function Button(props: ButtonProps) {
       : variant === "secondary"
       ? {
           background: "transparent",
-          color: BLEED_RED_BRIGHT,
-          border: `2px solid ${BLEED_RED_BRIGHT}`,
+          color: secondaryColor,
+          border: `2px solid ${secondaryColor}`,
         }
       : {
           background: "transparent",
@@ -93,15 +93,17 @@ export default function Button(props: ButtonProps) {
     cursor: props.disabled ? "not-allowed" : "pointer",
     opacity: props.disabled ? 0.5 : 1,
     width: fullWidth ? "100%" : "auto",
-    transition: "background 0.15s ease, color 0.15s ease",
+    transition: "background 0.15s ease, color 0.15s ease, filter 0.15s ease",
     ...dims,
     ...variantStyles,
     ...style,
   };
 
+  const mergedClass = className ? `btn-ui ${className}` : "btn-ui";
+
   if (props.href) {
     return (
-      <Link href={props.href} className={className} style={baseStyle}>
+      <Link href={props.href} className={mergedClass} style={baseStyle}>
         {children}
       </Link>
     );
@@ -112,7 +114,7 @@ export default function Button(props: ButtonProps) {
       type={props.type ?? "button"}
       onClick={props.onClick}
       disabled={props.disabled}
-      className={className}
+      className={mergedClass}
       style={baseStyle}
     >
       {children}

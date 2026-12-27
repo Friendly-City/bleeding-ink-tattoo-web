@@ -5,15 +5,16 @@
  */
 
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PortfolioCard from "@/components/PortfolioCard";
 import { ARTISTS, getArtist } from "@/data/artists";
 import { PORTFOLIO } from "@/data/portfolio";
-import { SHOP, BLEED_RED, SITE_URL } from "@/lib/constants";
+import { BLEED_RED_BRIGHT, INK_BLACK, SHOP, SITE_URL } from "@/lib/constants";
+import { telLink } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: artist.bio,
     path: `/artists/${artist.slug}`,
     artist: artist.slug,
+    image: "/og/artists.png",
   });
 }
 
@@ -47,34 +49,56 @@ export default async function ArtistDetailPage({ params }: PageProps) {
     ? `https://www.instagram.com/${artist.instagram}/`
     : null;
 
+  const artistPieces = PORTFOLIO.filter((p) => p.artist === artist.slug && p.imageUrl).slice(0, 4);
+
   return (
     <>
       <Hero
         variant="compact"
+        eyebrow="Artist Profile"
         headline={artist.name}
         tagline={`${artist.role} · ${artist.joinedYear > 2024 ? `Joined ${artist.joinedYear}` : "Owner"}`}
       />
 
-      
-        {/* Breadcrumbs */}
-        <Breadcrumbs items={[
+      <Breadcrumbs
+        items={[
           { label: "Home", href: "/" },
           { label: "Artists", href: "/artists" },
           { label: artist.name, href: `/artists/${artist.slug}` },
-        ]} />
+        ]}
+      />
 
-        <section style={{ padding: "60px 24px 80px" }}>
+      <section style={{ padding: "48px 24px 80px" }}>
         <div
           style={{
-            maxWidth: 960,
+            maxWidth: 1020,
             margin: "0 auto",
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
             gap: 48,
+            alignItems: "start",
           }}
         >
-          {/* Bio */}
+          {/* Bio + photo */}
           <div>
+            {artist.photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={artist.photo}
+                alt={`${artist.name} inside the Bleeding Ink studio`}
+                width={960}
+                height={720}
+                loading="lazy"
+                decoding="async"
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: "auto",
+                  marginBottom: 24,
+                  border: `2px solid ${BLEED_RED_BRIGHT}`,
+                }}
+              />
+            )}
             <h2
               style={{
                 fontFamily: "var(--font-display)",
@@ -87,7 +111,7 @@ export default async function ArtistDetailPage({ params }: PageProps) {
             >
               About
             </h2>
-            <p style={{ fontSize: 17, lineHeight: 1.6, opacity: 0.85, margin: 0, marginBottom: 32 }}>
+            <p style={{ fontSize: 17, lineHeight: 1.65, opacity: 0.88, margin: 0, marginBottom: 32 }}>
               {artist.bio}
             </p>
             {instagramUrl && (
@@ -127,8 +151,8 @@ export default async function ArtistDetailPage({ params }: PageProps) {
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
                     padding: "8px 14px",
-                    border: `2px solid ${BLEED_RED}`,
-                    color: BLEED_RED,
+                    border: `2px solid ${BLEED_RED_BRIGHT}`,
+                    color: BLEED_RED_BRIGHT,
                   }}
                 >
                   {s}
@@ -148,18 +172,14 @@ export default async function ArtistDetailPage({ params }: PageProps) {
             >
               Book with {artist.name.split(" ")[0]}
             </h2>
-            <p style={{ fontSize: 15, opacity: 0.85, margin: 0, marginBottom: 24 }}>
+            <p style={{ fontSize: 15, lineHeight: 1.6, opacity: 0.85, margin: 0, marginBottom: 24 }}>
               Free consultation first. {artist.name.split(" ")[0]} will work with you on placement, size, and design before any ink goes down.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <Link href="/book" className="btn-primary" style={{ fontSize: 14 }}>
                 Book a Session
               </Link>
-              <a
-                href={`tel:${SHOP.phone.tel}`}
-                className="btn-secondary"
-                style={{ fontSize: 14 }}
-              >
+              <a href={telLink()} className="btn-secondary-dark" style={{ fontSize: 14 }}>
                 Call {SHOP.phone.display}
               </a>
             </div>
@@ -167,102 +187,87 @@ export default async function ArtistDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Recent work — shows up to 4 of this artist's portfolio pieces (with real photos).
-                If the artist has no real portfolio data (e.g., their IG is private or
-                we're still awaiting sign-off), show an honest "coming soon" notice
-                instead of fabricating their work from another artist's photos. */}
-            {(() => {
-              const artistPieces = PORTFOLIO.filter((p) => p.artist === artist.slug && p.imageUrl).slice(0, 4);
-              if (artistPieces.length === 0) {
-                // Artist has no real photo portfolio yet. Be explicit about it.
-                return (
-                  <section style={{ padding: "60px 24px 80px", background: "#0A0A0A" }}>
-                    <div style={{ maxWidth: 800, margin: "0 auto", textAlign: "center" }}>
-                      <h2
-                        style={{
-                          fontFamily: "var(--font-display)",
-                          fontSize: "clamp(28px, 4vw, 38px)",
-                          textTransform: "uppercase",
-                          margin: 0,
-                          marginBottom: 16,
-                          letterSpacing: "-0.01em",
-                        }}
-                      >
-                        Recent work
-                      </h2>
-                      <p
-                        style={{
-                          fontSize: 16,
-                          lineHeight: 1.6,
-                          opacity: 0.85,
-                          margin: 0,
-                          marginBottom: 24,
-                        }}
-                      >
-                        {artist.name.split(" ")[0]}&rsquo;s portfolio is being prepared.
-                        Real client work photos will appear here as they&rsquo;re cleared for the site.
-                        In the meantime, see{" "}
-                        <Link href="/portfolio" style={{ color: BLEED_RED }}>
-                          Isiah&rsquo;s portfolio
-                        </Link>
-                        {" "}for representative shop work.
-                      </p>
-                      <p
-                        style={{
-                          fontSize: 13,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.1em",
-                          opacity: 0.5,
-                          margin: 0,
-                        }}
-                      >
-                        Photos clear with each client before publishing
-                      </p>
-                    </div>
-                  </section>
-                );
-              }
-              return (
-                <section style={{ padding: "60px 24px 80px", background: "#0A0A0A" }}>
-                  <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between",
-                                  flexWrap: "wrap", gap: 16, marginBottom: 32 }}>
-                      <h2
-                        style={{
-                          fontFamily: "var(--font-display)",
-                          fontSize: "clamp(28px, 4vw, 38px)",
-                          textTransform: "uppercase",
-                          margin: 0,
-                          letterSpacing: "-0.01em",
-                        }}
-                      >
-                        Recent work
-                      </h2>
-                      <Link
-                        href="/portfolio"
-                        className="btn-secondary"
-                        style={{ fontSize: 13 }}
-                      >
-                        See full portfolio →
-                      </Link>
-                    </div>
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                        gap: 20,
-                      }}
-                    >
-                      {artistPieces.map((piece) => (
-                        <PortfolioCard key={piece.id} piece={piece} />
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              );
-            })()}
+      {/* Recent work */}
+      {artistPieces.length === 0 ? (
+        <section style={{ padding: "60px 24px 80px", background: INK_BLACK, borderTop: "1px solid rgba(245, 241, 232, 0.1)" }}>
+          <div style={{ maxWidth: 800, margin: "0 auto", textAlign: "center" }}>
+            <h2
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(28px, 4vw, 38px)",
+                textTransform: "uppercase",
+                margin: 0,
+                marginBottom: 16,
+                letterSpacing: "-0.01em",
+              }}
+            >
+              Recent work
+            </h2>
+            <p style={{ fontSize: 16, lineHeight: 1.6, opacity: 0.85, margin: 0, marginBottom: 20 }}>
+              {artist.name.split(" ")[0]}&rsquo;s portfolio is being curated as new client sessions wrap.
+              In the meantime, explore{" "}
+              <Link href="/portfolio" style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}>
+                our studio portfolio
+              </Link>{" "}
+              for representative work.
+            </p>
+            <p
+              style={{
+                fontSize: 13,
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                opacity: 0.65,
+                margin: 0,
+              }}
+            >
+              Photos clear with each client before publishing
+            </p>
+          </div>
+        </section>
+      ) : (
+        <section style={{ padding: "60px 24px 80px", background: INK_BLACK, borderTop: "1px solid rgba(245, 241, 232, 0.1)" }}>
+          <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 16,
+                marginBottom: 32,
+              }}
+            >
+              <h2
+                style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: "clamp(28px, 4vw, 38px)",
+                  textTransform: "uppercase",
+                  margin: 0,
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                Recent work
+              </h2>
+              <Link href="/portfolio" className="btn-secondary-dark" style={{ fontSize: 13, padding: "10px 20px" }}>
+                See full portfolio →
+              </Link>
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                gap: 20,
+              }}
+            >
+              {artistPieces.map((piece) => (
+                <PortfolioCard key={piece.id} piece={piece} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-      {/* JSON-LD: Person schema for this artist */}
+      {/* JSON-LD: Person schema with valid canonical URL in sameAs */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -274,7 +279,7 @@ export default async function ArtistDetailPage({ params }: PageProps) {
             jobTitle: artist.role,
             worksFor: { "@id": `${SITE_URL}#business` },
             url: `${SITE_URL}/artists/${artist.slug}`,
-            sameAs: artist.instagram ? [artist.instagram] : undefined,
+            sameAs: instagramUrl ? [instagramUrl] : undefined,
             knowsAbout: artist.specialties,
             description: artist.bio,
           }),

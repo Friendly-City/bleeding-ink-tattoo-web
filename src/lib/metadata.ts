@@ -1,38 +1,38 @@
 /**
- * Per-page metadata builder — keeps title/description/OG/Twitter consistent
- * across every page while still letting each page customize.
+ * Per-page metadata builder — keeps title/description/OG/Twitter/robots consistent
+ * across every page while allowing per-page customization.
  */
 
 import type { Metadata } from "next";
-import { SHOP, SITE_URL, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/constants";
+import { SHOP, SITE_URL, SITE_DESCRIPTION } from "@/lib/constants";
 import { pickFeaturedPhoto } from "@/lib/featured-photo";
 
 export interface PageMeta {
-  /** Page title — no site name, the layout's title.template appends it. */
+  /** Page title — layout's title.template appends site name unless titleAbsolute is true. */
   title: string;
+  /** Render the exact title without appending the layout's title.template suffix. */
+  titleAbsolute?: boolean;
   /** Page-specific description; falls back to SITE_DESCRIPTION if omitted. */
   description?: string;
   /** Canonical path (e.g. "/artists"). Default: "/" */
   path?: string;
-  /** Optional image override; default OG_IMAGE. */
+  /** Optional image override (1200x630 PNG recommended). */
   image?: string;
   /** Artist slug — picks a real photo of that artist for OG cards. */
   artist?: string;
   /** Style filter — picks a photo of that style for OG cards. */
   style?: string;
-  /** Defaults to true. Set false on the /book placeholder so it doesn't rank. */
+  /** Defaults to true. Set false to emit noindex. */
   indexable?: boolean;
   /** Optional keywords for the meta keywords tag. */
   keywords?: string[];
-  /** Optional robots override. */
-  robots?: Metadata['robots'];
+  /** Explicit robots override (takes precedence over indexable). */
+  robots?: Metadata["robots"];
 }
 
-/**
- * Build a Metadata object with full OG + Twitter cards.
- */
 export function buildMetadata({
   title,
+  titleAbsolute = false,
   description,
   path = "/",
   image,
@@ -40,18 +40,20 @@ export function buildMetadata({
   style,
   indexable = true,
   keywords,
+  robots,
 }: PageMeta): Metadata {
   const url = `${SITE_URL}${path === "/" ? "" : path}`;
   const desc = description ?? SITE_DESCRIPTION;
   const img = image ?? pickFeaturedPhoto({ artist, style });
+  const resolvedRobots =
+    robots ?? (indexable ? { index: true, follow: true } : { index: false, follow: true });
+
   return {
-    title,
+    title: titleAbsolute ? { absolute: title } : title,
     description: desc,
     keywords,
     alternates: { canonical: url },
-    robots: indexable
-      ? { index: true, follow: true }
-      : { index: false, follow: true },
+    robots: resolvedRobots,
     openGraph: {
       type: "website",
       url,

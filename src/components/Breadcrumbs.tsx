@@ -6,7 +6,7 @@
  */
 
 import Link from "next/link";
-import { BLEED_RED, BONE_WHITE, SHOP, SITE_URL } from "@/lib/constants";
+import { BLEED_RED_BRIGHT, BONE_WHITE, SITE_URL } from "@/lib/constants";
 
 export interface BreadcrumbItem {
   label: string;
@@ -53,7 +53,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
           listStyle: "none",
           margin: 0,
           padding: 0,
-          color: "rgba(245, 241, 232, 0.6)",
+          color: "rgba(245, 241, 232, 0.7)",
         }}
       >
         {items.map((item, i) => {
@@ -67,15 +67,15 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
                     style={{
                       color: BONE_WHITE,
                       textDecoration: "none",
-                      opacity: 0.7,
+                      opacity: 0.78,
                     }}
                   >
                     {item.label}
                   </Link>
-                  <span aria-hidden style={{ opacity: 0.4 }}>›</span>
+                  <span aria-hidden style={{ opacity: 0.45 }}>›</span>
                 </>
               ) : (
-                <span style={{ color: BLEED_RED, fontWeight: 700 }} aria-current="page">
+                <span style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }} aria-current="page">
                   {item.label}
                 </span>
               )}

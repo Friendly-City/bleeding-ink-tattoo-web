@@ -1,11 +1,5 @@
 /**
- * Footer — site footer with shop info, social links, memorial tagline.
- *
- * Layout: 3 columns on desktop, stacked on mobile.
- * - Left: shop info (address, hours, phone)
- * - Center: social links
- * - Right: quick links
- * Bottom: copyright + LONGLIVEMYBRUDDAS in Permanent Marker
+ * Footer — site footer with shop info, live hours status, all page links, socials, memorial tagline.
  */
 
 import Link from "next/link";
@@ -17,17 +11,19 @@ const QUICK_LINKS = [
   { href: "/artists",   label: "Artists" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/services",  label: "Services" },
-  { href: "/faq",       label: "FAQ" },
-  { href: "/contact",   label: "Contact" },
+  { href: "/pricing",   label: "Pricing" },
   { href: "/aftercare", label: "Aftercare" },
-  { href: "/legal",     label: "Privacy & Terms" },
+  { href: "/faq",       label: "FAQ" },
+  { href: "/about",     label: "About" },
+  { href: "/contact",   label: "Contact" },
   { href: "/book",      label: "Book a session" },
+  { href: "/legal",     label: "Privacy & Terms" },
 ];
 
 const SOCIAL_LINKS = [
-  { href: SHOP.social.instagram, label: "Instagram", short: "IG" },
-  { href: SHOP.social.facebook,  label: "Facebook",  short: "FB" },
-  { href: SHOP.social.threads,   label: "Threads",   short: "@" },
+  { href: SHOP.social.instagram, label: "Instagram" },
+  { href: SHOP.social.facebook,  label: "Facebook" },
+  { href: SHOP.social.threads,   label: "Threads" },
 ];
 
 export default function Footer() {
@@ -35,28 +31,26 @@ export default function Footer() {
 
   return (
     <footer
-      data-theme="dark"
       style={{
         background: INK_BLACK,
         color: BONE_WHITE,
-        marginTop: 80,
+        borderTop: "1px solid rgba(245, 241, 232, 0.12)",
       }}
     >
       <div
         style={{
           maxWidth: 1280,
           margin: "0 auto",
-          padding: "60px 24px 24px",
+          padding: "60px 24px 28px",
         }}
       >
-        {/* Top section — 3 columns on desktop, stacked on mobile */}
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
             gap: 48,
             paddingBottom: 48,
-            borderBottom: `1px solid rgba(245, 241, 232, 0.15)`,
+            borderBottom: "1px solid rgba(245, 241, 232, 0.15)",
           }}
         >
           {/* Shop info */}
@@ -66,6 +60,7 @@ export default function Footer() {
                 fontFamily: "var(--font-display)",
                 fontSize: 24,
                 textTransform: "uppercase",
+                marginTop: 0,
                 marginBottom: 16,
                 letterSpacing: "-0.02em",
               }}
@@ -78,7 +73,7 @@ export default function Footer() {
               <div>{SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}</div>
               <a
                 href={telLink()}
-                style={{ color: BONE_WHITE, textDecoration: "none", marginTop: 8, fontWeight: 600 }}
+                style={{ color: BONE_WHITE, textDecoration: "none", marginTop: 8, fontWeight: 700 }}
               >
                 {SHOP.phone.display}
               </a>
@@ -87,7 +82,7 @@ export default function Footer() {
 
           {/* Hours */}
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
               <h4
                 style={{
                   fontSize: 12,
@@ -104,7 +99,7 @@ export default function Footer() {
             </div>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 14, lineHeight: 1.8 }}>
               {SHOP.hours.map((h) => (
-                <li key={h.day} style={{ display: "flex", justifyContent: "space-between", gap: 16, opacity: h.hours === "Closed" ? 0.5 : 1 }}>
+                <li key={h.day} style={{ display: "flex", justifyContent: "space-between", gap: 16, opacity: h.hours === "Closed" ? 0.65 : 1 }}>
                   <span>{h.day}</span>
                   <span style={{ fontWeight: h.hours === "Closed" ? 400 : 600 }}>{h.hours}</span>
                 </li>
@@ -120,13 +115,24 @@ export default function Footer() {
                 fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
+                marginTop: 0,
                 marginBottom: 16,
                 color: BLEED_RED_BRIGHT,
               }}
             >
               Explore
             </h4>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 14, lineHeight: 2 }}>
+            <ul
+              style={{
+                listStyle: "none",
+                padding: 0,
+                margin: 0,
+                fontSize: 14,
+                lineHeight: 2,
+                columns: 2,
+                columnGap: 16,
+              }}
+            >
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -148,6 +154,7 @@ export default function Footer() {
                 fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
+                marginTop: 0,
                 marginBottom: 16,
                 color: BLEED_RED_BRIGHT,
               }}
@@ -182,7 +189,7 @@ export default function Footer() {
             alignItems: "center",
             gap: 16,
             fontSize: 12,
-            opacity: 0.7,
+            opacity: 0.78,
           }}
         >
           <div>
