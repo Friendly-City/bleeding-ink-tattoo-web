@@ -11,6 +11,7 @@ const QUICK_LINKS = [
   { href: "/artists",   label: "Artists" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/services",  label: "Services" },
+  { href: "/coverups",  label: "Coverups" },
   { href: "/pricing",   label: "Pricing" },
   { href: "/aftercare", label: "Aftercare" },
   { href: "/faq",       label: "FAQ" },

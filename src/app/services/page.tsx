@@ -14,6 +14,7 @@ import ServiceCard from "@/components/ServiceCard";
 import { SERVICES } from "@/data/services";
 import {
   BLEED_RED,
+  BLEED_RED_BRIGHT,
   BONE_WHITE,
   DEPOSIT_MIN,
   DEPOSIT_POLICY,
@@ -105,6 +106,37 @@ export default function ServicesPage() {
                 <ServiceCard service={service} />
               </div>
             ))}
+          </div>
+
+          <div
+            style={{
+              marginTop: 32,
+              padding: "20px 24px",
+              border: "1px solid rgba(245, 241, 232, 0.16)",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 16,
+            }}
+          >
+            <p style={{ margin: 0, fontSize: 15, color: "rgba(245, 241, 232, 0.88)" }}>
+              Planning a coverup? Check scale, ink density, and honest laser-lightening guidance before you book.
+            </p>
+            <Link
+              href="/coverups"
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                color: BLEED_RED_BRIGHT,
+                textDecoration: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Coverup guide &amp; readiness checker →
+            </Link>
           </div>
         </div>
       </section>

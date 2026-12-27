@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/`,          lastModified: now, changeFrequency: "weekly",  priority: 1.0, images: [`${SITE_URL}${OG_IMAGE}`] },
     { url: `${SITE_URL}/artists`,   lastModified: now, changeFrequency: "monthly", priority: 0.8, images: [`${SITE_URL}/og/artists.png`] },
     { url: `${SITE_URL}/services`,  lastModified: now, changeFrequency: "monthly", priority: 0.8, images: [`${SITE_URL}/og/services.png`] },
+    { url: `${SITE_URL}/coverups`,  lastModified: now, changeFrequency: "monthly", priority: 0.85, images: [`${SITE_URL}/og/services.png`] },
     { url: `${SITE_URL}/portfolio`, lastModified: now, changeFrequency: "weekly",  priority: 0.9, images: [`${SITE_URL}/og/portfolio.png`] },
     { url: `${SITE_URL}/faq`,       lastModified: now, changeFrequency: "monthly", priority: 0.6, images: [`${SITE_URL}${OG_IMAGE}`] },
     { url: `${SITE_URL}/book`,      lastModified: now, changeFrequency: "monthly", priority: 0.9, images: [`${SITE_URL}/og/book.png`] },
