@@ -134,8 +134,8 @@ export default async function GuideArticlePage({ params }: PageProps) {
           style={{
             maxWidth: 840,
             margin: "0 auto",
-            background: "rgba(245, 241, 232, 0.05)",
-            border: "1px solid rgba(245, 241, 232, 0.16)",
+            background: INK_BLACK,
+            border: "1px solid rgba(245, 241, 232, 0.18)",
             padding: "22px 24px",
           }}
         >

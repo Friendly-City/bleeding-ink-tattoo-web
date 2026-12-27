@@ -104,8 +104,8 @@ export default function GuidesHubPage() {
               <article
                 key={guide.slug}
                 style={{
-                  background: "rgba(245, 241, 232, 0.04)",
-                  border: "1px solid rgba(245, 241, 232, 0.16)",
+                  background: INK_BLACK,
+                  border: "1px solid rgba(245, 241, 232, 0.18)",
                   padding: 32,
                   display: "flex",
                   flexDirection: "column",
