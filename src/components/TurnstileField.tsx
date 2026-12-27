@@ -21,6 +21,7 @@ interface TurnstileApi {
       sitekey: string;
       action: string;
       theme?: "light" | "dark" | "auto";
+      "response-field"?: boolean;
       callback?: (token: string) => void;
       "expired-callback"?: () => void;
       "error-callback"?: () => void;
@@ -56,6 +57,7 @@ export default function TurnstileField({ action, resetNonce }: TurnstileFieldPro
       sitekey: siteKey,
       action,
       theme: "dark",
+      "response-field": false,
       callback: (nextToken: string) => {
         if (tokenInputRef.current) tokenInputRef.current.value = nextToken;
       },

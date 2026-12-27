@@ -254,6 +254,26 @@ describe("fetchStudioReviews", () => {
     expect(empty.source).toBe("demo");
     expect(empty.reviews).toHaveLength(3);
   });
+
+  it("uses valid HTTPS NEXT_PUBLIC_GOOGLE_REVIEW_URL and rejects insecure http:// URLs", async () => {
+    // Valid HTTPS override works even in demo mode (no API key / placeId)
+    process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL = "https://g.page/r/bleedingink/review";
+    const httpsDemo = await fetchStudioReviews();
+    expect(httpsDemo.source).toBe("demo");
+    expect(httpsDemo.reviewUrl).toBe("https://g.page/r/bleedingink/review");
+
+    // Insecure http:// URL is rejected (returns "" when no placeId fallback)
+    process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL = "http://insecure.example/review";
+    const httpNoPlace = await fetchStudioReviews();
+    expect(httpNoPlace.reviewUrl).toBe("");
+
+    // Insecure http:// URL is rejected and falls back cleanly to placeId URL
+    process.env.GOOGLE_PLACE_ID = "ChIJfallbackPlace";
+    const httpWithPlace = await fetchStudioReviews();
+    expect(httpWithPlace.reviewUrl).toBe(
+      "https://search.google.com/local/writereview?placeid=ChIJfallbackPlace"
+    );
+  });
 });
 
 describe("verifyTurnstileToken", () => {

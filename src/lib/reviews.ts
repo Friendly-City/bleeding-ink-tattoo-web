@@ -130,7 +130,9 @@ function resolveReviewUrl(
 export async function fetchStudioReviews(): Promise<StudioReviewsPayload> {
   const apiKey = (await readServerEnv("GOOGLE_PLACES_API_KEY"))?.trim();
   const placeId = (await readServerEnv("GOOGLE_PLACE_ID"))?.trim();
-  const envReviewUrl = await readServerEnv("NEXT_PUBLIC_GOOGLE_REVIEW_URL");
+  const envReviewUrl =
+    process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL?.trim() ||
+    (await readServerEnv("NEXT_PUBLIC_GOOGLE_REVIEW_URL"));
   const reviewUrl = resolveReviewUrl(envReviewUrl, placeId);
 
   if (!apiKey || !placeId) {
