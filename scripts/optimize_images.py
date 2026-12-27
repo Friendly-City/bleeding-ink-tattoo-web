@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Generate WebP companions for all local JPG/JPEG portfolio and studio images.
+Generate WebP companions for all local JPG/JPEG/PNG portfolio and studio images.
 
 Recursively scans public/images/portfolio/ (including artist subfolders and
-studio-isiah.jpg), applies EXIF orientation, converts to RGB (stripping any
-embedded EXIF/GPS metadata), and writes a sibling .webp file encoded with
-quality=82, method=6. Prints per-file and total KB savings.
+studio-isiah.jpg), applies EXIF orientation, converts to RGBA when alpha
+transparency is present or RGB otherwise (stripping any embedded EXIF/GPS
+metadata), and writes a sibling .webp file encoded with quality=82, method=6.
+Prints per-file and total KB savings.
 
 USAGE
 =====
@@ -20,7 +21,7 @@ from PIL import Image, ImageOps
 
 PROJECT = Path(__file__).resolve().parents[1]
 PORTFOLIO_DIR = PROJECT / "public" / "images" / "portfolio"
-SOURCE_EXTS = {".jpg", ".jpeg"}
+SOURCE_EXTS = {".jpg", ".jpeg", ".png"}
 WEBP_QUALITY = 82
 WEBP_METHOD = 6
 
@@ -29,7 +30,11 @@ def convert_to_webp(src: Path) -> tuple[int, int, Path]:
     dest = src.with_suffix(".webp")
     orig_bytes = src.stat().st_size
     with Image.open(src) as im:
-        clean = ImageOps.exif_transpose(im).convert("RGB")
+        transposed = ImageOps.exif_transpose(im)
+        has_alpha = transposed.mode in ("RGBA", "LA") or (
+            transposed.mode == "P" and "transparency" in transposed.info
+        )
+        clean = transposed.convert("RGBA" if has_alpha else "RGB")
         clean.save(dest, "WEBP", quality=WEBP_QUALITY, method=WEBP_METHOD)
     return orig_bytes, dest.stat().st_size, dest
 
@@ -43,7 +48,7 @@ def main() -> int:
         p for p in PORTFOLIO_DIR.rglob("*") if p.is_file() and p.suffix.lower() in SOURCE_EXTS
     )
     if not sources:
-        print(f"No JPG/JPEG images found under {PORTFOLIO_DIR}")
+        print(f"No JPG/JPEG/PNG images found under {PORTFOLIO_DIR}")
         return 0
 
     total_orig = 0

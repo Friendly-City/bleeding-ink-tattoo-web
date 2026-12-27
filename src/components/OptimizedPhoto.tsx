@@ -12,7 +12,7 @@ import type { CSSProperties } from "react";
 const LOCAL_RASTER_RE = /^\/images\/.+\.(jpe?g|png)$/i;
 
 export function toLocalWebpPath(src: string): string | null {
-  if (!LOCAL_RASTER_RE.test(src)) return null;
+  if (src.includes("..") || !LOCAL_RASTER_RE.test(src)) return null;
   return src.replace(/\.(jpe?g|png)$/i, ".webp");
 }
 

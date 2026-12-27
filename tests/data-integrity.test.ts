@@ -90,9 +90,10 @@ describe("Static asset & data integrity", () => {
     expect(toLocalWebpPath("/images/foo.webp")).toBeNull();
     expect(toLocalWebpPath("/images/foo.svg")).toBeNull();
     expect(toLocalWebpPath("/icons/logo.png")).toBeNull();
+    expect(toLocalWebpPath("/images/../icons/logo.png")).toBeNull();
   });
 
-  it("every local .jpg in PORTFOLIO, SERVICES, ARTISTS, and FALLBACK_INSTAGRAM_POSTS has a .webp companion on disk", () => {
+  it("every local /images/ raster asset in STUDIO_IMAGE, PORTFOLIO, SERVICES, ARTISTS, and FALLBACK_INSTAGRAM_POSTS has a .webp companion on disk", () => {
     const candidates: string[] = [
       STUDIO_IMAGE,
       ...PORTFOLIO.map((p) => p.imageUrl).filter((u): u is string => Boolean(u)),
@@ -101,14 +102,14 @@ describe("Static asset & data integrity", () => {
       ...FALLBACK_INSTAGRAM_POSTS.map((p) => p.image),
     ];
 
-    const localJpgs = Array.from(
-      new Set(candidates.filter((src) => src.startsWith("/images/") && /\.jpg$/i.test(src)))
+    const localAssets = Array.from(
+      new Set(candidates.filter((src) => toLocalWebpPath(src) !== null))
     );
 
-    expect(localJpgs.length).toBeGreaterThanOrEqual(16);
-    for (const jpg of localJpgs) {
-      const webp = jpg.replace(/\.jpg$/i, ".webp");
-      expect(publicFileExists(webp), `Missing WebP companion for ${jpg}: ${webp}`).toBe(true);
+    expect(localAssets.length).toBeGreaterThanOrEqual(16);
+    for (const asset of localAssets) {
+      const webp = toLocalWebpPath(asset)!;
+      expect(publicFileExists(webp), `Missing WebP companion for ${asset}: ${webp}`).toBe(true);
     }
   });
 });
