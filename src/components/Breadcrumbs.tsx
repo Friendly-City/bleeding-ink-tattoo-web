@@ -1,12 +1,12 @@
 /**
- * Breadcrumbs — server component with BreadcrumbList JSON-LD.
+ * Breadcrumbs - Server Component with BreadcrumbList JSON-LD.
  *
  * Pass an array of {label, href} items; the last is current (no link).
- * Renders semantic <nav aria-label="Breadcrumb"> + structured data.
  */
 
 import Link from "next/link";
-import { BLEED_RED_BRIGHT, BONE_WHITE, SITE_URL } from "@/lib/constants";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { SITE_URL } from "@/lib/constants";
 
 export interface BreadcrumbItem {
   label: string;
@@ -15,9 +15,10 @@ export interface BreadcrumbItem {
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
+  embedded?: boolean;
 }
 
-export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+export default function Breadcrumbs({ items, embedded = false }: BreadcrumbsProps) {
   if (items.length === 0) return null;
 
   const jsonLd = {
@@ -34,48 +35,38 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <nav
       aria-label="Breadcrumb"
-      style={{
-        padding: "16px 24px",
-        maxWidth: 1280,
-        margin: "0 auto",
-        fontSize: 13,
-      }}
+      className={
+        embedded
+          ? "mb-5 text-xs sm:text-sm"
+          : "mx-auto max-w-7xl px-5 py-4 text-xs sm:px-6 sm:text-sm lg:px-8"
+      }
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ol
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 6,
-          listStyle: "none",
-          margin: 0,
-          padding: 0,
-          color: "rgba(245, 241, 232, 0.7)",
-        }}
-      >
+      <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-ink-secondary">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (
-            <li key={item.href} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <li key={item.href} className="flex items-center gap-1.5">
               {!isLast ? (
                 <>
                   <Link
                     href={item.href}
-                    style={{
-                      color: BONE_WHITE,
-                      textDecoration: "none",
-                      opacity: 0.78,
-                    }}
+                    className="text-ink-secondary transition-colors hover:text-ink-primary"
                   >
                     {item.label}
                   </Link>
-                  <span aria-hidden style={{ opacity: 0.45 }}>›</span>
+                  <CaretRight
+                    size={13}
+                    weight="regular"
+                    aria-hidden="true"
+                    className="shrink-0 text-ink-muted"
+                  />
                 </>
               ) : (
-                <span style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }} aria-current="page">
+                <span className="font-semibold text-accent-text" aria-current="page">
                   {item.label}
                 </span>
               )}

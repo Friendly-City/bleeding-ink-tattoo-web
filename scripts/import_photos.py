@@ -6,7 +6,8 @@ Replaces brittle Instagram cookie scraping for portfolio updates:
   1. Accepts original camera-roll JPG/PNG/WebP photos (e.g. from a synced
      Google Drive folder, AirDrop, or ZIP sent by Isiah/Courtney).
   2. Respects EXIF rotation, strips ALL EXIF/GPS metadata (client privacy),
-     center-crops to crisp 900x900 progressive JPEG (quality 84).
+     center-crops to crisp 900x900 progressive JPEG (quality 84) and saves a
+     sibling WebP companion (quality 82, method 6).
   3. Writes into public/images/portfolio/<artist>/ and outputs ready-to-review
      TypeScript PortfolioPiece entries (or appends them with --write).
 
@@ -46,17 +47,19 @@ def title_from_stem(stem: str) -> str:
     return " ".join(w.capitalize() for w in cleaned.split()) or "Custom Tattoo Piece"
 
 
-def process_image(src: Path, dest: Path, size: int = 900) -> tuple[int, int, tuple[int, int]]:
+def process_image(src: Path, dest: Path, size: int = 900) -> tuple[int, int, int, tuple[int, int]]:
     orig_bytes = src.stat().st_size
+    webp_dest = dest.with_suffix(".webp")
     with Image.open(src) as im:
         # Apply phone orientation before stripping EXIF
         im = ImageOps.exif_transpose(im).convert("RGB")
         orig_dims = im.size
         fitted = ImageOps.fit(im, (size, size), method=Image.Resampling.LANCZOS)
-        # Save fresh RGB pixels with zero EXIF/GPS metadata
+        # Save fresh RGB pixels with zero EXIF/GPS metadata (JPEG + WebP companion)
         dest.parent.mkdir(parents=True, exist_ok=True)
         fitted.save(dest, "JPEG", quality=84, optimize=True, progressive=True)
-    return orig_bytes, dest.stat().st_size, orig_dims
+        fitted.save(webp_dest, "WEBP", quality=82, method=6)
+    return orig_bytes, dest.stat().st_size, webp_dest.stat().st_size, orig_dims
 
 
 def main() -> int:
@@ -85,6 +88,7 @@ def main() -> int:
     snippets: list[str] = []
     total_in = 0
     total_out = 0
+    total_webp = 0
 
     for img_path in images:
         slug = slugify(img_path.stem)
@@ -94,16 +98,18 @@ def main() -> int:
         title = title_from_stem(img_path.stem)
 
         if args.dry_run:
-            print(f"[dry-run] {img_path.name} -> public/images/portfolio/{artist_sub}/{dest_name} (id={piece_id})")
+            print(f"[dry-run] {img_path.name} -> public/images/portfolio/{artist_sub}/{dest_name} + .webp (id={piece_id})")
             continue
 
-        orig_b, new_b, (w, h) = process_image(img_path, dest_path)
+        orig_b, new_b, webp_b, (w, h) = process_image(img_path, dest_path)
         total_in += orig_b
         total_out += new_b
+        total_webp += webp_b
         warn = " [WARN: low-res <600px]" if min(w, h) < 600 else ""
         print(
             f"[ok] {img_path.name} ({w}x{h}, {orig_b/1024:.1f} KB) -> "
-            f"{dest_path.relative_to(PROJECT)} ({new_b/1024:.1f} KB){warn}"
+            f"{dest_path.relative_to(PROJECT)} ({new_b/1024:.1f} KB) + "
+            f".webp ({webp_b/1024:.1f} KB){warn}"
         )
 
         snippets.append(
@@ -124,7 +130,11 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    print(f"\nProcessed {len(snippets)} photos: {total_in/1024:.1f} KB -> {total_out/1024:.1f} KB (EXIF stripped).")
+    print(
+        f"\nProcessed {len(snippets)} photos: "
+        f"{total_in/1024:.1f} KB -> {total_out/1024:.1f} KB JPG / "
+        f"{total_webp/1024:.1f} KB WebP (EXIF stripped)."
+    )
 
     if args.write and snippets:
         text = DATA_FILE.read_text(encoding="utf-8")

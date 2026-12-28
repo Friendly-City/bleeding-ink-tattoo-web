@@ -9,6 +9,7 @@
 
 import { DEPOSIT_MIN, DEPOSIT_POLICY } from "@/lib/constants";
 import { escapeHtml, sendShopEmail } from "@/lib/email";
+import { getClientIp, verifyTurnstileToken } from "@/lib/turnstile";
 
 export interface ContactResult {
   ok: boolean;
@@ -23,6 +24,19 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
     return { ok: true };
   }
 
+  // Env-gated Cloudflare Turnstile verification (disabled mode when secret is unset)
+  const rawTurnstile = formData.get("cf-turnstile-response");
+  const turnstileToken = typeof rawTurnstile === "string" ? rawTurnstile : "";
+  const clientIp = await getClientIp();
+  const verification = await verifyTurnstileToken({
+    token: turnstileToken,
+    expectedAction: "contact",
+    clientIp,
+  });
+  if (!verification.ok) {
+    return { ok: false, error: verification.error ?? "Verification failed. Please try again." };
+  }
+
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
@@ -30,7 +44,7 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   const message = String(formData.get("message") ?? "").trim();
 
   if (!name || name.length < 2 || name.length > 120) {
-    return { ok: false, error: "Please give us your name (2–120 characters)." };
+    return { ok: false, error: "Please give us your name (2-120 characters)." };
   }
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "Please give us a valid email address." };
@@ -39,10 +53,10 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
     return { ok: false, error: "Tell us a little more about what you have in mind (10+ characters)." };
   }
   if (message.length > 4000) {
-    return { ok: false, error: "Message is too long — keep it under 4,000 characters." };
+    return { ok: false, error: "Message is too long. Please keep it under 4,000 characters." };
   }
 
-  const subjectLine = `[Bleeding Ink] ${subject} — ${name}`;
+  const subjectLine = `[Bleeding Ink] ${subject} - ${name}`;
   const html = `
     <h2>New Contact Form Submission</h2>
     <table style="border-collapse: collapse;">

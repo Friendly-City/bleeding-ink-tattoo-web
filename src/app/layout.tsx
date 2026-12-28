@@ -1,41 +1,43 @@
 /**
- * Root layout — fonts, metadata, JSON-LD LocalBusiness + TattooParlor schema.
+ * Root layout - Obsidian Atelier fonts, metadata, JSON-LD LocalBusiness + TattooParlor schema.
  */
 
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter, Permanent_Marker } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SHOP, SITE_URL, SITE_DESCRIPTION, OG_IMAGE, POLICIES } from "@/lib/constants";
 import { mapsLink } from "@/lib/utils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileStickyCTA from "@/components/MobileStickyCTA";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
-const anton = Anton({
-  weight: "400",
+const bricolage = Bricolage_Grotesque({
+  weight: ["600", "700", "800"],
   subsets: ["latin"],
-  variable: "--font-anton",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const permanentMarker = Permanent_Marker({
-  weight: "400",
+const jetbrainsMono = JetBrains_Mono({
+  weight: ["400", "500"],
   subsets: ["latin"],
-  variable: "--font-permanent-marker",
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SHOP.name} — Custom Tattoos in Johnstown, PA`,
-    template: `%s · ${SHOP.name}`,
+    default: `${SHOP.name} - Custom Tattoos in Johnstown, PA`,
+    template: `%s | ${SHOP.name}`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -57,20 +59,20 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SHOP.name,
-    title: `${SHOP.name} — Custom Tattoos in Johnstown, PA`,
+    title: `${SHOP.name} - Custom Tattoos in Johnstown, PA`,
     description: SITE_DESCRIPTION,
     images: [
       {
         url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${SHOP.name} — Custom tattoos in Johnstown, PA`,
+        alt: `${SHOP.name} - Custom tattoos in Johnstown, PA`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SHOP.name} — Custom Tattoos in Johnstown, PA`,
+    title: `${SHOP.name} - Custom Tattoos in Johnstown, PA`,
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE],
   },
@@ -87,7 +89,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#8B0000",
+  themeColor: "#0B0B0E",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -150,42 +152,27 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${inter.variable} ${permanentMarker.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body
-        className="font-body"
-        style={{ background: "var(--color-ink-black)", color: "var(--color-bone-white)" }}
-      >
+      <body className="bg-canvas text-ink-primary font-body antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <div aria-hidden="true" className="grain-overlay" />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         <Navbar />
-        <main id="main" style={{ minHeight: "60vh" }}>
+        <main id="main" className="min-h-[60vh]">
           {children}
         </main>
         <Footer />
         <MobileStickyCTA />
+        <Analytics />
 
         <noscript>
-          <div
-            style={{
-              position: "fixed",
-              bottom: 0,
-              left: 0,
-              right: 0,
-              padding: "12px 16px",
-              background: "var(--color-bleed-red)",
-              color: "var(--color-bone-white)",
-              textAlign: "center",
-              zIndex: 9999,
-              fontSize: 14,
-              fontWeight: 600,
-            }}
-          >
+          <div className="fixed bottom-0 inset-x-0 z-[9999] bg-accent text-white px-4 py-3 text-center text-sm font-semibold">
             Bleeding Ink works best with JavaScript enabled. For bookings, call {SHOP.phone.display}.
           </div>
         </noscript>

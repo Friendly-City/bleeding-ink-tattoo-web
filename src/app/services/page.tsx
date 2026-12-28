@@ -1,27 +1,23 @@
 /**
- * Services — /services.
+ * Services - /services.
  *
  * Lists all 4 core services with unified OfferCatalog JSON-LD linked to
  * root layout's canonical #business entity.
  */
 
 import Link from "next/link";
-import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import SectionHeading from "@/components/SectionHeading";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import PageHeader from "@/components/PageHeader";
 import ServiceCard from "@/components/ServiceCard";
 import { SERVICES } from "@/data/services";
 import {
-  BLEED_RED,
-  BONE_WHITE,
   DEPOSIT_MIN,
   DEPOSIT_POLICY,
-  INK_BLACK,
   POLICIES,
   SITE_URL,
 } from "@/lib/constants";
-import { formatUSD } from "@/lib/utils";
+import { buildMetadata } from "@/lib/metadata";
+import { cleanPunctuation, formatUSD } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Services & Pricing",
@@ -71,122 +67,134 @@ export default function ServicesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
       />
 
-      <Hero
-        variant="compact"
+      <PageHeader
         eyebrow="Services"
         headline="Services"
-        tagline="Custom work, coverups, color. Every piece starts with a free conversation."
-      />
-
-      <Breadcrumbs
-        items={[
+        description="Custom work, coverups, color. Every piece starts with a free conversation."
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Services", href: "/services" },
         ]}
       />
 
-      <section style={{ padding: "48px 24px 64px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <SectionHeading
-            surface="dark"
-            eyebrow="What We Do"
-            heading={`${SERVICES.length} core services`}
-            body="From coverups to saturated color work, bring a reference photo, a rough sketch, or an idea — we'll map it out together. Starting prices shown below; final quotes at your free consultation."
-          />
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: 24,
-            }}
-          >
+      <section className="bg-canvas py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="mb-8 max-w-2xl">
+            <h2 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary sm:text-3xl">
+              {SERVICES.length} core services
+            </h2>
+            <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-secondary sm:text-base">
+              From coverups to saturated color work, bring a reference photo, a rough sketch, or an idea and we will map it out together. Starting prices are shown below; final quotes are given at your free consultation.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
             {SERVICES.map((service) => (
-              <div key={service.slug} id={service.slug} style={{ display: "flex" }}>
+              <div key={service.slug} id={service.slug} className="flex">
                 <ServiceCard service={service} />
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/15 bg-surface p-6 sm:flex-row sm:items-center sm:p-7">
+            <p className="m-0 max-w-[60ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+              Planning a coverup? Check scale, ink density, and honest laser-lightening guidance before you book.
+            </p>
+            <Link
+              href="/coverups"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent-text no-underline transition-colors hover:text-ink-primary"
+            >
+              <span>Coverup guide &amp; readiness checker</span>
+              <ArrowRight size={16} weight="regular" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
       {/* Pricing posture */}
-      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "64px 24px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <SectionHeading
-            surface="light"
-            eyebrow="Pricing"
-            heading={`Free quote · ${formatUSD(DEPOSIT_MIN)} to book`}
-            body={POLICIES.pricingPosture}
-          />
+      <section className="border-t border-white/10 bg-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.02em] text-ink-primary sm:text-4xl">
+              Free quote, {formatUSD(DEPOSIT_MIN)} to book
+            </h2>
+            <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary sm:text-base">
+              {cleanPunctuation(POLICIES.pricingPosture)}
+            </p>
+          </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: 24,
-              marginTop: 32,
-            }}
-          >
-            <div style={{ padding: 24, border: `2px solid ${BLEED_RED}` }}>
-              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: BLEED_RED, marginBottom: 8 }}>
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <div className="rounded-2xl border border-accent/40 bg-surface p-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
                 Deposit
               </div>
-              <div style={{ fontFamily: "var(--font-display)", fontSize: 40, lineHeight: 1 }}>
+              <div className="mt-2 font-mono text-3xl font-bold leading-none text-ink-primary sm:text-4xl">
                 {formatUSD(DEPOSIT_MIN)}
               </div>
-              <div style={{ fontSize: 13, opacity: 0.85, marginTop: 8 }}>
+              <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
                 {DEPOSIT_POLICY}. Comes off your final tattoo price.
-              </div>
+              </p>
             </div>
-            <div style={{ padding: 24, border: "2px solid rgba(10, 10, 10, 0.15)" }}>
-              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>
+
+            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Consultation
               </div>
-              <div style={{ fontFamily: "var(--font-display)", fontSize: 40, lineHeight: 1 }}>Free</div>
-              <div style={{ fontSize: 13, opacity: 0.85, marginTop: 8 }}>Walk in or book ahead. No obligation.</div>
+              <div className="mt-2 font-display text-3xl font-bold leading-none text-ink-primary sm:text-4xl">
+                Free
+              </div>
+              <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
+                Walk in or book ahead. No obligation.
+              </p>
             </div>
-            <div style={{ padding: 24, border: "2px solid rgba(10, 10, 10, 0.15)" }}>
-              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>
+
+            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Final Quote
               </div>
-              <div style={{ fontFamily: "var(--font-display)", fontSize: 32, lineHeight: 1.1 }}>By piece</div>
-              <div style={{ fontSize: 13, opacity: 0.85, marginTop: 8 }}>
-                Depends on size and detail. We&rsquo;ll tell you upfront.
+              <div className="mt-2 font-display text-3xl font-bold leading-none text-ink-primary sm:text-4xl">
+                By piece
               </div>
+              <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
+                Depends on size and detail. Confirmed upfront.
+              </p>
             </div>
           </div>
 
-          <div style={{ marginTop: 32 }}>
+          <div className="mt-8">
             <Link
               href="/pricing"
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                color: BLEED_RED,
-                textDecoration: "none",
-              }}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text no-underline transition-colors hover:text-ink-primary"
             >
-              Read full pricing breakdown &amp; FAQs →
+              <span>Read full pricing breakdown &amp; FAQs</span>
+              <ArrowRight size={16} weight="regular" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section style={{ padding: "64px 24px", textAlign: "center" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <p style={{ fontSize: 18, opacity: 0.88, margin: 0, marginBottom: 24 }}>
-            Ready to talk about your piece? Free consultation, no obligation.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center" }}>
-            <Link href="/book" className="btn-primary" style={{ fontSize: 14 }}>
-              Book a Session
-            </Link>
-            <Link href="/contact" className="btn-secondary-dark" style={{ fontSize: 14 }}>
-              Send a Message
-            </Link>
+      {/* Bottom CTA */}
+      <section className="border-t border-white/10 bg-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-white/10 bg-surface p-8 text-center sm:p-12">
+            <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.02em] text-ink-primary sm:text-4xl">
+              Ready to talk about your piece?
+            </h2>
+            <p className="mx-auto mt-3 max-w-[56ch] text-base leading-relaxed text-ink-secondary">
+              Free consultation, no obligation. Share your placement and ideas or drop by during shop hours.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/book" className="btn-primary">
+                <span>Book a Session</span>
+                <ArrowRight size={16} weight="regular" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/contact"
+                className="btn-secondary border-white/40 hover:border-white/60"
+              >
+                Send a Message
+              </Link>
+            </div>
           </div>
         </div>
       </section>

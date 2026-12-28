@@ -16,25 +16,33 @@ DEFAULT_URL = "https://bleeding-ink-tattoo-web.inquiry-970.workers.dev"
 
 # (path, must_contain_substrings_or_None)
 ROUTES = [
-    ("/",                       ["Bleeding Ink", "Book Free Consultation", "Johnstown"]),
+    ("/",                       ["Bleeding Ink", "Book Now", "Johnstown"]),
     ("/artists",                ["Isiah Jackson", "Courtney Fetzer"]),
     ("/artists/isiah-jackson",  ["Isiah Jackson", "Owner"]),
     ("/artists/courtney-fetzer",["Courtney Fetzer", "Apprentice"]),
     ("/services",               ["Tattoo", "Custom", "Coverups"]),
+    ("/coverups",               ["Coverup Tattoos", "coverup", '"@type":"FAQPage"']),
     ("/portfolio",              ["Nosferatu", "Portfolio"]),
+    ("/flash",                  ["WALK-INS", "walk-in", "Bleeding Ink"]),
+    ("/gift-cards",             ["gift certificate", "$65", "Galleria"]),
     ("/faq",                    ["FAQ", "walk-in", "deposit", 'id="q1"']),
     ("/book",                   ["consultation", "deposit", "Isiah"]),
     ("/contact",                ["Contact", "215", "Tuesday"]),
-    ("/aftercare",              ["aftercare", "24", "healing"]),
+    ("/aftercare",              ["aftercare", "24", "healing", "Healing Stage Tracker", "Where are you in healing?", "Tattoo date"]),
+    ("/guides",                 ["TATTOO GUIDES", "/guides/first-tattoo-johnstown", "/guides/coverup-tattoo-guide", "/guides/tattoo-pricing-explained"]),
+    ("/guides/first-tattoo-johnstown", ["Your First Tattoo in Johnstown, PA", '"@type":"Article"']),
+    ("/guides/coverup-tattoo-guide",   ["Coverup Tattoo Guide: What Actually Works", '"@type":"Article"']),
+    ("/guides/tattoo-pricing-explained", ["How Tattoo Pricing Works in Johnstown, PA", '"@type":"Article"']),
     ("/legal",                  ["Privacy", "Terms", "18+"]),
     ("/pricing",                ["Pricing", "deposit", "consultation"]),
     ("/about",                  ["About", "Johnstown Galleria"]),
-    ("/sitemap.xml",            ["<urlset", "bleedinginktattoo.com", "/og/default.png"]),
+    ("/sitemap.xml",            ["<urlset", "bleedinginktattoo.com", "/og/default.png", "/coverups", "/flash", "/gift-cards", "/guides"]),
     ("/robots.txt",             ["User-Agent", "Sitemap"]),
     ("/og/default.png",         None),
     ("/favicon.ico",            None),
     ("/icons/apple-touch-icon.png", None),
     ("/icons/logo.png",         None),
+    ("/images/portfolio/isiah/leopard-sleeve.webp", None),
 ]
 
 
@@ -58,15 +66,23 @@ def main():
     start = time.time()
     results = []
     for path, must in ROUTES:
-        status, raw, _ = fetch(args.url, path)
+        status, raw, content_type = fetch(args.url, path)
         ok = status == 200 and len(raw) > 0
         body = raw.decode(errors="replace") if must else ""
         if ok and must:
             ok = all(m in body for m in must)
+        is_webp_mime_invalid = ok and path.endswith(".webp") and "image/webp" not in content_type.lower()
+        is_webp_header_invalid = ok and path.endswith(".webp") and not (len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
+        if is_webp_mime_invalid or is_webp_header_invalid:
+            ok = False
         marker = "PASS" if ok else "FAIL"
         miss = ""
         if not ok:
-            if status == 200 and must:
+            if is_webp_mime_invalid:
+                miss = f" (unexpected WebP Content-Type: {content_type!r})"
+            elif is_webp_header_invalid:
+                miss = " (invalid WebP header)"
+            elif status == 200 and must:
                 miss = " (missing: " + ",".join(m for m in must if m not in body) + ")"
             elif status == 0:
                 miss = f" ({raw.decode(errors='replace')})"

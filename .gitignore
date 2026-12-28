@@ -47,6 +47,10 @@ next-env.d.ts
 # Wrangler dev artifacts
 .wrangler/
 .open-next/
+
+# Isolated worktrees & SDD scratch artifacts
+.worktrees/
+.superpowers/
 # Local-only Instagram cookies (never commit)
 scripts/ig_cookies.json
 # IG scrape export output (local-only)

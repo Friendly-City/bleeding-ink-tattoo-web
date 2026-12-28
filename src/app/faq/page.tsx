@@ -1,30 +1,28 @@
 /**
- * FAQ — /faq.
+ * FAQ - /faq.
  *
  * Uses native <details>/<summary> with #q1..#qN shareable permalink anchors
  * matching the FAQPage JSON-LD @ids, plus smooth CSS icon rotation.
  */
 
 import Link from "next/link";
-import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import SectionHeading from "@/components/SectionHeading";
+import { Plus } from "@phosphor-icons/react/dist/ssr";
+import PageHeader from "@/components/PageHeader";
 import { FAQS } from "@/data/faqs";
 import {
-  BLEED_RED,
-  BONE_WHITE,
   DEPOSIT_MIN,
-  INK_BLACK,
   OG_IMAGE,
   POLICIES,
   SITE_URL,
 } from "@/lib/constants";
-import { formatUSD } from "@/lib/utils";
+import { buildMetadata } from "@/lib/metadata";
+import { cleanPunctuation, formatUSD } from "@/lib/utils";
+
+const CLEAN_SLA = cleanPunctuation(POLICIES.responseSla);
 
 export const metadata = buildMetadata({
   title: "FAQ",
-  description: `Common questions about Bleeding Ink in Johnstown, PA — walk-ins, ${formatUSD(DEPOSIT_MIN)} deposit, 18+ age policy, aftercare, and coverups.`,
+  description: `Common questions about Bleeding Ink in Johnstown, PA: walk-ins, ${formatUSD(DEPOSIT_MIN)} deposit, 18+ age policy, aftercare, and coverups.`,
   path: "/faq",
   image: OG_IMAGE,
 });
@@ -36,10 +34,10 @@ const faqJsonLd = {
   mainEntity: FAQS.map((f, i) => ({
     "@type": "Question",
     "@id": `${SITE_URL}/faq#q${i + 1}`,
-    name: f.question,
+    name: cleanPunctuation(f.question),
     acceptedAnswer: {
       "@type": "Answer",
-      text: f.answer,
+      text: cleanPunctuation(f.answer),
     },
   })),
 };
@@ -51,91 +49,53 @@ export default function FaqPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <Hero
-        variant="compact"
+
+      <PageHeader
         eyebrow="FAQ"
         headline="Questions & Answers"
-        tagline="Everything you might want to know before stopping by."
-      />
-
-      <Breadcrumbs
-        items={[
+        description="Everything you might want to know before stopping by the studio."
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "FAQ", href: "/faq" },
         ]}
       />
 
-      <section style={{ padding: "48px 24px 80px" }}>
-        <div style={{ maxWidth: 880, margin: "0 auto" }}>
-          <SectionHeading
-            surface="dark"
-            eyebrow="Common Questions"
-            heading={`${FAQS.length} quick answers`}
-            body={`If you don't see your question here, send us a message from the contact page and we'll get back to you within ${POLICIES.responseSla}.`}
-          />
+      <section className="bg-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.02em] text-ink-primary sm:text-4xl">
+              {FAQS.length} quick answers
+            </h2>
+            <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary sm:text-base">
+              If you do not see your question here, send us a message from the contact page and we will get back to you within {CLEAN_SLA}.
+            </p>
+          </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="space-y-3">
             {FAQS.map((faq, i) => {
               const anchor = `q${i + 1}`;
               return (
                 <details
                   key={anchor}
                   id={anchor}
-                  className="faq-details"
-                  style={{
-                    scrollMarginTop: 96,
-                    background: BONE_WHITE,
-                    color: INK_BLACK,
-                    padding: 0,
-                    border: "1px solid rgba(10, 10, 10, 0.1)",
-                  }}
+                  className="faq-details group scroll-mt-24 rounded-2xl border border-white/10 bg-surface transition-colors hover:border-white/25 open:border-white/25"
                 >
-                  <summary
-                    style={{
-                      cursor: "pointer",
-                      padding: 24,
-                      fontWeight: 700,
-                      fontSize: 17,
-                      listStyle: "none",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 16,
-                    }}
-                  >
-                    <span>{faq.question}</span>
-                    <span
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-base font-semibold text-ink-primary sm:p-6 sm:text-lg">
+                    <span>{cleanPunctuation(faq.question)}</span>
+                    <Plus
+                      size={18}
+                      weight="regular"
                       aria-hidden="true"
-                      className="faq-icon"
-                      style={{
-                        flexShrink: 0,
-                        width: 26,
-                        height: 26,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        background: BLEED_RED,
-                        color: BONE_WHITE,
-                        fontSize: 18,
-                        fontWeight: 400,
-                        lineHeight: 1,
-                      }}
-                    >
-                      +
-                    </span>
+                      className="faq-icon shrink-0 text-accent-text"
+                    />
                   </summary>
-                  <div style={{ padding: "0 24px 24px", fontSize: 15, lineHeight: 1.65 }}>
-                    <p style={{ margin: 0, marginBottom: 10 }}>{faq.answer}</p>
+                  <div className="border-t border-white/10 px-5 pt-4 pb-5 text-sm leading-relaxed text-ink-secondary sm:px-6 sm:pb-6 sm:text-base">
+                    <p className="m-0 mb-3 max-w-[65ch]">
+                      {cleanPunctuation(faq.answer)}
+                    </p>
                     <a
                       href={`#${anchor}`}
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: BLEED_RED,
-                        textDecoration: "none",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
-                      }}
+                      className="font-mono text-xs font-medium text-accent-text no-underline transition-colors hover:text-ink-primary"
                     >
                       Permalink #{anchor}
                     </a>
@@ -146,46 +106,21 @@ export default function FaqPage() {
           </div>
 
           {/* CTA strip */}
-          <div
-            style={{
-              marginTop: 48,
-              padding: 32,
-              background: BLEED_RED,
-              color: BONE_WHITE,
-              textAlign: "center",
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 32,
-                textTransform: "uppercase",
-                margin: 0,
-                marginBottom: 12,
-                letterSpacing: "-0.01em",
-              }}
-            >
+          <div className="mt-12 rounded-2xl border border-white/15 bg-surface p-8 text-center sm:p-10">
+            <h3 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary sm:text-3xl">
               Still have questions?
             </h3>
-            <p style={{ fontSize: 16, margin: 0, marginBottom: 24, opacity: 0.95 }}>
-              Drop us a message and we&rsquo;ll get back to you within {POLICIES.responseSla}.
+            <p className="mx-auto mt-3 mb-0 max-w-[52ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+              Drop us a message and we will get back to you within {CLEAN_SLA}.
             </p>
-            <Link
-              href="/contact"
-              style={{
-                display: "inline-block",
-                padding: "14px 28px",
-                background: BONE_WHITE,
-                color: BLEED_RED,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                textDecoration: "none",
-                fontSize: 14,
-                letterSpacing: "0.02em",
-              }}
-            >
-              Contact Us
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/contact" className="btn-primary whitespace-nowrap">
+                Contact Us
+              </Link>
+              <Link href="/book" className="btn-secondary whitespace-nowrap">
+                Book Now
+              </Link>
+            </div>
           </div>
         </div>
       </section>

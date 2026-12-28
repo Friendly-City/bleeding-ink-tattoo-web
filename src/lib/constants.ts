@@ -1,37 +1,34 @@
 /**
- * Single source of truth for all brand tokens and shop policies.
+ * Single source of truth for all Obsidian Atelier design tokens and shop policies.
  *
- * NEVER hardcode these values in JSX. Import from this file.
- * Mirrors to globals.css @theme block — keep them in sync.
+ * NEVER hardcode these values in JSX. Import from this file or use Tailwind v4
+ * semantic classes defined in src/app/globals.css.
  */
 
-// Brand colors (Street / Hustle direction — confirmed Austin 2026-08-17)
-// Verified WCAG AA contrast ratios:
-//   BLEED_RED (#8B0000) on INK_BLACK (#0A0A0A)        = 1.98:1 (decorative / fill only — NEVER dark-bg text)
-//   BLEED_RED (#8B0000) on BONE_WHITE (#F5F1E8)       = 8.88:1 (WCAG AAA pass — light-bg text/borders)
-//   BLEED_RED_BRIGHT (#E63946) on INK_BLACK (#0A0A0A) = 4.75:1 (WCAG AA pass — dark-bg text/borders)
-//   BLEED_RED_BRIGHT (#E63946) on BONE_WHITE (#F5F1E8)= 3.70:1 (fail for body text — do NOT use on light bg)
-//   ASH_GRAY (#666666) on BONE_WHITE (#F5F1E8)        = 5.09:1 (WCAG AA pass)
-//   GOLD (#C9A84C) on INK_BLACK (#0A0A0A)             = 8.66:1 (WCAG AAA pass)
-export const BLEED_RED = "#8B0000";         // fill buttons + text/accents on BONE_WHITE only
-export const BLEED_RED_BRIGHT = "#E63946";  // text/accents on INK_BLACK dark sections only
-export const INK_BLACK = "#0A0A0A";         // dark sections + text on light
-export const BONE_WHITE = "#F5F1E8";        // light sections + text on dark
-export const ASH_GRAY = "#666666";          // secondary text on light (WCAG AA 5.09:1)
-export const GOLD = "#C9A84C";              // high-contrast accent + focus rings on dark
+// Canonical Obsidian Atelier palette (sync with src/app/globals.css @theme)
+export const CANVAS = "#0B0B0E";          // Primary page background
+export const SURFACE = "#131317";         // Elevated cards, form panels, modals
+export const SURFACE_RAISED = "#1B1B22";  // Interactive hover states, inputs, chips
+export const INK_PRIMARY = "#F4F4F6";     // Headings, primary copy, active labels (17.9:1 on canvas)
+export const INK_SECONDARY = "#A1A1AA";   // Body paragraphs, descriptions, helper text (7.6:1 on canvas)
+export const INK_MUTED = "#90909C";       // Captions, inactive metadata (5.6:1 on canvas)
+export const ACCENT = "#DC2626";          // Primary solid button fills (4.83:1 with #FFFFFF)
+export const ACCENT_HOVER = "#B91C1C";    // Primary CTA hover & deep fill (6.47:1 with #FFFFFF)
+export const ACCENT_TEXT = "#F87171";     // Accent text, active links, errors on obsidian (7.3:1 on canvas)
+export const STATUS_OPEN = "#34D399";     // Live "Open now" semantic indicator dot/text (10.9:1 on canvas)
 
-// Business tokens (single source of truth — change here, propagates everywhere)
+// Business tokens (single source of truth - change here, propagates everywhere)
 export const DEPOSIT_MIN = 65;              // USD, non-refundable, confirmed 2026-08-17
 export const DEPOSIT_POLICY = "non-refundable";
 
-// Unified shop policies (confirmed 2026-12-27 — single source of truth across FAQ, Pricing, About, Book, Legal)
+// Unified shop policies (confirmed 2026-12-27 - single source of truth across FAQ, Pricing, About, Book, Legal)
 export const POLICIES = {
   minAge: "18+ with valid photo ID (no exceptions)",
   minAgeShort: "18+ only",
   touchUpWindow: "60 days",
   rescheduleNoticeHours: 48,
-  responseSla: "1–2 business days",
-  pricingPosture: "Starting prices shown for common pieces; final quotes are always given in person at your free consultation — no published hourly rates.",
+  responseSla: "1-2 business days",
+  pricingPosture: "Starting prices shown for common pieces; final quotes are always given in person at your free consultation, with no published hourly rates.",
   paymentMethods: "Cash, card, and Venmo",
   // Set once Google Business Profile is claimed (e.g. https://search.google.com/local/writereview?placeid=...)
   googleReviewUrl: "",
@@ -68,11 +65,11 @@ export const SHOP = {
   hours: [
     { day: "Sunday",    hours: "Closed" },
     { day: "Monday",    hours: "Closed" },
-    { day: "Tuesday",   hours: "11:00 AM – 7:00 PM" },
-    { day: "Wednesday", hours: "11:00 AM – 7:00 PM" },
-    { day: "Thursday",  hours: "11:00 AM – 7:00 PM" },
-    { day: "Friday",    hours: "11:00 AM – 7:00 PM" },
-    { day: "Saturday",  hours: "11:00 AM – 7:00 PM" },
+    { day: "Tuesday",   hours: "11:00 AM - 7:00 PM" },
+    { day: "Wednesday", hours: "11:00 AM - 7:00 PM" },
+    { day: "Thursday",  hours: "11:00 AM - 7:00 PM" },
+    { day: "Friday",    hours: "11:00 AM - 7:00 PM" },
+    { day: "Saturday",  hours: "11:00 AM - 7:00 PM" },
   ],
   social: {
     facebook: "https://www.facebook.com/BleedingInkTattooing/",

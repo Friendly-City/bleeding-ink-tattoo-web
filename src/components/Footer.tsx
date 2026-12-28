@@ -1,143 +1,133 @@
 /**
- * Footer — site footer with shop info, live hours status, all page links, socials, memorial tagline.
+ * Footer - Architectural Obsidian Atelier 4-column footer.
+ * Server Component with live hours status, all 14 Explore links, socials, and memorial tagline.
  */
 
 import Link from "next/link";
-import { BLEED_RED_BRIGHT, BONE_WHITE, INK_BLACK, SHOP } from "@/lib/constants";
-import OpenStatusBadge from "./OpenStatusBadge";
-import { telLink } from "@/lib/utils";
+import {
+  ArrowUpRight,
+  FacebookLogo,
+  InstagramLogo,
+  MapPin,
+  Phone,
+  ThreadsLogo,
+} from "@phosphor-icons/react/dist/ssr";
+import { SHOP } from "@/lib/constants";
+import { mapsLink, telLink } from "@/lib/utils";
+import OpenStatusBadge from "@/components/OpenStatusBadge";
 
-const QUICK_LINKS = [
-  { href: "/artists",   label: "Artists" },
+const EXPLORE_LINKS = [
+  { href: "/artists", label: "Artists" },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/services",  label: "Services" },
-  { href: "/pricing",   label: "Pricing" },
+  { href: "/flash", label: "Flash & Walk-Ins" },
+  { href: "/services", label: "Services" },
+  { href: "/coverups", label: "Coverups" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/gift-cards", label: "Gift Cards" },
   { href: "/aftercare", label: "Aftercare" },
-  { href: "/faq",       label: "FAQ" },
-  { href: "/about",     label: "About" },
-  { href: "/contact",   label: "Contact" },
-  { href: "/book",      label: "Book a session" },
-  { href: "/legal",     label: "Privacy & Terms" },
-];
+  { href: "/guides", label: "Guides" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/book", label: "Book a session" },
+  { href: "/legal", label: "Privacy & Terms" },
+] as const;
 
 const SOCIAL_LINKS = [
-  { href: SHOP.social.instagram, label: "Instagram" },
-  { href: SHOP.social.facebook,  label: "Facebook" },
-  { href: SHOP.social.threads,   label: "Threads" },
-];
+  { href: SHOP.social.instagram, label: "Instagram", Icon: InstagramLogo },
+  { href: SHOP.social.facebook, label: "Facebook", Icon: FacebookLogo },
+  { href: SHOP.social.threads, label: "Threads", Icon: ThreadsLogo },
+] as const;
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer
-      style={{
-        background: INK_BLACK,
-        color: BONE_WHITE,
-        borderTop: "1px solid rgba(245, 241, 232, 0.12)",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1280,
-          margin: "0 auto",
-          padding: "60px 24px 28px",
-        }}
-      >
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 48,
-            paddingBottom: 48,
-            borderBottom: "1px solid rgba(245, 241, 232, 0.15)",
-          }}
-        >
-          {/* Shop info */}
+    <footer className="no-print border-t border-white/10 bg-canvas text-ink-primary">
+      <div className="mx-auto max-w-7xl px-5 pt-16 pb-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Column 1: Studio identity & directions */}
           <div>
-            <h3
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 24,
-                textTransform: "uppercase",
-                marginTop: 0,
-                marginBottom: 16,
-                letterSpacing: "-0.02em",
-              }}
+            <Link
+              href="/"
+              className="inline-block font-display text-2xl font-bold uppercase tracking-[-0.03em] text-ink-primary no-underline"
             >
-              Bleeding <span style={{ color: BLEED_RED_BRIGHT }}>Ink</span>
-            </h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, opacity: 0.85, lineHeight: 1.6 }}>
-              <div>{SHOP.address.mall}</div>
-              <div>{SHOP.address.street}{SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}</div>
-              <div>{SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}</div>
+              Bleeding <span className="text-accent-text">Ink</span>
+            </Link>
+
+            <div className="mt-4 space-y-1 text-sm leading-relaxed text-ink-secondary">
+              <div className="font-medium text-ink-primary">{SHOP.address.mall}</div>
+              <div>
+                {SHOP.address.street}
+                {SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}
+              </div>
+              <div>
+                {SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-col gap-2.5 text-sm">
               <a
                 href={telLink()}
-                style={{ color: BONE_WHITE, textDecoration: "none", marginTop: 8, fontWeight: 700 }}
+                className="inline-flex items-center gap-2 font-mono font-medium text-ink-primary no-underline transition-colors hover:text-accent-text"
               >
-                {SHOP.phone.display}
+                <Phone size={16} weight="regular" aria-hidden="true" className="text-accent-text" />
+                <span>{SHOP.phone.display}</span>
+              </a>
+
+              <a
+                href={mapsLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-ink-secondary no-underline transition-colors hover:text-ink-primary"
+              >
+                <MapPin size={16} weight="regular" aria-hidden="true" className="text-ink-muted" />
+                <span>Get Directions</span>
+                <ArrowUpRight size={14} weight="regular" aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          {/* Hours */}
+          {/* Column 2: Hours */}
           <div>
-            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-              <h4
-                style={{
-                  fontSize: 12,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                  color: BLEED_RED_BRIGHT,
-                  margin: 0,
-                }}
-              >
+            <div className="mb-4 flex flex-wrap items-center gap-2.5">
+              <h3 className="m-0 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
                 Hours
-              </h4>
+              </h3>
               <OpenStatusBadge />
             </div>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 14, lineHeight: 1.8 }}>
-              {SHOP.hours.map((h) => (
-                <li key={h.day} style={{ display: "flex", justifyContent: "space-between", gap: 16, opacity: h.hours === "Closed" ? 0.65 : 1 }}>
-                  <span>{h.day}</span>
-                  <span style={{ fontWeight: h.hours === "Closed" ? 400 : 600 }}>{h.hours}</span>
-                </li>
-              ))}
+
+            <ul className="m-0 list-none space-y-2 p-0 font-mono text-xs sm:text-sm">
+              {SHOP.hours.map((h) => {
+                const isClosed = h.hours === "Closed";
+                return (
+                  <li
+                    key={h.day}
+                    className={`flex items-center justify-between gap-4 ${
+                      isClosed ? "text-ink-muted" : "text-ink-secondary"
+                    }`}
+                  >
+                    <span>{h.day}</span>
+                    <span className={isClosed ? "font-normal" : "font-medium text-ink-primary"}>
+                      {h.hours}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
-          {/* Quick links */}
+          {/* Column 3: Explore (all 14 routes) */}
           <div>
-            <h4
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                marginTop: 0,
-                marginBottom: 16,
-                color: BLEED_RED_BRIGHT,
-              }}
-            >
+            <h3 className="m-0 mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
               Explore
-            </h4>
-            <ul
-              style={{
-                listStyle: "none",
-                padding: 0,
-                margin: 0,
-                fontSize: 14,
-                lineHeight: 2,
-                columns: 2,
-                columnGap: 16,
-              }}
-            >
-              {QUICK_LINKS.map((link) => (
+            </h3>
+            <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-2 p-0 text-sm">
+              {EXPLORE_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    style={{ color: BONE_WHITE, textDecoration: "none", opacity: 0.85 }}
+                    className="text-ink-secondary no-underline transition-colors hover:text-ink-primary"
                   >
                     {link.label}
                   </Link>
@@ -146,64 +136,45 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Social */}
+          {/* Column 4: Socials & Book */}
           <div>
-            <h4
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                marginTop: 0,
-                marginBottom: 16,
-                color: BLEED_RED_BRIGHT,
-              }}
-            >
+            <h3 className="m-0 mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
               Follow
-            </h4>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 14, lineHeight: 2 }}>
-              {SOCIAL_LINKS.map((link) => (
-                <li key={link.href}>
+            </h3>
+            <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
+              {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+                <li key={href}>
                   <a
-                    href={link.href}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ color: BONE_WHITE, textDecoration: "none", opacity: 0.85 }}
+                    className="inline-flex items-center gap-2 text-ink-secondary no-underline transition-colors hover:text-ink-primary"
                   >
-                    {link.label} ↗
+                    <Icon size={16} weight="regular" aria-hidden="true" className="text-ink-muted" />
+                    <span>{label}</span>
+                    <ArrowUpRight size={14} weight="regular" aria-hidden="true" className="text-ink-muted" />
                   </a>
                 </li>
               ))}
             </ul>
+
+            <div className="mt-6">
+              <Link
+                href="/book"
+                className="inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold tracking-tight text-white no-underline transition-all duration-150 hover:bg-accent-hover active:scale-[0.98]"
+              >
+                Book Now
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* Bottom — copyright + memorial */}
-        <div
-          style={{
-            paddingTop: 24,
-            display: "flex",
-            flexDirection: "row",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 16,
-            fontSize: 12,
-            opacity: 0.78,
-          }}
-        >
+        {/* Bottom bar - copyright + memorial */}
+        <div className="flex flex-col items-start justify-between gap-4 pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
           <div>
-            © {year} {SHOP.legal}. All rights reserved.
+            &copy; {year} {SHOP.legal}. All rights reserved.
           </div>
-          <div
-            style={{
-              fontFamily: "var(--font-marker)",
-              fontSize: 18,
-              color: BONE_WHITE,
-              opacity: 1,
-              letterSpacing: "0.02em",
-            }}
-          >
+          <div className="font-display text-sm font-semibold tracking-[0.04em] text-ink-primary">
             {SHOP.memorialTagline}
           </div>
         </div>

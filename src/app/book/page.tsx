@@ -1,30 +1,23 @@
 /**
- * Book a session — /book.
+ * Book a session - /book.
  *
- * Hybrid booking flow: free custom consultation form (with pre-fill, localStorage
- * drafts, and reference/coverup photo uploads) + env-gated GlossGenius direct
- * booking tab once NEXT_PUBLIC_GLOSSGENIUS_URL is configured.
+ * Hybrid booking flow: progressive 3-step custom consultation wizard
+ * (with URL prefill, localStorage drafts, and reference/coverup photo uploads)
+ * + env-gated GlossGenius direct booking tab when NEXT_PUBLIC_GLOSSGENIUS_URL is set.
  */
 
-import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import { Phone, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import GlossGeniusEmbed from "@/components/GlossGeniusEmbed";
+import OpenStatusBadge from "@/components/OpenStatusBadge";
+import PageHeader from "@/components/PageHeader";
+import { DEPOSIT_MIN, DEPOSIT_POLICY, POLICIES, SHOP } from "@/lib/constants";
+import { buildMetadata } from "@/lib/metadata";
+import { cleanPunctuation, formatUSD, telLink } from "@/lib/utils";
 import ConsultationForm from "./ConsultationForm";
-import {
-  BONE_WHITE,
-  BLEED_RED,
-  DEPOSIT_MIN,
-  DEPOSIT_POLICY,
-  INK_BLACK,
-  POLICIES,
-  SHOP,
-} from "@/lib/constants";
-import { formatUSD, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Book a Session",
-  description: `Book a free consultation or tattoo session at Bleeding Ink in Johnstown, PA. Tell us your idea, attach reference or coverup photos, and pick your artist. We respond within ${POLICIES.responseSla}.`,
+  description: `Book a free consultation or tattoo session at Bleeding Ink in Johnstown, PA. Tell us your idea, attach reference or coverup photos, and pick your artist. We respond within ${cleanPunctuation(POLICIES.responseSla)}.`,
   path: "/book",
   image: "/og/book.png",
   keywords: [
@@ -37,195 +30,115 @@ export const metadata = buildMetadata({
 
 export default function BookPage() {
   const glossGeniusUrl = process.env.NEXT_PUBLIC_GLOSSGENIUS_URL;
+  const responseWindow = cleanPunctuation(POLICIES.responseSla);
+
+  const nextSteps = [
+    `We reply within ${responseWindow} with questions or times to connect.`,
+    `Free consultation with ${SHOP.owner} and our studio team to nail down design, sizing, and your quote.`,
+    `Once you are ready to lock a date, a ${formatUSD(DEPOSIT_MIN)} ${DEPOSIT_POLICY} deposit secures your appointment.`,
+    `Show up with valid photo ID (${POLICIES.minAgeShort}), get tattooed, and leave with work built to last.`,
+  ];
 
   return (
     <>
-      <Hero
-        variant="compact"
+      <PageHeader
         eyebrow="Book"
-        headline="BOOK A SESSION"
-        tagline="Free consultation first. We'll go over your idea, sizing, placement, and schedule — no commitment required to chat."
-      />
-
-      <Breadcrumbs
-        items={[
+        headline="Book a Session"
+        description="Start with a free consultation in 3 quick steps. Share your size, placement, and reference or coverup photos with zero obligation."
+        badge={<OpenStatusBadge />}
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Book a Session", href: "/book" },
         ]}
       />
 
-      <section style={{ padding: "48px 20px 80px", background: INK_BLACK }}>
-        <div
-          className="book-grid"
-          style={{
-            maxWidth: 1080,
-            margin: "0 auto",
-            display: "grid",
-            gridTemplateColumns: "1fr",
-            gap: 32,
-          }}
-        >
-          {/* Left: hybrid GlossGenius / consultation form */}
-          <div>
-            <h2
-              className="book-form-h2"
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 28,
-                margin: 0,
-                marginBottom: 8,
-                color: BONE_WHITE,
-                textTransform: "uppercase",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Tell us about your idea
-            </h2>
-            <p
-              className="book-form-p"
-              style={{
-                fontSize: 15,
-                lineHeight: 1.6,
-                color: BONE_WHITE,
-                opacity: 0.78,
-                margin: 0,
-                marginBottom: 24,
-              }}
-            >
-              The more detail — style, size, placement, reference or coverup photos — the faster we can give you an accurate reply.
-            </p>
-            <GlossGeniusEmbed bookingUrl={glossGeniusUrl}>
-              <ConsultationForm />
-            </GlossGeniusEmbed>
-          </div>
+      <section className="bg-canvas py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)] lg:gap-12">
+            {/* Left: elevated obsidian 3-step consultation wizard / GlossGenius switcher */}
+            <div className="rounded-2xl border border-white/15 bg-surface p-5 sm:p-8">
+              <div className="mb-6 border-b border-white/10 pb-5">
+                <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+                  Tell us about your idea
+                </h2>
+                <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-secondary">
+                  The more detail you share on size, placement, and reference or coverup photos, the faster we can send an accurate reply.
+                </p>
+              </div>
 
-          {/* Right: what to expect + deposit info */}
-          <aside className="book-sidebar" style={{ alignSelf: "flex-start" }}>
-            <div
-              style={{
-                background: "rgba(245, 241, 232, 0.05)",
-                border: "1px solid rgba(245, 241, 232, 0.16)",
-                padding: "24px",
-                borderRadius: 2,
-                marginBottom: 24,
-              }}
-            >
-              <h2
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: 22,
-                  margin: 0,
-                  marginBottom: 16,
-                  color: BONE_WHITE,
-                  textTransform: "uppercase",
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                What happens next
-              </h2>
-              <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                {[
-                  `We'll reply within ${POLICIES.responseSla} with questions or a time to chat.`,
-                  "Free consultation (in-person or by phone) to nail down the design and final quote.",
-                  `Once you're ready, a ${formatUSD(DEPOSIT_MIN)} ${DEPOSIT_POLICY} deposit locks your appointment.`,
-                  "Show up with valid photo ID (18+), get tattooed, and leave with a piece you'll love.",
-                ].map((step, i) => (
-                  <li
-                    key={i}
-                    style={{
-                      display: "flex",
-                      gap: 14,
-                      marginBottom: i === 3 ? 0 : 14,
-                      color: BONE_WHITE,
-                      fontSize: 14,
-                      lineHeight: 1.55,
-                      opacity: 0.88,
-                    }}
-                  >
-                    <span
-                      style={{
-                        flexShrink: 0,
-                        width: 28,
-                        height: 28,
-                        background: BLEED_RED,
-                        color: BONE_WHITE,
-                        borderRadius: 14,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontWeight: 700,
-                        fontSize: 13,
-                      }}
+              <GlossGeniusEmbed bookingUrl={glossGeniusUrl}>
+                <ConsultationForm />
+              </GlossGeniusEmbed>
+            </div>
+
+            {/* Right: sticky studio expectations + $65 deposit summary rail */}
+            <aside className="space-y-6 self-start lg:sticky lg:top-24">
+              <div className="rounded-2xl border border-white/15 bg-surface p-6">
+                <h2 className="m-0 font-display text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+                  What happens next
+                </h2>
+                <ol className="mt-5 mb-0 list-none space-y-4 p-0">
+                  {nextSteps.map((step, index) => (
+                    <li
+                      key={step}
+                      className="flex items-start gap-3.5 text-sm leading-relaxed text-ink-secondary"
                     >
-                      {i + 1}
-                    </span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent-text/50 bg-accent/15 font-mono text-xs font-semibold text-accent-text">
+                        {index + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
 
-            <div
-              style={{
-                background: BLEED_RED,
-                color: BONE_WHITE,
-                padding: "20px 24px",
-                borderRadius: 2,
-              }}
-            >
-              <h3
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: 19,
-                  margin: 0,
-                  marginBottom: 8,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.02em",
-                }}
-              >
-                Deposit: {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY}
-              </h3>
-              <p style={{ fontSize: 13, lineHeight: 1.55, margin: 0, opacity: 0.95 }}>
-                Applies toward the final cost of your tattoo. Reschedule once for free with {POLICIES.rescheduleNoticeHours}+ hours notice; late cancellations or no-shows forfeit the deposit.
-              </p>
-            </div>
+              <div className="rounded-2xl border border-accent-text/45 bg-accent/15 p-6">
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck
+                    size={20}
+                    weight="regular"
+                    aria-hidden="true"
+                    className="shrink-0 text-accent-text"
+                  />
+                  <h3 className="m-0 font-display text-lg font-bold tracking-tight text-ink-primary">
+                    Deposit:{" "}
+                    <span className="font-mono">
+                      {formatUSD(DEPOSIT_MIN)}
+                    </span>{" "}
+                    {DEPOSIT_POLICY}
+                  </h3>
+                </div>
+                <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
+                  Applies toward the final cost of your tattoo. Reschedule once for free with{" "}
+                  <span className="font-mono text-ink-primary">
+                    {POLICIES.rescheduleNoticeHours}+
+                  </span>{" "}
+                  hours notice; late cancellations or no-shows forfeit the deposit.
+                </p>
+                <p className="mt-3 mb-0 border-t border-white/10 pt-3 text-xs text-ink-secondary">
+                  Accepted in studio: {POLICIES.paymentMethods}. {POLICIES.minAge}.
+                </p>
+              </div>
 
-            <div
-              style={{
-                marginTop: 24,
-                padding: "20px 0",
-                borderTop: "1px solid rgba(245, 241, 232, 0.16)",
-                color: BONE_WHITE,
-                fontSize: 14,
-                lineHeight: 1.6,
-                opacity: 0.82,
-              }}
-            >
-              <p style={{ margin: 0, marginBottom: 8 }}>
-                <strong style={{ opacity: 1 }}>Walk-ins always welcome</strong> for small pieces and consultations during shop hours.
-              </p>
-              <p style={{ margin: 0 }}>
-                Prefer to call? Reach us at{" "}
-                <a href={telLink()} style={{ color: BONE_WHITE, fontWeight: 700 }}>
-                  {SHOP.phone.display}
+              <div className="rounded-2xl border border-white/15 bg-surface p-6 text-sm leading-relaxed text-ink-secondary">
+                <p className="m-0 font-semibold text-ink-primary">
+                  Walk-ins always welcome
+                </p>
+                <p className="mt-1.5 mb-4">
+                  Stop by {SHOP.address.mall} during open hours for small pieces, flash, or an in-person consult.
+                </p>
+                <a
+                  href={telLink()}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 px-4 py-2 font-mono text-sm font-semibold text-ink-primary no-underline transition-colors hover:border-white/60"
+                  aria-label={`Call Bleeding Ink at ${SHOP.phone.display}`}
+                >
+                  <Phone size={16} weight="regular" aria-hidden="true" className="text-accent-text" />
+                  <span>{SHOP.phone.display}</span>
                 </a>
-                .
-              </p>
-            </div>
-          </aside>
+              </div>
+            </aside>
+          </div>
         </div>
-        <style>{`
-          @media (min-width: 900px) {
-            .book-grid {
-              grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important;
-              gap: 48px !important;
-            }
-            .book-sidebar {
-              position: sticky;
-              top: 92px;
-            }
-          }
-        `}</style>
       </section>
     </>
   );

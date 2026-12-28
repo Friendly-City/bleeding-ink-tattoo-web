@@ -10,6 +10,7 @@
 
 import { DEPOSIT_MIN, DEPOSIT_POLICY } from "@/lib/constants";
 import { escapeHtml, sendShopEmail, type EmailAttachment } from "@/lib/email";
+import { getClientIp, verifyTurnstileToken } from "@/lib/turnstile";
 
 const ALLOWED_SIZES = new Set(["small", "medium", "large", "xl", "unsure"]);
 const ALLOWED_PLACEMENTS = new Set([
@@ -53,6 +54,19 @@ export async function submitConsultation(formData: FormData): Promise<BookResult
     return { ok: true };
   }
 
+  // Env-gated Cloudflare Turnstile verification (disabled mode when secret is unset)
+  const rawTurnstile = formData.get("cf-turnstile-response");
+  const turnstileToken = typeof rawTurnstile === "string" ? rawTurnstile : "";
+  const clientIp = await getClientIp();
+  const verification = await verifyTurnstileToken({
+    token: turnstileToken,
+    expectedAction: "consultation",
+    clientIp,
+  });
+  if (!verification.ok) {
+    return { ok: false, error: verification.error ?? "Verification failed. Please try again." };
+  }
+
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
@@ -70,7 +84,7 @@ export async function submitConsultation(formData: FormData): Promise<BookResult
   const firstTattoo = ALLOWED_FIRST.has(rawFirst) ? rawFirst : "no";
 
   if (!name || name.length < 2 || name.length > 120) {
-    return { ok: false, error: "Please enter your name (2–120 characters)." };
+    return { ok: false, error: "Please enter your name (2-120 characters)." };
   }
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "Please enter a valid email address." };
@@ -123,7 +137,7 @@ export async function submitConsultation(formData: FormData): Promise<BookResult
   }
 
   const tag = isCoverup ? "Coverup Consultation" : "Consultation";
-  const subject = `[Bleeding Ink ${tag}] ${placement} (${size}) — ${name}`;
+  const subject = `[Bleeding Ink ${tag}] ${placement} (${size}) - ${name}`;
 
   const html = `
     <h2>New Tattoo ${escapeHtml(tag)} Request</h2>
@@ -132,7 +146,7 @@ export async function submitConsultation(formData: FormData): Promise<BookResult
       <tr><td style="padding: 4px 12px 4px 0;"><strong>Email</strong></td><td>${escapeHtml(email)}</td></tr>
       <tr><td style="padding: 4px 12px 4px 0;"><strong>Phone</strong></td><td>${escapeHtml(phone)}</td></tr>
       ${instagram ? `<tr><td style="padding: 4px 12px 4px 0;"><strong>Instagram</strong></td><td>${escapeHtml(instagram)}</td></tr>` : ""}
-      <tr><td style="padding: 4px 12px 4px 0;"><strong>Coverup?</strong></td><td>${isCoverup ? "Yes — existing tattoo coverup" : "No"}</td></tr>
+      <tr><td style="padding: 4px 12px 4px 0;"><strong>Coverup?</strong></td><td>${isCoverup ? "Yes, existing tattoo coverup" : "No"}</td></tr>
       ${referencePiece ? `<tr><td style="padding: 4px 12px 4px 0;"><strong>Portfolio Reference</strong></td><td>${escapeHtml(referencePiece)}</td></tr>` : ""}
       <tr><td style="padding: 4px 12px 4px 0;"><strong>Size</strong></td><td>${escapeHtml(size)}</td></tr>
       <tr><td style="padding: 4px 12px 4px 0;"><strong>Placement</strong></td><td>${escapeHtml(placement)}</td></tr>

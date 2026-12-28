@@ -1,22 +1,22 @@
 /**
- * Portfolio — /portfolio.
+ * Portfolio - /portfolio.
  *
- * Showcases verified pieces in src/data/portfolio.ts with style/artist filters,
- * URL query param sync, and accessible full-res PortfolioLightbox.
+ * Showcases verified pieces in src/data/portfolio.ts with style + body placement
+ * filters, URL query param sync, and accessible frosted PortfolioLightbox.
  */
 
-import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import Link from "next/link";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import PageHeader from "@/components/PageHeader";
 import PortfolioGrid from "@/components/PortfolioGrid";
-import Button from "@/components/Button";
-import { BONE_WHITE, DEPOSIT_MIN, INK_BLACK } from "@/lib/constants";
+import { DEPOSIT_MIN, DEPOSIT_POLICY, SHOP } from "@/lib/constants";
+import { buildMetadata } from "@/lib/metadata";
 import { formatUSD } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Portfolio",
   description:
-    "Browse recent tattoos by Isiah Jackson at Bleeding Ink in Johnstown, PA — black & grey, color work, blackwork, and coverups. Filter by style and inspect pieces up close.",
+    "Browse recent tattoos by Isiah Jackson at Bleeding Ink in Johnstown, PA. Filter by style or body placement across black & grey, color work, blackwork, fine line, and coverups.",
   path: "/portfolio",
   image: "/og/portfolio.png",
   keywords: [
@@ -31,93 +31,47 @@ export const metadata = buildMetadata({
 export default function PortfolioPage() {
   return (
     <>
-      <Hero
-        variant="compact"
+      <PageHeader
         eyebrow="Portfolio"
-        headline="OUR WORK"
-        tagline="Real tattoos inked at Bleeding Ink. Tap any piece to zoom in — see something you love? Book a consultation."
-      />
-
-      <Breadcrumbs
-        items={[
+        headline="The Studio Collection"
+        description={`Real tattoos inked by ${SHOP.owner} at ${SHOP.address.mall}. Filter by style or body placement, and tap any piece to inspect detail up close.`}
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Portfolio", href: "/portfolio" },
         ]}
       />
 
-      <section style={{ padding: "36px 20px 72px", background: INK_BLACK }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <h2
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(28px, 4vw, 38px)",
-              margin: 0,
-              marginBottom: 12,
-              color: BONE_WHITE,
-              textTransform: "uppercase",
-              letterSpacing: "-0.01em",
-              textAlign: "center",
-            }}
-          >
-            The Studio Collection
-          </h2>
-          <p
-            style={{
-              fontSize: 15,
-              lineHeight: 1.6,
-              color: BONE_WHITE,
-              opacity: 0.78,
-              maxWidth: 680,
-              margin: "0 auto 32px",
-              textAlign: "center",
-            }}
-          >
-            A curated selection of recent work across our core styles. Tap any photo to inspect detail or filter by style — every piece shown was inked in-studio at the Johnstown Galleria.
-          </p>
+      <section className="bg-canvas py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
           <PortfolioGrid />
         </div>
       </section>
 
-      {/* CTA strip */}
-      <section
-        style={{
-          padding: "72px 20px",
-          background: BONE_WHITE,
-          color: INK_BLACK,
-          textAlign: "center",
-        }}
-      >
-        <div style={{ maxWidth: 700, margin: "0 auto" }}>
-          <h2
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(36px, 5vw, 56px)",
-              margin: 0,
-              marginBottom: 16,
-              letterSpacing: "-0.02em",
-              textTransform: "uppercase",
-            }}
-          >
-            See something you like?
-          </h2>
-          <p
-            style={{
-              fontSize: 17,
-              lineHeight: 1.6,
-              opacity: 0.8,
-              margin: 0,
-              marginBottom: 32,
-            }}
-          >
-            Bring your idea — or let us help shape it. Free consultation, walk-ins welcome, {formatUSD(DEPOSIT_MIN)} deposit secures your slot.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-            <Button href="/book" variant="primary" surface="light">
-              Book a Session
-            </Button>
-            <Button href="/contact" variant="secondary" surface="light">
-              Ask a Question
-            </Button>
+      <section className="border-t border-white/10 bg-canvas py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-white/10 bg-surface p-8 text-center sm:p-12">
+            <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.02em] leading-[1.08] text-ink-primary sm:text-4xl">
+              See something that fits your vision?
+            </h2>
+            <p className="mx-auto mt-4 max-w-[58ch] text-base leading-relaxed text-ink-secondary">
+              Bring your idea or let us shape it together. Consultations are always free, walk-ins are welcome, and a{" "}
+              <span className="font-mono text-ink-primary">
+                {formatUSD(DEPOSIT_MIN)}
+              </span>{" "}
+              {DEPOSIT_POLICY} deposit secures your session.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/book" className="btn-primary">
+                <span>Book Now</span>
+                <ArrowRight size={16} weight="regular" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/contact"
+                className="btn-secondary border-white/40 hover:border-white/60"
+              >
+                Ask a Question
+              </Link>
+            </div>
           </div>
         </div>
       </section>

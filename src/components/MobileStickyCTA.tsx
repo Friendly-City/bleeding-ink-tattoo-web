@@ -1,117 +1,51 @@
 "use client";
 
 /**
- * MobileStickyCTA — fixed bottom bar visible on mobile (< 769px).
- *
- * Uses a ref for lastScrollY so the scroll listener mounts once (zero churn).
- * Hidden on /book where the consultation form is already on screen.
+ * MobileStickyCTA - floating frosted bottom pill dock visible on mobile (< 768px).
+ * Zero scroll listeners. Hidden on /book and in print.
  */
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Images, Phone } from "@phosphor-icons/react";
+import { SHOP } from "@/lib/constants";
 import { telLink } from "@/lib/utils";
-import { SHOP, BLEED_RED, BONE_WHITE } from "@/lib/constants";
 
 export default function MobileStickyCTA() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(true);
-  const lastScrollY = useRef(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const current = window.scrollY;
-      if (current < 64) {
-        setVisible(true);
-      } else if (current > lastScrollY.current + 10) {
-        setVisible(false);
-      } else if (current < lastScrollY.current - 10) {
-        setVisible(true);
-      }
-      lastScrollY.current = current;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   if (pathname === "/book") return null;
 
   return (
     <nav
       aria-label="Mobile quick actions"
-      className="mobile-sticky-cta"
-      style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        zIndex: 50,
-        background: "rgba(10, 10, 10, 0.96)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        borderTop: `2px solid ${BLEED_RED}`,
-        padding: "12px 16px",
-        paddingBottom: "max(12px, env(safe-area-inset-bottom))",
-        display: "flex",
-        gap: 10,
-        transform: visible ? "translateY(0)" : "translateY(100%)",
-        transition: "transform 0.25s ease",
-        boxShadow: "0 -4px 20px rgba(0, 0, 0, 0.4)",
-      }}
+      className="mobile-sticky-cta no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:hidden"
     >
-      <a
-        href={telLink()}
-        style={{
-          flex: "0 0 auto",
-          padding: "12px 16px",
-          background: "transparent",
-          border: `2px solid ${BONE_WHITE}`,
-          color: BONE_WHITE,
-          textDecoration: "none",
-          fontSize: 13,
-          fontWeight: 700,
-          textTransform: "uppercase",
-          letterSpacing: "0.05em",
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          whiteSpace: "nowrap",
-        }}
-        aria-label={`Call ${SHOP.phone.display}`}
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      <div className="mx-auto flex max-w-md items-center gap-1.5 rounded-full border border-white/15 bg-surface/90 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+        <a
+          href={telLink()}
+          aria-label={`Call ${SHOP.phone.display}`}
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/40 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-ink-primary no-underline transition-colors hover:border-white/60 hover:bg-white/10"
         >
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
-        </svg>
-        Call
-      </a>
-      <Link
-        href="/book"
-        style={{
-          flex: 1,
-          padding: "12px 16px",
-          background: BLEED_RED,
-          color: BONE_WHITE,
-          textDecoration: "none",
-          fontSize: 13,
-          fontWeight: 700,
-          textTransform: "uppercase",
-          letterSpacing: "0.05em",
-          textAlign: "center",
-          whiteSpace: "nowrap",
-        }}
-      >
-        Book Free Consultation
-      </Link>
+          <Phone size={15} weight="regular" aria-hidden="true" />
+          <span>Call</span>
+        </a>
+
+        <Link
+          href="/portfolio"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-semibold text-ink-primary no-underline transition-colors hover:bg-white/10"
+        >
+          <Images size={15} weight="regular" aria-hidden="true" />
+          <span>Work</span>
+        </Link>
+
+        <Link
+          href="/book"
+          className="flex-1 whitespace-nowrap rounded-full bg-accent px-4 py-2.5 text-center text-xs font-semibold tracking-tight text-white no-underline transition-all duration-150 hover:bg-accent-hover active:scale-[0.98]"
+        >
+          Book Now
+        </Link>
+      </div>
     </nav>
   );
 }

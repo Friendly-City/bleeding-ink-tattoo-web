@@ -1,17 +1,14 @@
 /**
- * Button — reusable CTA button (renders <Link> when href is provided, else <button>).
+ * Button - reusable Obsidian Atelier pill CTA (renders <Link> when href is provided, else <button>).
  *
  * Variants:
- *   - "primary"   : bleed-red bg, bone-white text (WCAG AAA 8.88:1)
- *   - "secondary" : transparent bg, surface-safe red border + text
- *   - "ghost"     : transparent, bone-white text (for dark backgrounds)
+ *   - "primary"   : vermilion crimson fill with white text (4.83:1 AA, 6.47:1 hover)
+ *   - "secondary" : transparent fill with subtle crisp border
+ *   - "ghost"     : minimal transparent pill
  */
 
-"use client";
-
 import Link from "next/link";
-import { type ReactNode, type CSSProperties } from "react";
-import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE } from "@/lib/constants";
+import type { CSSProperties, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
@@ -19,7 +16,6 @@ type Size = "sm" | "md" | "lg";
 interface ButtonBaseProps {
   variant?: Variant;
   size?: Size;
-  surface?: "dark" | "light";
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -42,68 +38,43 @@ interface ButtonAsButton extends ButtonBaseProps {
 
 type ButtonProps = ButtonAsLink | ButtonAsButton;
 
-const SIZES: Record<Size, { padding: string; fontSize: number }> = {
-  sm: { padding: "8px 16px", fontSize: 13 },
-  md: { padding: "14px 28px", fontSize: 15 },
-  lg: { padding: "18px 36px", fontSize: 17 },
+const SIZE_CLASSES: Record<Size, string> = {
+  sm: "px-4 py-2 text-xs",
+  md: "px-6 py-3 text-sm",
+  lg: "px-8 py-3.5 text-base",
 };
 
 export default function Button(props: ButtonProps) {
   const {
     variant = "primary",
     size = "md",
-    surface = "dark",
     children,
     className = "",
-    style = {},
+    style,
     fullWidth = false,
   } = props;
 
-  const dims = SIZES[size];
-  const secondaryColor = surface === "light" ? BLEED_RED : BLEED_RED_BRIGHT;
-
-  const variantStyles: CSSProperties =
+  const variantClasses =
     variant === "primary"
-      ? {
-          background: BLEED_RED,
-          color: BONE_WHITE,
-          border: `2px solid ${BLEED_RED}`,
-        }
+      ? "bg-accent text-white border border-accent hover:bg-accent-hover hover:border-accent-hover"
       : variant === "secondary"
-      ? {
-          background: "transparent",
-          color: secondaryColor,
-          border: `2px solid ${secondaryColor}`,
-        }
-      : {
-          background: "transparent",
-          color: BONE_WHITE,
-          border: `2px solid ${BONE_WHITE}`,
-        };
+      ? "bg-transparent text-ink-primary border border-white/40 hover:bg-white/10 hover:border-white/60"
+      : "bg-transparent text-ink-secondary border border-transparent hover:text-ink-primary hover:bg-white/5";
 
-  const baseStyle: CSSProperties = {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    fontWeight: 700,
-    letterSpacing: "0.02em",
-    textTransform: "uppercase",
-    textDecoration: "none",
-    cursor: props.disabled ? "not-allowed" : "pointer",
-    opacity: props.disabled ? 0.5 : 1,
-    width: fullWidth ? "100%" : "auto",
-    transition: "background 0.15s ease, color 0.15s ease, filter 0.15s ease",
-    ...dims,
-    ...variantStyles,
-    ...style,
-  };
-
-  const mergedClass = className ? `btn-ui ${className}` : "btn-ui";
+  const classes = [
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-tight transition-all duration-150 active:scale-[0.98] no-underline cursor-pointer",
+    SIZE_CLASSES[size],
+    variantClasses,
+    fullWidth ? "w-full" : "",
+    props.disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   if (props.href) {
     return (
-      <Link href={props.href} className={mergedClass} style={baseStyle}>
+      <Link href={props.href} className={classes} style={style}>
         {children}
       </Link>
     );
@@ -114,8 +85,8 @@ export default function Button(props: ButtonProps) {
       type={props.type ?? "button"}
       onClick={props.onClick}
       disabled={props.disabled}
-      className={mergedClass}
-      style={baseStyle}
+      className={classes}
+      style={style}
     >
       {children}
     </button>

@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * OpenStatusBadge — live Eastern Time (Johnstown, PA) open/closed indicator.
+ * OpenStatusBadge - live Eastern Time (Johnstown, PA) open/closed indicator.
  * Uses pure Intl.DateTimeFormat logic from src/lib/hours.ts and refreshes every minute.
  */
 
 import { useEffect, useState } from "react";
-import { BONE_WHITE } from "@/lib/constants";
+import { Clock } from "@phosphor-icons/react";
 import { getShopOpenStatus, type ShopOpenStatus } from "@/lib/hours";
 
 export default function OpenStatusBadge() {
@@ -19,37 +19,27 @@ export default function OpenStatusBadge() {
     return () => window.clearInterval(id);
   }, []);
 
-  const bg = status?.open ? "#2E7D32" : "#666666";
-  const label = status?.label ?? "Tue–Sat 11 AM – 7 PM";
+  const isOpen = status?.open ?? false;
+  const label = status?.label ?? "Tue-Sat 11 AM - 7 PM";
 
   return (
     <span
       aria-live="polite"
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "3px 10px",
-        background: bg,
-        color: BONE_WHITE,
-        fontSize: 12,
-        fontWeight: 700,
-        textTransform: "uppercase",
-        letterSpacing: "0.04em",
-        borderRadius: 2,
-      }}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-medium tracking-tight ${
+        isOpen
+          ? "border-status-open/30 bg-status-open/10 text-status-open"
+          : "border-white/15 bg-surface-raised/80 text-ink-secondary"
+      }`}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          width: 7,
-          height: 7,
-          background: BONE_WHITE,
-          borderRadius: 4,
-          display: "inline-block",
-        }}
-      />
-      {label}
+      {isOpen ? (
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 shrink-0 rounded-full bg-status-open shadow-[0_0_8px_rgba(52,211,153,0.65)]"
+        />
+      ) : (
+        <Clock size={13} weight="regular" aria-hidden="true" className="shrink-0 text-ink-muted" />
+      )}
+      <span>{label}</span>
     </span>
   );
 }

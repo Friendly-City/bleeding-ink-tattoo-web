@@ -1,7 +1,9 @@
 /**
- * TocList — pure Server Component table of contents list.
+ * TocList - pure Server Component table of contents list.
  * Hover/focus styling lives in globals.css (.toc-link).
  */
+
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 interface TocLink {
   href: string;
@@ -9,23 +11,33 @@ interface TocLink {
   label: string;
 }
 
-export default function TocList({ links }: { links: TocLink[] }) {
+export default function TocList({
+  links,
+  columns = 3,
+}: {
+  links: TocLink[];
+  columns?: 1 | 3;
+}) {
+  const gridCols =
+    columns === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+
   return (
-    <ol
-      style={{
-        margin: 0,
-        padding: 0,
-        listStyle: "none",
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: 8,
-      }}
-    >
+    <ol className={`m-0 grid list-none gap-2 p-0 ${gridCols}`}>
       {links.map((link) => (
         <li key={link.href}>
           <a href={link.href} className="toc-link">
-            <span style={{ opacity: 0.65, marginRight: 8 }}>{link.number}</span>
-            {link.label}
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="shrink-0 font-mono text-xs text-accent-text">
+                {link.number}
+              </span>
+              <span className="truncate font-medium">{link.label}</span>
+            </span>
+            <ArrowRight
+              size={14}
+              weight="regular"
+              aria-hidden="true"
+              className="shrink-0 text-ink-muted"
+            />
           </a>
         </li>
       ))}
