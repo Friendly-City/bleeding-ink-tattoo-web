@@ -97,7 +97,7 @@ const VERDICT_META: Record<
 
 function choiceButtonClass(selected: boolean): string {
   return selected
-    ? "flex min-h-[44px] cursor-pointer flex-col items-start gap-1 rounded-xl border border-accent bg-accent p-3.5 text-left text-white transition-colors duration-150 sm:p-4"
+    ? "flex min-h-[44px] cursor-pointer flex-col items-start gap-1 rounded-xl border border-accent-hover bg-accent-hover p-3.5 text-left text-white transition-colors duration-150 sm:p-4"
     : "flex min-h-[44px] cursor-pointer flex-col items-start gap-1 rounded-xl border border-white/40 bg-surface-raised p-3.5 text-left text-ink-primary transition-colors duration-150 hover:border-white/60 sm:p-4";
 }
 
@@ -133,7 +133,7 @@ export default function CoverupReadinessChecker() {
                   </span>
                   <span
                     className={`text-xs leading-snug ${
-                      selected ? "text-white/90" : "text-ink-secondary"
+                      selected ? "text-white" : "text-ink-secondary"
                     }`}
                   >
                     {opt.hint}
@@ -178,7 +178,7 @@ export default function CoverupReadinessChecker() {
                   </span>
                   <span
                     className={`text-xs leading-snug ${
-                      selected ? "text-white/90" : "text-ink-secondary"
+                      selected ? "text-white" : "text-ink-secondary"
                     }`}
                   >
                     {opt.hint}
@@ -212,7 +212,7 @@ export default function CoverupReadinessChecker() {
                   </span>
                   <span
                     className={`text-xs leading-snug ${
-                      selected ? "text-white/90" : "text-ink-secondary"
+                      selected ? "text-white" : "text-ink-secondary"
                     }`}
                   >
                     {opt.hint}
@@ -257,7 +257,7 @@ export default function CoverupReadinessChecker() {
                   </span>
                   <span
                     className={`text-xs leading-snug ${
-                      selected ? "text-white/90" : "text-ink-secondary"
+                      selected ? "text-white" : "text-ink-secondary"
                     }`}
                   >
                     {opt.hint}
