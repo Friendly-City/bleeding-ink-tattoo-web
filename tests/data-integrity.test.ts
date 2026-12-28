@@ -7,6 +7,7 @@ import { SERVICES } from "@/data/services";
 import { GUIDES, getGuide } from "@/data/guides";
 import { FALLBACK_INSTAGRAM_POSTS } from "@/lib/instagram";
 import { OG_IMAGE, SITE_URL, STUDIO_IMAGE } from "@/lib/constants";
+import { cleanPunctuation } from "@/lib/utils";
 import { toLocalWebpPath } from "@/components/OptimizedPhoto";
 import sitemap from "@/app/sitemap";
 
@@ -151,6 +152,13 @@ describe("Static asset & data integrity", () => {
         expect(publicFileExists(img), `Missing sitemap guide image on disk: ${img}`).toBe(true);
       }
     }
+  });
+
+  it("cleanPunctuation preserves numeric/time ranges and replaces em-dashes with commas", () => {
+    expect(cleanPunctuation("2\u20134 hr / session")).toBe("2-4 hr / session");
+    expect(cleanPunctuation("15\u201330 min")).toBe("15-30 min");
+    expect(cleanPunctuation("11:00 AM \u2013 7:00 PM")).toBe("11:00 AM - 7:00 PM");
+    expect(cleanPunctuation("Custom \u2014 bold ink")).toBe("Custom, bold ink");
   });
 
   it("Navbar and MobileStickyCTA do not register scroll event listeners", () => {

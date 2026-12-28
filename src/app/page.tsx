@@ -26,10 +26,11 @@ import {
   STUDIO_IMAGE,
 } from "@/lib/constants";
 import { ARTISTS } from "@/data/artists";
+import { SHOP_HOURS_SUMMARY } from "@/data/guides";
 import type { PortfolioPiece } from "@/types";
 import { PORTFOLIO } from "@/data/portfolio";
 import { SERVICES } from "@/data/services";
-import { formatUSD, mapsEmbedUrl, mapsLink, telLink } from "@/lib/utils";
+import { cleanPunctuation, formatUSD, mapsEmbedUrl, mapsLink, telLink } from "@/lib/utils";
 import Hero from "@/components/Hero";
 import InstagramFeed from "@/components/InstagramFeed";
 import OptimizedPhoto from "@/components/OptimizedPhoto";
@@ -60,10 +61,6 @@ function getPieceOrThrow(id: string): PortfolioPiece & { imageUrl: string } {
   return { ...piece, imageUrl: piece.imageUrl };
 }
 
-function sanitizeText(text: string): string {
-  return text.replace(/\s*[\u2014\u2013]\s*/g, ", ").replace(/\u2013/g, "-");
-}
-
 function getInitials(name: string): string {
   return name
     .split(/\s+/)
@@ -74,12 +71,12 @@ function getInitials(name: string): string {
 }
 
 export default function HomePage() {
-  const bentoAnchor = getPieceOrThrow("isiah-nosferatu-forearm");
+  const bentoAnchor = getPieceOrThrow("isiah-leopard-sleeve");
   const bentoGridPieces = [
+    getPieceOrThrow("isiah-joker-mask-leg"),
     getPieceOrThrow("isiah-floral-lilies-fineline"),
-    getPieceOrThrow("isiah-cherub-skeleton-hand"),
-    getPieceOrThrow("isiah-swallow-neck"),
     getPieceOrThrow("isiah-mummies-upper-arm"),
+    getPieceOrThrow("isiah-bats-forearm"),
   ];
 
   const coverupLead = getPieceOrThrow("isiah-pinhead-coverup-forearm");
@@ -87,6 +84,13 @@ export default function HomePage() {
 
   const isiah = ARTISTS.find((a) => a.slug === "isiah-jackson") ?? ARTISTS[0]!;
   const courtney = ARTISTS.find((a) => a.slug === "courtney-fetzer") ?? ARTISTS[1]!;
+
+  const openDays = SHOP.hours.filter((h) => h.hours !== "Closed").map((h) => h.day.slice(0, 3));
+  const closedDays = SHOP.hours.filter((h) => h.hours === "Closed").map((h) => h.day.slice(0, 3));
+  const openDaysSummary =
+    openDays.length >= 2 ? `${openDays[0]}-${openDays[openDays.length - 1]}` : openDays[0] ?? "";
+  const closedSummary =
+    closedDays.length > 0 ? `Closed ${closedDays.join(" & ")}` : "Open daily";
 
   const studioFacts = [
     {
@@ -102,7 +106,7 @@ export default function HomePage() {
     {
       label: "Consultations",
       value: "Always free",
-      detail: "Walk-ins welcome Tue-Sat",
+      detail: openDaysSummary ? `Walk-ins welcome ${openDaysSummary}` : "Walk-ins welcome",
     },
     {
       label: "Age Policy",
@@ -359,27 +363,40 @@ export default function HomePage() {
                 <Link
                   key={service.slug}
                   href={`/book?service=${service.slug}`}
-                  className="group grid grid-cols-1 gap-3 px-2 py-6 no-underline transition-colors hover:bg-surface/70 sm:px-4 md:grid-cols-12 md:items-center md:gap-6"
+                  className="group grid grid-cols-1 gap-4 px-2 py-6 no-underline transition-colors hover:bg-surface/70 sm:px-4 md:grid-cols-12 md:items-center md:gap-5"
                 >
-                  <div className="md:col-span-3">
+                  <div className="flex items-center gap-4 md:col-span-4">
+                    {service.image && (
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-surface sm:h-16 sm:w-16">
+                        <OptimizedPhoto
+                          src={service.image}
+                          alt={service.imageAlt ?? service.name}
+                          width={96}
+                          height={96}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    )}
                     <h3 className="m-0 font-display text-xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-accent-text sm:text-2xl">
                       {service.name}
                     </h3>
                   </div>
 
-                  <p className="m-0 line-clamp-2 text-sm leading-relaxed text-ink-secondary md:col-span-5">
-                    {sanitizeText(service.shortDescription)}
+                  <p className="m-0 line-clamp-2 text-sm leading-relaxed text-ink-secondary md:col-span-4">
+                    {cleanPunctuation(service.shortDescription)}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-primary md:col-span-3 md:justify-end">
-                    {service.startingPrice && <span>{service.startingPrice}</span>}
+                    {service.startingPrice && <span>{cleanPunctuation(service.startingPrice)}</span>}
                     {service.startingPrice && service.duration && (
                       <span aria-hidden="true" className="text-ink-muted">
                         ·
                       </span>
                     )}
                     {service.duration && (
-                      <span className="text-ink-muted">{sanitizeText(service.duration)}</span>
+                      <span className="text-ink-muted">{cleanPunctuation(service.duration)}</span>
                     )}
                   </div>
 
@@ -438,7 +455,7 @@ export default function HomePage() {
                     {isiah.name}
                   </h3>
                   <p className="mt-3 mb-0 line-clamp-3 text-sm leading-relaxed text-ink-secondary">
-                    {sanitizeText(isiah.bio)}
+                    {cleanPunctuation(isiah.bio)}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {isiah.specialties.map((item) => (
@@ -473,7 +490,7 @@ export default function HomePage() {
                     {courtney.name}
                   </h3>
                   <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
-                    {sanitizeText(courtney.bio)}
+                    {cleanPunctuation(courtney.bio)}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {courtney.specialties.map((item) => (
@@ -540,8 +557,8 @@ export default function HomePage() {
                 </div>
 
                 <div className="mt-5 font-mono text-xs text-ink-secondary">
-                  <div>Tue-Sat 11:00 AM - 7:00 PM</div>
-                  <div className="mt-1 text-ink-muted">Closed Sun & Mon</div>
+                  <div>{cleanPunctuation(SHOP_HOURS_SUMMARY)}</div>
+                  <div className="mt-1 text-ink-muted">{closedSummary}</div>
                 </div>
 
                 <div className="mt-5">

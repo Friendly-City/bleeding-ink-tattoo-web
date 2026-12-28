@@ -9,11 +9,8 @@
 import { ArrowUpRight, InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { SHOP } from "@/lib/constants";
 import { fetchInstagramPosts } from "@/lib/instagram";
+import { cleanPunctuation } from "@/lib/utils";
 import OptimizedPhoto from "@/components/OptimizedPhoto";
-
-function sanitizeCaption(text: string): string {
-  return text.replace(/\s*[\u2014\u2013]\s*/g, ", ");
-}
 
 export default async function InstagramFeed() {
   const { posts } = await fetchInstagramPosts(6);
@@ -44,7 +41,7 @@ export default async function InstagramFeed() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {posts.map((post) => {
-          const caption = sanitizeCaption(post.caption);
+          const caption = cleanPunctuation(post.caption);
           return (
             <a
               key={post.id}

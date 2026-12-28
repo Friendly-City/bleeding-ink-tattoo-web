@@ -10,10 +10,7 @@
 import { ArrowUpRight, Star } from "@phosphor-icons/react/dist/ssr";
 import { SHOP, SITE_URL } from "@/lib/constants";
 import { fetchStudioReviews } from "@/lib/reviews";
-
-function sanitizeCopy(text: string): string {
-  return text.replace(/\s*[\u2014\u2013]\s*/g, ", ");
-}
+import { cleanPunctuation } from "@/lib/utils";
 
 export default async function Reviews() {
   const data = await fetchStudioReviews();
@@ -113,7 +110,7 @@ export default async function Reviews() {
               </div>
 
               <p className="mt-4 mb-0 line-clamp-3 text-sm leading-relaxed text-ink-primary sm:text-base">
-                &ldquo;{sanitizeCopy(review.text)}&rdquo;
+                &ldquo;{cleanPunctuation(review.text)}&rdquo;
               </p>
             </div>
 

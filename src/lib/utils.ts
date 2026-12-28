@@ -34,3 +34,16 @@ export function slugify(name: string): string {
 export function formatUSD(amount: number): string {
   return `$${amount.toLocaleString("en-US")}`;
 }
+
+/**
+ * Normalize typography dashes in data strings for Obsidian Atelier UI:
+ * - em-dashes become commas (never mid-sentence em-dashes)
+ * - spaced en-dashes (e.g. time spans) become spaced hyphens
+ * - unspaced en-dashes (e.g. "2–4 hr / session") become plain hyphens
+ */
+export function cleanPunctuation(input: string): string {
+  return input
+    .replace(/\s*\u2014\s*/g, ", ")
+    .replace(/\s+\u2013\s+/g, " - ")
+    .replace(/\u2013/g, "-");
+}
