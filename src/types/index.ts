@@ -22,10 +22,10 @@ export interface PortfolioPiece {
   description: string;
   placement: string;    // Forearm, Upper arm, Hand, etc.
   sizeInches: string;   // e.g. "5×7", "6×8"
-  imageUrl?: string;    // /images/portfolio/<artist>/<file>.jpg (preferred over svgStyle)
+  imageUrl?: string;    // /images/portfolio/<artist>/<file>.jpg
   instagramUrl?: string;
-  svgStyle: "rose" | "skull" | "mountain" | "snake" | "compass" | "phoenix" | "moon" | "flame";
-  accent: string;       // hex color for SVG fallback
+  svgStyle?: "rose" | "skull" | "mountain" | "snake" | "compass" | "phoenix" | "moon" | "flame";
+  accent?: string;      // optional legacy hex color
 }
 
 export interface Service {
