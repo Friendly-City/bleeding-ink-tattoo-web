@@ -171,14 +171,21 @@ export default function Navbar() {
               );
             })}
 
-            {/* More Popover */}
-            <div ref={moreContainerRef} className="relative">
+            {/* More Disclosure */}
+            <div
+              ref={moreContainerRef}
+              className="relative"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setMoreOpen(false);
+                }
+              }}
+            >
               <button
                 ref={moreBtnRef}
                 id="nav-more-btn"
                 type="button"
                 aria-expanded={moreOpen}
-                aria-haspopup="menu"
                 aria-controls="nav-more-menu"
                 onClick={() => setMoreOpen((prev) => !prev)}
                 className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
@@ -201,8 +208,6 @@ export default function Navbar() {
               {moreOpen && (
                 <div
                   id="nav-more-menu"
-                  role="menu"
-                  aria-labelledby="nav-more-btn"
                   className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-white/10 bg-surface/95 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl"
                 >
                   {MORE_LINKS.map((link) => {
@@ -211,7 +216,6 @@ export default function Navbar() {
                       <Link
                         key={link.href}
                         href={link.href}
-                        role="menuitem"
                         onClick={() => setMoreOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium no-underline transition-colors ${
@@ -235,7 +239,7 @@ export default function Navbar() {
               href={telLink()}
               aria-label={`Call ${SHOP.phone.display}`}
               title={`Call ${SHOP.phone.display}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-ink-primary transition-colors hover:border-white/30 hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/5 text-ink-primary transition-colors hover:border-white/60 hover:bg-white/10"
             >
               <Phone size={18} weight="regular" aria-hidden="true" />
             </a>
@@ -262,7 +266,7 @@ export default function Navbar() {
               aria-label="Open menu"
               aria-expanded={drawerOpen}
               aria-controls="mobile-drawer"
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-ink-primary transition-colors hover:bg-white/10"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/5 text-ink-primary transition-colors hover:border-white/60 hover:bg-white/10"
             >
               <List size={20} weight="regular" aria-hidden="true" />
             </button>
@@ -292,7 +296,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-surface text-ink-primary transition-colors hover:bg-surface-raised"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-surface text-ink-primary transition-colors hover:border-white/60 hover:bg-surface-raised"
             >
               <X size={20} weight="regular" aria-hidden="true" />
             </button>
@@ -364,7 +368,7 @@ export default function Navbar() {
             </Link>
             <a
               href={telLink()}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-surface px-6 py-3.5 text-sm font-semibold text-ink-primary no-underline transition-colors hover:bg-surface-raised"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/40 bg-surface px-6 py-3.5 text-sm font-semibold text-ink-primary no-underline transition-colors hover:border-white/60 hover:bg-surface-raised"
             >
               <Phone size={18} weight="regular" aria-hidden="true" />
               <span>Call {SHOP.phone.display}</span>

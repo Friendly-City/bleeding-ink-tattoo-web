@@ -62,7 +62,7 @@ export default function Button(props: ButtonProps) {
       : variant === "secondary"
       ? surface === "light"
         ? "bg-transparent text-canvas border border-canvas/30 hover:bg-canvas/5"
-        : "bg-transparent text-ink-primary border border-white/20 hover:bg-white/10 hover:border-white/35"
+        : "bg-transparent text-ink-primary border border-white/40 hover:bg-white/10 hover:border-white/60"
       : surface === "light"
       ? "bg-transparent text-canvas/80 border border-transparent hover:text-canvas hover:bg-canvas/5"
       : "bg-transparent text-ink-secondary border border-transparent hover:text-ink-primary hover:bg-white/5";

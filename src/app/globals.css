@@ -14,7 +14,7 @@
   --color-surface: #131317;
   --color-surface-raised: #1B1B22;
   --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-border-strong: rgba(255, 255, 255, 0.38);
   --color-ink-primary: #F4F4F6;
   --color-ink-secondary: #A1A1AA;
   --color-ink-muted: #90909C;
@@ -157,7 +157,7 @@ textarea:focus-visible {
   font-size: 14px;
   letter-spacing: -0.01em;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
   text-align: center;
@@ -165,7 +165,7 @@ textarea:focus-visible {
 
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .btn-secondary:active {
@@ -186,7 +186,7 @@ textarea:focus-visible {
   font-size: 14px;
   letter-spacing: -0.01em;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
   text-align: center;
@@ -194,7 +194,7 @@ textarea:focus-visible {
 
 .btn-secondary-dark:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.36);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 /* Ghost CTA pill */
@@ -301,7 +301,7 @@ summary::-webkit-details-marker {
   font-size: 16px;
   line-height: 1.5;
   background: var(--color-surface-raised);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 12px;
   color: var(--color-ink-primary);
   transition: border-color 0.15s ease, background-color 0.15s ease;

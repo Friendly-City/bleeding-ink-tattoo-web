@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Reveal - lightweight once-on-enter IntersectionObserver wrapper.
- * Zero scroll listeners. Respects prefers-reduced-motion.
+ * Reveal - progressive once-on-enter IntersectionObserver wrapper.
+ * Renders visible in SSR/no-JS and above the fold; only hides below-the-fold
+ * blocks on client mount and reveals at threshold 0.01. Zero scroll listeners.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 interface RevealProps {
   children: ReactNode;
@@ -19,7 +20,6 @@ export default function Reveal({
   className = "",
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -29,38 +29,50 @@ export default function Reveal({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReduced) {
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
       return;
     }
 
-    if (typeof IntersectionObserver === "undefined") {
-      const raf = window.requestAnimationFrame(() => setVisible(true));
-      return () => window.cancelAnimationFrame(raf);
+    // Never hide content already in or above the viewport on mount
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.98) {
+      return;
     }
+
+    el.style.opacity = "0";
+    el.style.transform = "translateY(12px)";
+
+    const reveal = () => {
+      el.style.transition = `opacity 450ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 450ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`;
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setVisible(true);
+            window.requestAnimationFrame(reveal);
             observer.unobserve(entry.target);
           }
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.01 }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+
+    return () => {
+      observer.disconnect();
+      el.style.opacity = "";
+      el.style.transform = "";
+      el.style.transition = "";
+    };
+  }, [delayMs]);
 
   return (
     <div
       ref={ref}
-      style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
-      className={`reveal-block transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-      } ${className}`.trim()}
+      className={`reveal-block motion-reduce:transition-none ${className}`.trim()}
     >
       {children}
     </div>

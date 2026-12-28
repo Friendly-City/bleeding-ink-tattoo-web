@@ -25,7 +25,7 @@ export default function MobileStickyCTA() {
         <a
           href={telLink()}
           aria-label={`Call ${SHOP.phone.display}`}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-ink-primary no-underline transition-colors hover:bg-white/10"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/40 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-ink-primary no-underline transition-colors hover:border-white/60 hover:bg-white/10"
         >
           <Phone size={15} weight="regular" aria-hidden="true" />
           <span>Call</span>
