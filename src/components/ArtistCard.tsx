@@ -1,10 +1,11 @@
 /**
- * ArtistCard — artist preview tile for /artists grid.
+ * ArtistCard - Obsidian Atelier artist preview tile for /artists grid.
  */
 
 import Link from "next/link";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import OptimizedPhoto from "@/components/OptimizedPhoto";
-import { BLEED_RED, BONE_WHITE, INK_BLACK } from "@/lib/constants";
+import { cleanPunctuation } from "@/lib/utils";
 import type { Artist } from "@/types";
 
 interface ArtistCardProps {
@@ -12,132 +13,65 @@ interface ArtistCardProps {
 }
 
 export default function ArtistCard({ artist }: ArtistCardProps) {
+  const initials = artist.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2);
+
   return (
     <Link
       href={`/artists/${artist.slug}`}
-      className="card"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        background: BONE_WHITE,
-        color: INK_BLACK,
-        textDecoration: "none",
-        overflow: "hidden",
-      }}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface text-ink-primary no-underline transition-colors duration-200 hover:border-white/30"
     >
       {artist.photo ? (
-        <OptimizedPhoto
-          src={artist.photo}
-          alt={`${artist.name} inside the Bleeding Ink studio`}
-          width={960}
-          height={720}
-          loading="lazy"
-          decoding="async"
-          style={{
-            display: "block",
-            width: "100%",
-            height: 240,
-            objectFit: "cover",
-            objectPosition: "center 20%",
-          }}
-        />
+        <div className="aspect-[4/3] w-full overflow-hidden border-b border-white/10 bg-surface-raised">
+          <OptimizedPhoto
+            src={artist.photo}
+            alt={`${artist.name} inside the Bleeding Ink studio`}
+            width={960}
+            height={720}
+            loading="lazy"
+            decoding="async"
+            className="block h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+        </div>
       ) : (
-        <div
-          style={{
-            height: 240,
-            background: INK_BLACK,
-            color: BONE_WHITE,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 10,
-            borderBottom: `3px solid ${BLEED_RED}`,
-          }}
-        >
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 36,
-              background: BLEED_RED,
-              color: BONE_WHITE,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontFamily: "var(--font-display)",
-              fontSize: 28,
-            }}
-          >
-            {artist.name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")
-              .slice(0, 2)}
+        <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 border-b border-white/10 bg-surface-raised px-6 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-accent/40 bg-accent/15 font-display text-2xl font-bold text-ink-primary">
+            {initials}
           </div>
-          <span style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.7 }}>
+          <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
             Portrait coming soon
           </span>
         </div>
       )}
 
-      <div style={{ padding: 32, display: "flex", flexDirection: "column", flex: 1 }}>
-        <div
-          style={{
-            fontFamily: "var(--font-marker)",
-            color: BLEED_RED,
-            fontSize: 14,
-            marginBottom: 8,
-            letterSpacing: "0.02em",
-          }}
-        >
+      <div className="flex flex-1 flex-col p-6 sm:p-8">
+        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
           {artist.role}
         </div>
-        <h3
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: 32,
-            textTransform: "uppercase",
-            letterSpacing: "-0.02em",
-            margin: 0,
-            marginBottom: 16,
-            lineHeight: 1,
-          }}
-        >
+        <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] leading-tight text-ink-primary sm:text-3xl">
           {artist.name}
         </h3>
-        <p style={{ fontSize: 15, lineHeight: 1.55, margin: 0, marginBottom: 20, opacity: 0.85 }}>
-          {artist.bio}
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
+          {cleanPunctuation(artist.bio)}
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
-          {artist.specialties.map((s) => (
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {artist.specialties.map((specialty) => (
             <span
-              key={s}
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                padding: "4px 10px",
-                border: `1px solid ${BLEED_RED}`,
-                color: BLEED_RED,
-              }}
+              key={specialty}
+              className="rounded-full border border-white/20 bg-surface-raised px-3 py-1 text-xs font-medium text-ink-primary"
             >
-              {s}
+              {specialty}
             </span>
           ))}
         </div>
-        <div
-          style={{
-            marginTop: "auto",
-            fontSize: 13,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-            color: BLEED_RED,
-          }}
-        >
-          View profile →
+
+        <div className="mt-auto flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent-text transition-colors group-hover:text-ink-primary">
+          <span>View profile</span>
+          <ArrowRight size={16} weight="regular" aria-hidden="true" />
         </div>
       </div>
     </Link>

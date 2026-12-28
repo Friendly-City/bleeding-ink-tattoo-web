@@ -1,26 +1,23 @@
 "use client";
 
 /**
- * CoverupReadinessChecker — interactive 4-question self-check on /coverups.
+ * CoverupReadinessChecker - interactive 4-question self-check on /coverups.
  *
- * Uses pure inline styles, semantic <fieldset>/<legend> groups, WCAG AA/AAA
- * contrast tokens from @/lib/constants, and hands straight off to /book with
- * ?service=coverups so the consultation form auto-enables coverup photo upload.
+ * Uses Obsidian Atelier surface tokens, semantic <fieldset>/<legend> groups,
+ * WCAG AA/AAA contrast borders, scoped aria-live on the verdict badge & headline,
+ * and hands straight off to /book?service=coverups.
  */
 
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ASH_GRAY,
-  BLEED_RED,
-  BLEED_RED_BRIGHT,
-  BONE_WHITE,
-  DEPOSIT_MIN,
-  DEPOSIT_POLICY,
-  GOLD,
-  INK_BLACK,
-  SHOP,
-} from "@/lib/constants";
+  ArrowRight,
+  Check,
+  CheckCircle,
+  Info,
+  Phone,
+} from "@phosphor-icons/react";
+import { DEPOSIT_MIN, DEPOSIT_POLICY, SHOP } from "@/lib/constants";
 import {
   evaluateCoverupReadiness,
   type CoverupAnswers,
@@ -28,7 +25,7 @@ import {
   type CoverupVerdict,
   type InkDensity,
 } from "@/lib/coverup";
-import { formatUSD, telLink } from "@/lib/utils";
+import { cleanPunctuation, formatUSD, telLink } from "@/lib/utils";
 
 const INITIAL_ANSWERS: CoverupAnswers = {
   inkDensity: "medium",
@@ -38,57 +35,70 @@ const INITIAL_ANSWERS: CoverupAnswers = {
 };
 
 const DENSITY_OPTIONS: { value: InkDensity; label: string; hint: string }[] = [
-  { value: "light", label: "Light / Faded", hint: "Old grey, washed out, or fine line" },
-  { value: "medium", label: "Medium", hint: "Visible color, shading, or normal lines" },
-  { value: "heavy-black", label: "Heavy Black", hint: "Solid dark tribal, lettering, or blackout" },
+  {
+    value: "light",
+    label: "Light / Faded",
+    hint: "Old grey, washed out, or fine line",
+  },
+  {
+    value: "medium",
+    label: "Medium",
+    hint: "Visible color, shading, or normal lines",
+  },
+  {
+    value: "heavy-black",
+    label: "Heavy Black",
+    hint: "Solid dark tribal, lettering, or blackout",
+  },
 ];
 
-const STYLE_OPTIONS: { value: CoverupStyleGoal; label: string; hint: string }[] = [
-  { value: "black-grey", label: "Black & Grey", hint: "Realism, shadows, horror, smoke" },
-  { value: "color", label: "Color", hint: "Deep crimson, teal, saturated tones" },
-  { value: "unsure", label: "Open / Unsure", hint: "Let's plan what covers cleanest" },
+const STYLE_OPTIONS: {
+  value: CoverupStyleGoal;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "black-grey",
+    label: "Black & Grey",
+    hint: "Realism, shadows, horror, smoke",
+  },
+  {
+    value: "color",
+    label: "Color",
+    hint: "Deep crimson, teal, saturated tones",
+  },
+  {
+    value: "unsure",
+    label: "Open / Unsure",
+    hint: "Let us plan what covers cleanest",
+  },
 ];
 
 const VERDICT_META: Record<
   CoverupVerdict,
-  { badge: string; badgeBg: string; badgeColor: string; borderColor: string }
+  { badge: string; badgeClass: string; borderClass: string }
 > = {
   "strong-candidate": {
     badge: "Strong Candidate",
-    badgeBg: BLEED_RED,
-    badgeColor: BONE_WHITE,
-    borderColor: BLEED_RED_BRIGHT,
+    badgeClass: "border-accent/40 bg-accent/15 text-accent-text",
+    borderClass: "border-accent/50",
   },
   "consult-recommended": {
     badge: "Consult Recommended",
-    badgeBg: GOLD,
-    badgeColor: INK_BLACK,
-    borderColor: GOLD,
+    badgeClass: "border-white/30 bg-white/10 text-ink-primary",
+    borderClass: "border-white/25",
   },
   "laser-may-help": {
     badge: "Laser May Help First",
-    badgeBg: GOLD,
-    badgeColor: INK_BLACK,
-    borderColor: GOLD,
+    badgeClass: "border-white/30 bg-white/10 text-ink-primary",
+    borderClass: "border-white/25",
   },
 };
 
-function choiceButtonStyle(selected: boolean): React.CSSProperties {
-  return {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 4,
-    textAlign: "left",
-    padding: "12px 14px",
-    minHeight: 44,
-    background: selected ? BLEED_RED : "#FFFFFF",
-    color: selected ? BONE_WHITE : INK_BLACK,
-    border: `2px solid ${selected ? BLEED_RED : "rgba(10, 10, 10, 0.22)"}`,
-    cursor: "pointer",
-    fontFamily: "var(--font-body)",
-    transition: "background 0.15s ease, color 0.15s ease, border-color 0.15s ease",
-  };
+function choiceButtonClass(selected: boolean): string {
+  return selected
+    ? "flex min-h-[44px] cursor-pointer flex-col items-start gap-1 rounded-xl border border-accent bg-accent p-3.5 text-left text-white transition-colors duration-150 sm:p-4"
+    : "flex min-h-[44px] cursor-pointer flex-col items-start gap-1 rounded-xl border border-white/40 bg-surface-raised p-3.5 text-left text-ink-primary transition-colors duration-150 hover:border-white/60 sm:p-4";
 }
 
 export default function CoverupReadinessChecker() {
@@ -97,25 +107,15 @@ export default function CoverupReadinessChecker() {
   const meta = VERDICT_META[assessment.verdict];
 
   return (
-    <div className="coverup-checker-grid">
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
       {/* Left: 4-question form */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className="space-y-6 lg:col-span-7">
         {/* Q1: Ink density */}
-        <fieldset style={{ border: "none", margin: 0, padding: 0 }}>
-          <legend
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 20,
-              textTransform: "uppercase",
-              letterSpacing: "0.01em",
-              marginBottom: 10,
-              color: INK_BLACK,
-              padding: 0,
-            }}
-          >
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-3 p-0 font-display text-lg font-bold tracking-[-0.01em] text-ink-primary sm:text-xl">
             1. How dark is the old tattoo?
           </legend>
-          <div className="coverup-options-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {DENSITY_OPTIONS.map((opt) => {
               const selected = answers.inkDensity === opt.value;
               return (
@@ -123,16 +123,18 @@ export default function CoverupReadinessChecker() {
                   key={opt.value}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setAnswers((prev) => ({ ...prev, inkDensity: opt.value }))}
-                  style={choiceButtonStyle(selected)}
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, inkDensity: opt.value }))
+                  }
+                  className={choiceButtonClass(selected)}
                 >
-                  <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>{opt.label}</span>
+                  <span className="text-sm font-semibold leading-snug">
+                    {opt.label}
+                  </span>
                   <span
-                    style={{
-                      fontSize: 12,
-                      lineHeight: 1.35,
-                      color: selected ? "rgba(245, 241, 232, 0.9)" : ASH_GRAY,
-                    }}
+                    className={`text-xs leading-snug ${
+                      selected ? "text-white/90" : "text-ink-secondary"
+                    }`}
                   >
                     {opt.hint}
                   </span>
@@ -143,24 +145,22 @@ export default function CoverupReadinessChecker() {
         </fieldset>
 
         {/* Q2: Open to larger */}
-        <fieldset style={{ border: "none", margin: 0, padding: 0 }}>
-          <legend
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 20,
-              textTransform: "uppercase",
-              letterSpacing: "0.01em",
-              marginBottom: 10,
-              color: INK_BLACK,
-              padding: 0,
-            }}
-          >
-            2. Open to going 2–3× larger?
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-3 p-0 font-display text-lg font-bold tracking-[-0.01em] text-ink-primary sm:text-xl">
+            2. Open to going 2-3x larger?
           </legend>
-          <div className="form-row-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
-              { value: true, label: "Yes — open to larger", hint: "Gives fresh art room to breathe" },
-              { value: false, label: "No — keep similar size", hint: "Tighter design constraints" },
+              {
+                value: true,
+                label: "Yes, open to larger",
+                hint: "Gives fresh art room to breathe",
+              },
+              {
+                value: false,
+                label: "No, keep similar size",
+                hint: "Tighter design constraints",
+              },
             ].map((opt) => {
               const selected = answers.openToLarger === opt.value;
               return (
@@ -168,16 +168,18 @@ export default function CoverupReadinessChecker() {
                   key={String(opt.value)}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setAnswers((prev) => ({ ...prev, openToLarger: opt.value }))}
-                  style={choiceButtonStyle(selected)}
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, openToLarger: opt.value }))
+                  }
+                  className={choiceButtonClass(selected)}
                 >
-                  <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>{opt.label}</span>
+                  <span className="text-sm font-semibold leading-snug">
+                    {opt.label}
+                  </span>
                   <span
-                    style={{
-                      fontSize: 12,
-                      lineHeight: 1.35,
-                      color: selected ? "rgba(245, 241, 232, 0.9)" : ASH_GRAY,
-                    }}
+                    className={`text-xs leading-snug ${
+                      selected ? "text-white/90" : "text-ink-secondary"
+                    }`}
                   >
                     {opt.hint}
                   </span>
@@ -188,21 +190,11 @@ export default function CoverupReadinessChecker() {
         </fieldset>
 
         {/* Q3: Style goal */}
-        <fieldset style={{ border: "none", margin: 0, padding: 0 }}>
-          <legend
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 20,
-              textTransform: "uppercase",
-              letterSpacing: "0.01em",
-              marginBottom: 10,
-              color: INK_BLACK,
-              padding: 0,
-            }}
-          >
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-3 p-0 font-display text-lg font-bold tracking-[-0.01em] text-ink-primary sm:text-xl">
             3. What style are you aiming for?
           </legend>
-          <div className="coverup-options-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {STYLE_OPTIONS.map((opt) => {
               const selected = answers.styleGoal === opt.value;
               return (
@@ -210,16 +202,18 @@ export default function CoverupReadinessChecker() {
                   key={opt.value}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setAnswers((prev) => ({ ...prev, styleGoal: opt.value }))}
-                  style={choiceButtonStyle(selected)}
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, styleGoal: opt.value }))
+                  }
+                  className={choiceButtonClass(selected)}
                 >
-                  <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>{opt.label}</span>
+                  <span className="text-sm font-semibold leading-snug">
+                    {opt.label}
+                  </span>
                   <span
-                    style={{
-                      fontSize: 12,
-                      lineHeight: 1.35,
-                      color: selected ? "rgba(245, 241, 232, 0.9)" : ASH_GRAY,
-                    }}
+                    className={`text-xs leading-snug ${
+                      selected ? "text-white/90" : "text-ink-secondary"
+                    }`}
                   >
                     {opt.hint}
                   </span>
@@ -230,24 +224,22 @@ export default function CoverupReadinessChecker() {
         </fieldset>
 
         {/* Q4: Had laser */}
-        <fieldset style={{ border: "none", margin: 0, padding: 0 }}>
-          <legend
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 20,
-              textTransform: "uppercase",
-              letterSpacing: "0.01em",
-              marginBottom: 10,
-              color: INK_BLACK,
-              padding: 0,
-            }}
-          >
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-3 p-0 font-display text-lg font-bold tracking-[-0.01em] text-ink-primary sm:text-xl">
             4. Any laser lightening yet?
           </legend>
-          <div className="form-row-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
-              { value: false, label: "No laser sessions", hint: "Original untouched ink" },
-              { value: true, label: "Yes — had laser", hint: "Already faded or in progress" },
+              {
+                value: false,
+                label: "No laser sessions",
+                hint: "Original untouched ink",
+              },
+              {
+                value: true,
+                label: "Yes, had laser",
+                hint: "Already faded or in progress",
+              },
             ].map((opt) => {
               const selected = answers.hadLaser === opt.value;
               return (
@@ -255,16 +247,18 @@ export default function CoverupReadinessChecker() {
                   key={String(opt.value)}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setAnswers((prev) => ({ ...prev, hadLaser: opt.value }))}
-                  style={choiceButtonStyle(selected)}
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, hadLaser: opt.value }))
+                  }
+                  className={choiceButtonClass(selected)}
                 >
-                  <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>{opt.label}</span>
+                  <span className="text-sm font-semibold leading-snug">
+                    {opt.label}
+                  </span>
                   <span
-                    style={{
-                      fontSize: 12,
-                      lineHeight: 1.35,
-                      color: selected ? "rgba(245, 241, 232, 0.9)" : ASH_GRAY,
-                    }}
+                    className={`text-xs leading-snug ${
+                      selected ? "text-white/90" : "text-ink-secondary"
+                    }`}
                   >
                     {opt.hint}
                   </span>
@@ -277,145 +271,71 @@ export default function CoverupReadinessChecker() {
 
       {/* Right: live assessment readout */}
       <div
-        style={{
-          background: INK_BLACK,
-          color: BONE_WHITE,
-          padding: 28,
-          border: `2px solid ${meta.borderColor}`,
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-          alignSelf: "stretch",
-        }}
+        className={`flex flex-col gap-5 rounded-2xl border bg-surface p-6 sm:p-8 lg:col-span-5 ${meta.borderClass}`}
       >
-        {/* Concise aria-live region — verdict badge & headline only */}
+        {/* Scoped aria-live region: verdict badge & headline only */}
         <div aria-live="polite" aria-atomic="true">
           <span
-            style={{
-              display: "inline-block",
-              padding: "5px 12px",
-              fontSize: 11,
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              background: meta.badgeBg,
-              color: meta.badgeColor,
-              marginBottom: 14,
-            }}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.08em] ${meta.badgeClass}`}
           >
-            {meta.badge}
+            {assessment.verdict === "strong-candidate" ? (
+              <CheckCircle size={14} weight="fill" aria-hidden="true" />
+            ) : (
+              <Info size={14} weight="regular" aria-hidden="true" />
+            )}
+            <span>{meta.badge}</span>
           </span>
-          <h3
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(26px, 4vw, 34px)",
-              lineHeight: 1,
-              textTransform: "uppercase",
-              letterSpacing: "-0.01em",
-              margin: 0,
-              color: BONE_WHITE,
-            }}
-          >
-            {assessment.headline}
+          <h3 className="mt-3 mb-0 font-display text-2xl font-bold tracking-[-0.02em] leading-tight text-ink-primary sm:text-3xl">
+            {cleanPunctuation(assessment.headline)}
           </h3>
         </div>
 
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "rgba(245, 241, 232, 0.9)" }}>
-          {assessment.summary}
+        <p className="m-0 text-sm leading-relaxed text-ink-secondary sm:text-base">
+          {cleanPunctuation(assessment.summary)}
         </p>
 
-        <div
-          style={{
-            borderTop: "1px solid rgba(245, 241, 232, 0.16)",
-            paddingTop: 16,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.12em",
-              color: BLEED_RED_BRIGHT,
-              marginBottom: 10,
-            }}
-          >
+        <div className="border-t border-white/10 pt-5">
+          <div className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
             Before your free consult
           </div>
-          <ul
-            style={{
-              margin: 0,
-              paddingLeft: 18,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              fontSize: 14,
-              lineHeight: 1.5,
-              color: BONE_WHITE,
-            }}
-          >
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm leading-relaxed text-ink-primary">
             {assessment.checklist.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item} className="flex items-start gap-2.5">
+                <Check
+                  size={16}
+                  weight="bold"
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0 text-accent-text"
+                />
+                <span>{cleanPunctuation(item)}</span>
+              </li>
             ))}
           </ul>
         </div>
 
-        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 8 }}>
-          <Link
-            href={assessment.bookHref}
-            className="btn-primary"
-            style={{ width: "100%", fontSize: 14, padding: "14px 20px" }}
-          >
-            Start Free Coverup Consult →
+        <div className="mt-auto space-y-3 border-t border-white/10 pt-5">
+          <Link href={assessment.bookHref} className="btn-primary w-full">
+            <span>Start Free Coverup Consult</span>
+            <ArrowRight size={16} weight="regular" aria-hidden="true" />
           </Link>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-              gap: 8,
-              fontSize: 12,
-              color: "rgba(245, 241, 232, 0.78)",
-              lineHeight: 1.5,
-            }}
-          >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-ink-muted">
             <span>
-              Free in-person check · {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY} deposit only to book
+              Free in-person check ·{" "}
+              <span className="font-mono text-ink-secondary">
+                {formatUSD(DEPOSIT_MIN)}
+              </span>{" "}
+              {DEPOSIT_POLICY} deposit only to book
             </span>
             <a
               href={telLink()}
-              style={{ color: GOLD, textDecoration: "none", fontWeight: 700 }}
+              className="inline-flex items-center gap-1.5 font-mono font-semibold text-accent-text no-underline transition-colors hover:text-ink-primary"
             >
-              Call {SHOP.phone.display}
+              <Phone size={14} weight="regular" aria-hidden="true" />
+              <span>Call {SHOP.phone.display}</span>
             </a>
           </div>
         </div>
       </div>
-
-      <style>{`
-        .coverup-checker-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 28px;
-          align-items: start;
-        }
-        .coverup-options-3 {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 10px;
-        }
-        @media (min-width: 640px) {
-          .coverup-options-3 {
-            grid-template-columns: repeat(3, 1fr);
-          }
-        }
-        @media (min-width: 960px) {
-          .coverup-checker-grid {
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 36px;
-          }
-        }
-      `}</style>
     </div>
   );
 }

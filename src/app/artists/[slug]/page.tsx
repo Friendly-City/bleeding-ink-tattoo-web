@@ -1,5 +1,5 @@
 /**
- * Artist detail page — /artists/[slug].
+ * Artist detail page - /artists/[slug].
  *
  * Auto-generates one page per entry in src/data/artists.ts.
  */
@@ -7,15 +7,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import PortfolioCard from "@/components/PortfolioCard";
+import { ArrowRight, ArrowUpRight, Phone } from "@phosphor-icons/react/dist/ssr";
 import OptimizedPhoto from "@/components/OptimizedPhoto";
+import PageHeader from "@/components/PageHeader";
+import PortfolioCard from "@/components/PortfolioCard";
 import { ARTISTS, getArtist } from "@/data/artists";
 import { PORTFOLIO } from "@/data/portfolio";
-import { BLEED_RED_BRIGHT, INK_BLACK, SHOP, SITE_URL } from "@/lib/constants";
-import { telLink } from "@/lib/utils";
+import {
+  DEPOSIT_MIN,
+  DEPOSIT_POLICY,
+  SHOP,
+  SITE_URL,
+} from "@/lib/constants";
+import { buildMetadata } from "@/lib/metadata";
+import { cleanPunctuation, formatUSD, telLink } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -30,8 +35,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const artist = getArtist(slug);
   if (!artist) return { title: "Artist not found" };
   return buildMetadata({
-    title: `${artist.name} — ${artist.role}`,
-    description: artist.bio,
+    title: `${artist.name} - ${artist.role}`,
+    description: cleanPunctuation(artist.bio),
     path: `/artists/${artist.slug}`,
     artist: artist.slug,
     image: "/og/artists.png",
@@ -46,226 +51,187 @@ export default async function ArtistDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const firstName = artist.name.split(" ")[0];
+  const initials = artist.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2);
+
   const instagramUrl = artist.instagram
     ? `https://www.instagram.com/${artist.instagram}/`
     : null;
 
-  const artistPieces = PORTFOLIO.filter((p) => p.artist === artist.slug && p.imageUrl).slice(0, 4);
+  const artistPieces = PORTFOLIO.filter(
+    (p) => p.artist === artist.slug && p.imageUrl
+  ).slice(0, 4);
+
+  const tenureLabel =
+    artist.joinedYear > 2024 ? `Joined ${artist.joinedYear}` : "Owner";
 
   return (
     <>
-      <Hero
-        variant="compact"
+      <PageHeader
         eyebrow="Artist Profile"
         headline={artist.name}
-        tagline={`${artist.role} · ${artist.joinedYear > 2024 ? `Joined ${artist.joinedYear}` : "Owner"}`}
-      />
-
-      <Breadcrumbs
-        items={[
+        description={`${artist.role} · ${tenureLabel}`}
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Artists", href: "/artists" },
           { label: artist.name, href: `/artists/${artist.slug}` },
         ]}
-      />
-
-      <section style={{ padding: "48px 24px 80px" }}>
-        <div
-          style={{
-            maxWidth: 1020,
-            margin: "0 auto",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: 48,
-            alignItems: "start",
-          }}
-        >
-          {/* Bio + photo */}
-          <div>
-            {artist.photo && (
-              <OptimizedPhoto
-                src={artist.photo}
-                alt={`${artist.name} inside the Bleeding Ink studio`}
-                width={960}
-                height={720}
-                loading="lazy"
-                decoding="async"
-                style={{
-                  display: "block",
-                  width: "100%",
-                  height: "auto",
-                  marginBottom: 24,
-                  border: `2px solid ${BLEED_RED_BRIGHT}`,
-                }}
-              />
-            )}
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 32,
-                textTransform: "uppercase",
-                margin: 0,
-                marginBottom: 16,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              About
-            </h2>
-            <p style={{ fontSize: 17, lineHeight: 1.65, opacity: 0.88, margin: 0, marginBottom: 32 }}>
-              {artist.bio}
-            </p>
+        actions={
+          <>
+            <Link href={`/book?artist=${artist.slug}`} className="btn-primary">
+              <span>Book with {firstName}</span>
+              <ArrowRight size={16} weight="regular" aria-hidden="true" />
+            </Link>
             {instagramUrl && (
               <a
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary"
-                style={{ fontSize: 14 }}
+                className="btn-secondary border-white/40 hover:border-white/60"
               >
-                Instagram ↗
+                <span>Instagram</span>
+                <ArrowUpRight size={16} weight="regular" aria-hidden="true" />
               </a>
             )}
-          </div>
+          </>
+        }
+      />
 
-          {/* Specialties + booking CTA */}
-          <div>
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 32,
-                textTransform: "uppercase",
-                margin: 0,
-                marginBottom: 16,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Specialties
-            </h2>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 32 }}>
-              {artist.specialties.map((s) => (
-                <span
-                  key={s}
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    padding: "8px 14px",
-                    border: `2px solid ${BLEED_RED_BRIGHT}`,
-                    color: BLEED_RED_BRIGHT,
-                  }}
-                >
-                  {s}
-                </span>
-              ))}
+      <section className="bg-canvas py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Portrait / Monogram */}
+            <div className="lg:col-span-5">
+              {artist.photo ? (
+                <div className="overflow-hidden rounded-2xl border border-white/15 bg-surface">
+                  <OptimizedPhoto
+                    src={artist.photo}
+                    alt={`${artist.name} inside the Bleeding Ink studio`}
+                    width={960}
+                    height={720}
+                    loading="eager"
+                    decoding="async"
+                    className="block aspect-[4/3] w-full object-cover object-[center_20%]"
+                  />
+                </div>
+              ) : (
+                <div className="flex aspect-[4/3] flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-surface p-8 text-center">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-accent/40 bg-accent/15 font-display text-3xl font-bold text-ink-primary">
+                    {initials}
+                  </div>
+                  <p className="m-0 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
+                    Studio portrait coming soon
+                  </p>
+                </div>
+              )}
             </div>
 
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 32,
-                textTransform: "uppercase",
-                margin: 0,
-                marginBottom: 16,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Book with {artist.name.split(" ")[0]}
-            </h2>
-            <p style={{ fontSize: 15, lineHeight: 1.6, opacity: 0.85, margin: 0, marginBottom: 24 }}>
-              Free consultation first. {artist.name.split(" ")[0]} will work with you on placement, size, and design before any ink goes down.
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href={`/book?artist=${artist.slug}`} className="btn-primary" style={{ fontSize: 14 }}>
-                Book with {artist.name.split(" ")[0]}
-              </Link>
-              <a href={telLink()} className="btn-secondary-dark" style={{ fontSize: 14 }}>
-                Call {SHOP.phone.display}
-              </a>
+            {/* Bio, Specialties & Direct Booking */}
+            <div className="space-y-6 lg:col-span-7">
+              <div className="rounded-2xl border border-white/10 bg-surface p-6 sm:p-8">
+                <h2 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary">
+                  About {firstName}
+                </h2>
+                <p className="mt-3 mb-0 max-w-[65ch] text-base leading-relaxed text-ink-secondary">
+                  {cleanPunctuation(artist.bio)}
+                </p>
+
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <div className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                    Specialties
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {artist.specialties.map((specialty) => (
+                      <span
+                        key={specialty}
+                        className="rounded-full border border-white/25 bg-surface-raised px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-ink-primary"
+                      >
+                        {specialty}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/15 bg-surface p-6 sm:p-8">
+                <h2 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary">
+                  Book with {firstName}
+                </h2>
+                <p className="mt-2 mb-0 max-w-[65ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+                  Free consultation first. {firstName} will work with you on placement, size, and design before any ink goes down. A{" "}
+                  <span className="font-mono text-ink-primary">
+                    {formatUSD(DEPOSIT_MIN)}
+                  </span>{" "}
+                  {DEPOSIT_POLICY} deposit applies toward your final piece once scheduled.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href={`/book?artist=${artist.slug}`} className="btn-primary">
+                    <span>Book with {firstName}</span>
+                    <ArrowRight size={16} weight="regular" aria-hidden="true" />
+                  </Link>
+                  <a
+                    href={telLink()}
+                    className="btn-secondary border-white/40 hover:border-white/60"
+                  >
+                    <Phone size={16} weight="regular" aria-hidden="true" />
+                    <span>Call {SHOP.phone.display}</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Recent work */}
-      {artistPieces.length === 0 ? (
-        <section style={{ padding: "60px 24px 80px", background: INK_BLACK, borderTop: "1px solid rgba(245, 241, 232, 0.1)" }}>
-          <div style={{ maxWidth: 800, margin: "0 auto", textAlign: "center" }}>
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(28px, 4vw, 38px)",
-                textTransform: "uppercase",
-                margin: 0,
-                marginBottom: 16,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Recent work
-            </h2>
-            <p style={{ fontSize: 16, lineHeight: 1.6, opacity: 0.85, margin: 0, marginBottom: 20 }}>
-              {artist.name.split(" ")[0]}&rsquo;s portfolio is being curated as new client sessions wrap.
-              In the meantime, explore{" "}
-              <Link href="/portfolio" style={{ color: BLEED_RED_BRIGHT, fontWeight: 700 }}>
-                our studio portfolio
-              </Link>{" "}
-              for representative work.
-            </p>
-            <p
-              style={{
-                fontSize: 13,
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                opacity: 0.65,
-                margin: 0,
-              }}
-            >
-              Photos clear with each client before publishing
-            </p>
-          </div>
-        </section>
-      ) : (
-        <section style={{ padding: "60px 24px 80px", background: INK_BLACK, borderTop: "1px solid rgba(245, 241, 232, 0.1)" }}>
-          <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: 16,
-                marginBottom: 32,
-              }}
-            >
-              <h2
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(28px, 4vw, 38px)",
-                  textTransform: "uppercase",
-                  margin: 0,
-                  letterSpacing: "-0.01em",
-                }}
-              >
+      <section className="border-t border-white/10 bg-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          {artistPieces.length === 0 ? (
+            <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-surface p-8 text-center sm:p-10">
+              <h2 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary sm:text-3xl">
                 Recent work
               </h2>
-              <Link href="/portfolio" className="btn-secondary-dark" style={{ fontSize: 13, padding: "10px 20px" }}>
-                See full portfolio →
-              </Link>
+              <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary sm:text-base">
+                {firstName}&rsquo;s portfolio is being curated as new client sessions wrap. In the meantime, explore{" "}
+                <Link
+                  href="/portfolio"
+                  className="font-semibold text-accent-text underline-offset-4 hover:underline"
+                >
+                  our studio portfolio
+                </Link>{" "}
+                for representative work.
+              </p>
+              <p className="mt-4 mb-0 font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
+                Photos clear with each client before publishing
+              </p>
             </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: 20,
-              }}
-            >
-              {artistPieces.map((piece) => (
-                <PortfolioCard key={piece.id} piece={piece} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+          ) : (
+            <>
+              <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+                <h2 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary sm:text-3xl">
+                  Recent work
+                </h2>
+                <Link
+                  href="/portfolio"
+                  className="btn-secondary border-white/40 px-5 py-2.5 text-xs hover:border-white/60"
+                >
+                  <span>See full portfolio</span>
+                  <ArrowRight size={15} weight="regular" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {artistPieces.map((piece) => (
+                  <PortfolioCard key={piece.id} piece={piece} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
 
       {/* JSON-LD: Person schema with valid canonical URL in sameAs */}
       <script
