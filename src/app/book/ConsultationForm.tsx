@@ -1,48 +1,62 @@
 "use client";
 
 /**
- * ConsultationForm — /book interactive consultation form.
+ * ConsultationForm - Progressive 3-step Obsidian Atelier booking wizard for /book.
  *
- * Features:
- * - Pre-fills artist, coverup toggle, and portfolio reference from URL params
- *   (?artist=...&style=...&service=...&ref=...)
- * - Saves in-progress text/select draft to localStorage with one-click restore & clear
- * - Conditional "Is this a coverup?" prompt for existing tattoo photos
- * - Up to 3 reference/coverup photos compressed client-side to compact JPEG before submit
+ * Step 1: Your Piece (coverup toggle, visual size cards, placement pills, idea, 3-photo uploader)
+ * Step 2: Artist & Timing (visual artist cards, first tattoo toggle, timeframe)
+ * Step 3: Contact & Send (contact fields, live recap, $65 deposit clarity, Turnstile)
+ *
+ * Preserves:
+ * - Exact submitConsultation FormData keys across all step transitions
+ * - URL query prefill (?artist=...&style=...&service=...&ref=...) via useSyncExternalStore
+ * - localStorage draft save/restore (bleeding-ink:consult-draft:v1) via useSyncExternalStore
+ * - Client-side JPEG compression for up to 3 reference/coverup images
  */
 
 import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 import {
-  BLEED_RED,
-  BLEED_RED_BRIGHT,
-  BONE_WHITE,
-  DEPOSIT_MIN,
-  DEPOSIT_POLICY,
-  GOLD,
-  INK_BLACK,
-  POLICIES,
-} from "@/lib/constants";
-import { formatUSD } from "@/lib/utils";
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle,
+  ImageSquare,
+  PaperPlaneTilt,
+  Sparkle,
+  Trash,
+  UploadSimple,
+  WarningCircle,
+  X,
+} from "@phosphor-icons/react";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
 import TurnstileField from "@/components/TurnstileField";
+import { ARTISTS } from "@/data/artists";
+import {
+  ARTIST_OPTIONS,
+  FIRST_TATTOO_OPTIONS,
+  PLACEMENT_OPTIONS,
+  SIZE_OPTIONS,
+  createEmptyDraft,
+  parseBookSearchParams,
+  validateStep1,
+  validateStep3,
+  type BookingDraft,
+} from "@/lib/booking-wizard";
+import { DEPOSIT_MIN, DEPOSIT_POLICY, POLICIES, STUDIO_IMAGE } from "@/lib/constants";
+import { cleanPunctuation, formatUSD } from "@/lib/utils";
 import { submitConsultation } from "./actions";
 
 const DRAFT_KEY = "bleeding-ink:consult-draft:v1";
 const VALID_ARTISTS = new Set(["no-preference", "isiah-jackson", "courtney-fetzer"]);
 const MAX_PHOTOS = 3;
 
-interface DraftFields {
-  name: string;
-  phone: string;
-  email: string;
-  instagram: string;
-  idea: string;
-  size: string;
-  placement: string;
-  dates: string;
-  artist: string;
-  firstTattoo: string;
-  isCoverup: boolean;
-}
+type WizardStep = 1 | 2 | 3;
+
+const WIZARD_STEPS: readonly { step: WizardStep; title: string; subtitle: string }[] = [
+  { step: 1, title: "Your Piece", subtitle: "Size, spot & photos" },
+  { step: 2, title: "Artist & Timing", subtitle: "Artist & timeframe" },
+  { step: 3, title: "Contact & Send", subtitle: "Review & send" },
+];
 
 interface CompressedPhoto {
   id: string;
@@ -73,7 +87,7 @@ function getDraftSnapshot(): string | null {
   }
 }
 
-function saveDraftStorage(draft: DraftFields | null): void {
+function saveDraftStorage(draft: BookingDraft | null): void {
   try {
     if (draft === null) {
       window.localStorage.removeItem(DRAFT_KEY);
@@ -139,44 +153,27 @@ function getQuerySnapshot(): string {
 
 export default function ConsultationForm() {
   const queryString = useSyncExternalStore(subscribeQuery, getQuerySnapshot, () => "");
-  const searchParams = new URLSearchParams(queryString);
-  const paramArtist = searchParams.get("artist") ?? "";
-  const paramStyle = searchParams.get("style") ?? "";
-  const paramService = searchParams.get("service") ?? "";
-  const paramRef = searchParams.get("ref") ?? "";
+  const parsed = parseBookSearchParams(queryString);
 
-  const paramCoverup =
-    paramService.toLowerCase() === "coverups" || paramStyle.toLowerCase() === "coverup";
-  const paramValidArtist = VALID_ARTISTS.has(paramArtist) ? paramArtist : "";
-  const initialRefLabel = [paramRef, paramStyle].filter(Boolean).join(" · ");
-  const paramSeedIdea = paramRef
-    ? `Interested in a ${paramStyle ? `${paramStyle} ` : ""}piece inspired by "${paramRef}". `
-    : paramService === "coverups"
-      ? "Looking for a coverup consultation for an existing tattoo. "
-      : "";
+  const [step, setStep] = useState<WizardStep>(1);
+  const [fields, setFields] = useState<BookingDraft>(createEmptyDraft);
+  const [touched, setTouched] = useState<{
+    artist?: boolean;
+    idea?: boolean;
+    isCoverup?: boolean;
+  }>({});
 
-  const defaultFields = (): DraftFields => ({
-    name: "",
-    phone: "",
-    email: "",
-    instagram: "",
-    idea: "",
-    size: "",
-    placement: "",
-    dates: "",
-    artist: "no-preference",
-    firstTattoo: "no",
-    isCoverup: false,
-  });
+  const effectiveArtist = touched.artist ? fields.artist : parsed.artist || fields.artist;
+  const effectiveIdea = touched.idea ? fields.idea : fields.idea || parsed.seedIdea;
+  const effectiveCoverup = touched.isCoverup
+    ? fields.isCoverup
+    : parsed.isCoverup || fields.isCoverup;
 
-  const [fields, setFields] = useState<DraftFields>(defaultFields);
-  const [touched, setTouched] = useState<{ artist?: boolean; idea?: boolean; isCoverup?: boolean }>({});
-  const effectiveArtist = touched.artist ? fields.artist : paramValidArtist || fields.artist;
-  const effectiveIdea = touched.idea ? fields.idea : fields.idea || paramSeedIdea;
-  const effectiveCoverup = touched.isCoverup ? fields.isCoverup : paramCoverup || fields.isCoverup;
   const [photos, setPhotos] = useState<CompressedPhoto[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [dismissedDraftBanner, setDismissedDraftBanner] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [turnstileReset, setTurnstileReset] = useState(0);
   const [result, setResult] = useState<{ ok: boolean; error?: string } | null>(null);
@@ -195,10 +192,12 @@ export default function ConsultationForm() {
     fields.email === "" &&
     fields.phone === "";
 
-  function updateField<K extends keyof DraftFields>(key: K, value: DraftFields[K]) {
+  function updateField<K extends keyof BookingDraft>(key: K, value: BookingDraft[K]) {
     if (key === "artist" || key === "idea" || key === "isCoverup") {
       setTouched((prev) => ({ ...prev, [key]: true }));
     }
+    setDismissedDraftBanner(true);
+    setStepError(null);
     setFields((prev) => {
       const next = { ...prev, [key]: value };
       saveDraftStorage(next);
@@ -209,15 +208,22 @@ export default function ConsultationForm() {
   function restoreDraft() {
     if (!savedDraftJson) return;
     try {
-      const parsed = JSON.parse(savedDraftJson) as Partial<DraftFields>;
+      const parsedDraft = JSON.parse(savedDraftJson) as Partial<BookingDraft>;
       setTouched({ artist: true, idea: true, isCoverup: true });
       setFields((prev) => ({
         ...prev,
-        ...parsed,
-        artist: parsed.artist && VALID_ARTISTS.has(parsed.artist) ? parsed.artist : prev.artist,
-        isCoverup: typeof parsed.isCoverup === "boolean" ? parsed.isCoverup : prev.isCoverup,
+        ...parsedDraft,
+        artist:
+          parsedDraft.artist && VALID_ARTISTS.has(parsedDraft.artist)
+            ? parsedDraft.artist
+            : prev.artist,
+        isCoverup:
+          typeof parsedDraft.isCoverup === "boolean"
+            ? parsedDraft.isCoverup
+            : prev.isCoverup,
       }));
       setDismissedDraftBanner(true);
+      setStepError(null);
     } catch {
       saveDraftStorage(null);
     }
@@ -226,19 +232,25 @@ export default function ConsultationForm() {
   function clearDraft() {
     saveDraftStorage(null);
     setTouched({ artist: true, idea: true, isCoverup: true });
-    setFields(defaultFields());
+    setFields(createEmptyDraft());
     photos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
     setPhotos([]);
     setPhotoError(null);
+    setStepError(null);
+    setResult(null);
+    setStep(1);
     setDismissedDraftBanner(true);
   }
 
-  async function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
+  async function processIncomingFiles(incoming: File[]) {
     setPhotoError(null);
-    const incoming = Array.from(e.target.files ?? []);
     if (incoming.length === 0) return;
 
     const remainingSlots = MAX_PHOTOS - photos.length;
+    if (remainingSlots <= 0) {
+      setPhotoError(`You can attach up to ${MAX_PHOTOS} photos total.`);
+      return;
+    }
     if (incoming.length > remainingSlots) {
       setPhotoError(`You can attach up to ${MAX_PHOTOS} photos total.`);
     }
@@ -253,7 +265,9 @@ export default function ConsultationForm() {
       }
       const compressed = await compressImageFile(raw);
       if (compressed.size > 2 * 1024 * 1024) {
-        setPhotoError(`"${raw.name}" is still larger than 2 MB after compression. Try a smaller image.`);
+        setPhotoError(
+          `"${raw.name}" is still larger than 2 MB after compression. Try a smaller image.`
+        );
         continue;
       }
       processed.push({
@@ -272,6 +286,16 @@ export default function ConsultationForm() {
     }
   }
 
+  async function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    await processIncomingFiles(Array.from(e.target.files ?? []));
+  }
+
+  async function onDropFiles(e: React.DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setIsDragging(false);
+    await processIncomingFiles(Array.from(e.dataTransfer.files ?? []));
+  }
+
   function removePhoto(id: string) {
     setPhotos((prev) => {
       const target = prev.find((p) => p.id === id);
@@ -280,15 +304,94 @@ export default function ConsultationForm() {
     });
   }
 
+  function goToStep(target: WizardStep) {
+    setResult(null);
+    if (target <= step) {
+      setStepError(null);
+      setStep(target);
+      return;
+    }
+    if (step === 1) {
+      const err1 = validateStep1({
+        size: fields.size,
+        placement: fields.placement,
+        idea: effectiveIdea,
+      });
+      if (err1) {
+        setStepError(err1);
+        return;
+      }
+    }
+    setStepError(null);
+    setStep(target);
+  }
+
+  function handleNextFromStep1() {
+    const err = validateStep1({
+      size: fields.size,
+      placement: fields.placement,
+      idea: effectiveIdea,
+    });
+    if (err) {
+      setStepError(err);
+      return;
+    }
+    setStepError(null);
+    setStep(2);
+  }
+
+  function handleNextFromStep2() {
+    setStepError(null);
+    setStep(3);
+  }
+
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    formData.set("isCoverup", effectiveCoverup ? "yes" : "no");
-    formData.set("artist", effectiveArtist);
-    formData.set("idea", effectiveIdea);
-    if (initialRefLabel) {
-      formData.set("referencePiece", initialRefLabel);
+    setResult(null);
+
+    const err1 = validateStep1({
+      size: fields.size,
+      placement: fields.placement,
+      idea: effectiveIdea,
+    });
+    if (err1) {
+      setStep(1);
+      setStepError(err1);
+      return;
     }
+
+    const err3 = validateStep3({
+      name: fields.name,
+      phone: fields.phone,
+      email: fields.email,
+    });
+    if (err3) {
+      setStepError(err3);
+      return;
+    }
+
+    setStepError(null);
+
+    // Construct FormData cleanly from React state + compressed files + DOM Turnstile/honeypot
+    const formData = new FormData(e.currentTarget);
+    formData.set("name", fields.name.trim());
+    formData.set("email", fields.email.trim());
+    formData.set("phone", fields.phone.trim());
+    formData.set("instagram", fields.instagram.trim());
+    formData.set("idea", effectiveIdea.trim());
+    formData.set("size", fields.size);
+    formData.set("placement", fields.placement);
+    formData.set("dates", fields.dates.trim());
+    formData.set("artist", effectiveArtist);
+    formData.set("firstTattoo", fields.firstTattoo);
+    formData.set("isCoverup", effectiveCoverup ? "yes" : "");
+
+    if (parsed.refLabel) {
+      formData.set("referencePiece", parsed.refLabel);
+    } else {
+      formData.delete("referencePiece");
+    }
+
     formData.delete("references");
     for (const p of photos) {
       formData.append("references", p.file);
@@ -302,7 +405,8 @@ export default function ConsultationForm() {
           saveDraftStorage(null);
           photos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
           setPhotos([]);
-          setFields(defaultFields());
+          setFields(createEmptyDraft());
+          setStep(1);
         }
       } finally {
         setTurnstileReset((n) => n + 1);
@@ -310,111 +414,86 @@ export default function ConsultationForm() {
     });
   }
 
+  const sizeLabel = SIZE_OPTIONS.find((s) => s.value === fields.size)?.label ?? "Not set";
+  const placementLabel =
+    PLACEMENT_OPTIONS.find((p) => p.value === fields.placement)?.label ?? "Not set";
+  const artistLabel =
+    ARTIST_OPTIONS.find((a) => a.value === effectiveArtist)?.label ?? "No preference";
+  const isiahPhoto = ARTISTS.find((a) => a.slug === "isiah-jackson")?.photo ?? STUDIO_IMAGE;
+  const ideaChars = effectiveIdea.trim().length;
+  const step1Complete =
+    validateStep1({ size: fields.size, placement: fields.placement, idea: effectiveIdea }) ===
+    null;
+
   if (result?.ok) {
     return (
       <div
-        style={{
-          background: "rgba(230, 57, 70, 0.1)",
-          border: `2px solid ${BLEED_RED_BRIGHT}`,
-          padding: "32px 28px",
-          borderRadius: 2,
-        }}
         role="status"
+        aria-live="polite"
+        className="rounded-2xl border border-status-open/40 bg-surface-raised p-7 sm:p-9"
       >
-        <h3
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: 28,
-            color: BONE_WHITE,
-            margin: 0,
-            marginBottom: 12,
-            textTransform: "uppercase",
-            letterSpacing: "-0.01em",
-          }}
-        >
-          Got it — we&rsquo;ll be in touch
-        </h3>
-        <p style={{ fontSize: 16, lineHeight: 1.6, color: BONE_WHITE, opacity: 0.88, margin: 0, marginBottom: 16 }}>
-          You&rsquo;ll hear back within <strong>{POLICIES.responseSla}</strong>. We&rsquo;ll go over your idea, placement, sizing, and schedule.
-        </p>
-        <p style={{ fontSize: 14, color: BONE_WHITE, opacity: 0.78, margin: 0 }}>
-          When you&rsquo;re ready to lock your slot, the{" "}
-          <strong>
-            {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY} deposit
-          </strong>{" "}
-          can be paid in person or via our booking link once active.
-        </p>
-        <button
-          type="button"
-          onClick={() => setResult(null)}
-          style={{
-            marginTop: 20,
-            background: "transparent",
-            color: BONE_WHITE,
-            border: "2px solid rgba(245, 241, 232, 0.5)",
-            padding: "10px 18px",
-            fontSize: 13,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-            cursor: "pointer",
-            borderRadius: 2,
-          }}
-        >
-          Submit another inquiry
-        </button>
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-status-open/15 text-status-open">
+            <CheckCircle size={24} weight="regular" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="m-0 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+              Got it, we will be in touch
+            </h3>
+            <p className="mt-3 mb-0 text-base leading-relaxed text-ink-secondary">
+              You will hear back within{" "}
+              <strong className="font-semibold text-ink-primary">
+                {cleanPunctuation(POLICIES.responseSla)}
+              </strong>
+              . We will review your idea, placement, sizing, and schedule.
+            </p>
+            <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
+              When you are ready to lock your slot, the{" "}
+              <strong className="font-mono font-semibold text-ink-primary">
+                {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY}
+              </strong>{" "}
+              deposit applies toward your tattoo and can be paid in person or via our booking link.
+            </p>
+            <button
+              type="button"
+              onClick={() => setResult(null)}
+              className="btn-secondary mt-6 border-white/40 hover:border-white/60"
+            >
+              Submit another inquiry
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
+      {/* Hidden anti-spam honeypot */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -left-[9999px] h-px w-px overflow-hidden"
+      >
+        <label htmlFor="book-website">Website</label>
+        <input id="book-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      {/* Saved draft prompt */}
       {hasSavedDraft && (
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            padding: "12px 16px",
-            background: "rgba(201, 168, 76, 0.12)",
-            border: `1px solid ${GOLD}`,
-            fontSize: 13,
-            color: BONE_WHITE,
-          }}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/30 bg-surface-raised px-4 py-3 text-sm text-ink-primary">
           <span>You have an unfinished consultation draft saved on this device.</span>
-          <div style={{ display: "flex", gap: 8 }}>
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={restoreDraft}
-              style={{
-                background: GOLD,
-                color: INK_BLACK,
-                border: "none",
-                padding: "6px 12px",
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                cursor: "pointer",
-              }}
+              className="rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover cursor-pointer"
             >
               Restore draft
             </button>
             <button
               type="button"
               onClick={clearDraft}
-              style={{
-                background: "transparent",
-                color: BONE_WHITE,
-                border: "1px solid rgba(245, 241, 232, 0.4)",
-                padding: "6px 10px",
-                fontSize: 12,
-                fontWeight: 600,
-                textTransform: "uppercase",
-                cursor: "pointer",
-              }}
+              className="rounded-full border border-white/40 px-3 py-1.5 text-xs font-semibold text-ink-primary transition-colors hover:border-white/60 cursor-pointer"
             >
               Discard
             </button>
@@ -422,461 +501,622 @@ export default function ConsultationForm() {
         </div>
       )}
 
-      {initialRefLabel && (
-        <div
-          style={{
-            padding: "10px 14px",
-            background: "rgba(245, 241, 232, 0.06)",
-            borderLeft: `3px solid ${BLEED_RED_BRIGHT}`,
-            fontSize: 13,
-            color: BONE_WHITE,
-          }}
-        >
-          Reference selected: <strong>{initialRefLabel}</strong>
+      {/* Portfolio reference notice */}
+      {parsed.refLabel && (
+        <div className="flex items-center gap-3 rounded-xl border border-accent-text/40 bg-accent/10 px-4 py-3 text-sm text-ink-primary">
+          <ImageSquare size={18} weight="regular" aria-hidden="true" className="shrink-0 text-accent-text" />
+          <span>
+            Reference selected: <strong className="font-semibold">{parsed.refLabel}</strong>
+          </span>
         </div>
       )}
 
-      {result && !result.ok && result.error && (
-        <div
-          style={{
-            background: "rgba(230, 57, 70, 0.16)",
-            border: `2px solid ${BLEED_RED_BRIGHT}`,
-            padding: 14,
-            color: BONE_WHITE,
-            fontSize: 14,
-            borderRadius: 2,
-          }}
-          role="alert"
-        >
-          {result.error}
-        </div>
-      )}
+      {/* Clickable 3-step progress bar */}
+      <nav aria-label="Consultation progress" className="grid grid-cols-3 gap-2 sm:gap-3">
+        {WIZARD_STEPS.map((item) => {
+          const isCurrent = step === item.step;
+          const isDone =
+            (item.step === 1 && step > 1 && step1Complete) ||
+            (item.step === 2 && step > 2);
 
-      {/* Hidden anti-spam honeypot */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          width: 1,
-          height: 1,
-          overflow: "hidden",
-        }}
-      >
-        <label htmlFor="book-website">Website</label>
-        <input id="book-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
+          return (
+            <button
+              key={item.step}
+              type="button"
+              onClick={() => goToStep(item.step)}
+              aria-current={isCurrent ? "step" : undefined}
+              className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer sm:px-4 sm:py-3 ${
+                isCurrent
+                  ? "border-accent-text bg-accent/15 text-ink-primary"
+                  : isDone
+                    ? "border-status-open/45 bg-surface-raised/80 text-ink-primary hover:border-white/60"
+                    : "border-white/40 bg-surface-raised/40 text-ink-secondary hover:border-white/60 hover:text-ink-primary"
+              }`}
+            >
+              <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider">
+                {isDone ? (
+                  <Check size={12} weight="bold" aria-hidden="true" className="text-status-open" />
+                ) : (
+                  <span className={isCurrent ? "text-accent-text" : "text-ink-muted"}>
+                    0{item.step}
+                  </span>
+                )}
+                <span className="hidden sm:inline">{item.subtitle}</span>
+              </span>
+              <span className="mt-0.5 text-xs font-semibold text-ink-primary sm:text-sm">
+                {item.title}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
 
-      <div className="form-row-2">
-        <Field
-          label="Your name"
-          name="name"
-          required
-          autoComplete="name"
-          placeholder="Alex Smith"
-          value={fields.name}
-          onChange={(v) => updateField("name", v)}
-        />
-        <Field
-          label="Phone"
-          name="phone"
-          type="tel"
-          required
-          autoComplete="tel"
-          placeholder="(814) 555-0100"
-          value={fields.phone}
-          onChange={(v) => updateField("phone", v)}
-        />
-      </div>
+      {/* STEP 1: Your Piece */}
+      {step === 1 && (
+        <div className="space-y-6">
+          {/* Coverup toggle card */}
+          <label
+            htmlFor="book-coverup-toggle"
+            className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
+              effectiveCoverup
+                ? "border-accent-text bg-accent/15"
+                : "border-white/40 bg-surface-raised/50 hover:border-white/60"
+            }`}
+          >
+            <input
+              id="book-coverup-toggle"
+              type="checkbox"
+              checked={effectiveCoverup}
+              onChange={(e) => updateField("isCoverup", e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#DC2626] cursor-pointer"
+            />
+            <span className="text-sm leading-relaxed text-ink-primary">
+              <strong className="block font-semibold">
+                Covering or reworking an existing tattoo?
+              </strong>
+              <span className="mt-0.5 block text-xs text-ink-secondary">
+                {effectiveCoverup
+                  ? "Coverup mode active: attach a clear, well-lit photo of the current tattoo below so your artist can assess coverage and sizing."
+                  : "Check this if we are working over or refreshing an older piece."}
+              </span>
+            </span>
+          </label>
 
-      <div className="form-row-2">
-        <Field
-          label="Email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="alex@example.com"
-          value={fields.email}
-          onChange={(v) => updateField("email", v)}
-        />
-        <Field
-          label="Instagram (optional)"
-          name="instagram"
-          placeholder="@handle"
-          value={fields.instagram}
-          onChange={(v) => updateField("instagram", v)}
-        />
-      </div>
+          {/* Visual selectable Size cards */}
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+              Approximate size <span className="text-accent-text">*</span>
+            </legend>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {SIZE_OPTIONS.map((opt) => {
+                const selected = fields.size === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => updateField("size", opt.value)}
+                    className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                      selected
+                        ? "border-accent-text bg-accent/15 text-ink-primary"
+                        : "border-white/40 bg-surface-raised/50 text-ink-primary hover:border-white/60"
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="text-sm font-semibold">{opt.label}</span>
+                      <span
+                        className={`font-mono text-xs ${
+                          selected ? "text-accent-text" : "text-ink-muted"
+                        }`}
+                      >
+                        {opt.guide}
+                      </span>
+                    </div>
+                    <span className="mt-1 text-xs text-ink-secondary">{opt.detail}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-      {/* Coverup toggle */}
-      <label
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          gap: 12,
-          padding: "14px 16px",
-          background: effectiveCoverup ? "rgba(230, 57, 70, 0.12)" : "rgba(245, 241, 232, 0.04)",
-          border: `1px solid ${effectiveCoverup ? BLEED_RED_BRIGHT : "rgba(245, 241, 232, 0.16)"}`,
-          cursor: "pointer",
-        }}
-      >
-        <input
-          type="checkbox"
-          name="isCoverup"
-          value="yes"
-          checked={effectiveCoverup}
-          onChange={(e) => updateField("isCoverup", e.target.checked)}
-          style={{ width: 18, height: 18, marginTop: 2, accentColor: BLEED_RED_BRIGHT }}
-        />
-        <span style={{ fontSize: 14, lineHeight: 1.5, color: BONE_WHITE }}>
-          <strong>This is a coverup or rework of an existing tattoo</strong>
-          <span style={{ display: "block", fontSize: 13, opacity: 0.78 }}>
-            Attach a clear, well-lit photo of the current tattoo below so your artist can assess coverage options.
-          </span>
-        </span>
-      </label>
+          {/* Tap-to-select Placement pills */}
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+              Body placement <span className="text-accent-text">*</span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {PLACEMENT_OPTIONS.map((opt) => {
+                const selected = fields.placement === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => updateField("placement", opt.value)}
+                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                      selected
+                        ? "border-accent bg-accent text-white"
+                        : "border-white/40 bg-surface-raised/50 text-ink-primary hover:border-white/60"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-      <FieldTextarea
-        label="Tell us about your idea"
-        name="idea"
-        required
-        placeholder="What do you want? Describe the design, style, coverup details, or reference ideas. Even rough concepts are great."
-        value={effectiveIdea}
-        onChange={(v) => updateField("idea", v)}
-      />
-
-      {/* Reference / existing tattoo photo uploader */}
-      <div
-        style={{
-          padding: 16,
-          background: "rgba(245, 241, 232, 0.04)",
-          border: `1px dashed ${effectiveCoverup ? BLEED_RED_BRIGHT : "rgba(245, 241, 232, 0.28)"}`,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 8,
-            marginBottom: 8,
-          }}
-        >
-          <span style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: BONE_WHITE }}>
-            {effectiveCoverup ? "Existing tattoo & inspiration photos" : "Reference photos (optional)"}
-          </span>
-          <span style={{ fontSize: 12, opacity: 0.7, color: BONE_WHITE }}>
-            {photos.length}/{MAX_PHOTOS} attached · JPG/PNG/WebP
-          </span>
-        </div>
-        <p style={{ fontSize: 13, opacity: 0.75, margin: "0 0 12px", lineHeight: 1.5, color: BONE_WHITE }}>
-          {effectiveCoverup
-            ? "Upload a well-lit, in-focus photo of your old tattoo (plus 1–2 style references)."
-            : "Attach up to 3 reference images or placement photos — compressed automatically before sending."}
-        </p>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          disabled={photos.length >= MAX_PHOTOS}
-          onChange={onFilesSelected}
-          aria-label="Attach reference photos"
-          style={{ fontSize: 13, color: BONE_WHITE, maxWidth: "100%" }}
-        />
-
-        {photoError && (
-          <p role="alert" style={{ fontSize: 13, color: BLEED_RED_BRIGHT, margin: "10px 0 0", fontWeight: 600 }}>
-            {photoError}
-          </p>
-        )}
-
-        {photos.length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 14 }}>
-            {photos.map((p) => (
-              <div
-                key={p.id}
-                style={{
-                  position: "relative",
-                  width: 92,
-                  border: "1px solid rgba(245, 241, 232, 0.25)",
-                  background: INK_BLACK,
-                }}
+          {/* Tattoo idea textarea */}
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label
+                htmlFor="book-idea"
+                className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={p.previewUrl}
-                  alt={p.file.name}
-                  width={92}
-                  height={92}
-                  style={{ display: "block", width: 92, height: 92, objectFit: "cover" }}
-                />
+                Tell us about your idea <span className="text-accent-text">*</span>
+              </label>
+              <span
+                className={`font-mono text-xs ${
+                  ideaChars >= 20 ? "text-status-open" : "text-ink-muted"
+                }`}
+              >
+                {ideaChars} / 20 min chars
+              </span>
+            </div>
+            <textarea
+              id="book-idea"
+              name="idea"
+              rows={4}
+              required
+              value={effectiveIdea}
+              onChange={(e) => updateField("idea", e.target.value)}
+              placeholder="Describe the subject, style (black & grey, color, fine line), coverup notes, or rough concept."
+              className="form-input resize-y min-h-[120px]"
+            />
+          </div>
+
+          {/* Drag/tap 3-photo reference uploader */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (photos.length < MAX_PHOTOS) setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={onDropFiles}
+            className={`rounded-xl border border-dashed p-4 transition-colors sm:p-5 ${
+              isDragging
+                ? "border-accent-text bg-accent/15"
+                : effectiveCoverup
+                  ? "border-accent-text/70 bg-surface-raised/70"
+                  : "border-white/40 bg-surface-raised/50 hover:border-white/60"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+                {effectiveCoverup
+                  ? "Existing tattoo & style photos"
+                  : "Reference photos (optional)"}
+              </span>
+              <span className="font-mono text-xs text-ink-muted">
+                {photos.length}/{MAX_PHOTOS} attached
+              </span>
+            </div>
+            <p className="mt-1.5 mb-3 text-xs leading-relaxed text-ink-secondary">
+              {effectiveCoverup
+                ? "Upload a clear, in-focus photo of your current tattoo plus 1 to 2 style references. Compressed automatically before sending."
+                : "Drop or tap to add up to 3 reference images or placement photos (JPG, PNG, WebP). Compressed automatically."}
+            </p>
+
+            <input
+              ref={fileInputRef}
+              id="book-photos"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={photos.length >= MAX_PHOTOS}
+              onChange={onFilesSelected}
+              aria-label="Attach reference photos"
+              className="sr-only"
+            />
+
+            <button
+              type="button"
+              disabled={photos.length >= MAX_PHOTOS}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-canvas px-4 py-2 text-xs font-semibold text-ink-primary transition-colors hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            >
+              <UploadSimple size={16} weight="regular" aria-hidden="true" />
+              <span>
+                {photos.length >= MAX_PHOTOS ? "Maximum 3 photos attached" : "Choose photos"}
+              </span>
+            </button>
+
+            {photoError && (
+              <p role="alert" className="mt-3 mb-0 text-xs font-semibold text-accent-text">
+                {photoError}
+              </p>
+            )}
+
+            {photos.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                {photos.map((p) => (
+                  <div
+                    key={p.id}
+                    className="relative w-24 overflow-hidden rounded-xl border border-white/25 bg-canvas"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.previewUrl}
+                      alt={p.file.name}
+                      width={96}
+                      height={96}
+                      className="block h-24 w-24 object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(p.id)}
+                      aria-label={`Remove ${p.file.name}`}
+                      className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-white/40 bg-canvas/90 text-ink-primary transition-colors hover:border-white/80 cursor-pointer"
+                    >
+                      <X size={12} weight="bold" aria-hidden="true" />
+                    </button>
+                    <div className="px-2 py-1 text-center font-mono text-[11px] text-ink-secondary">
+                      {p.sizeKB} KB
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2: Artist & Timing */}
+      {step === 2 && (
+        <div className="space-y-6">
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+              Artist preference
+            </legend>
+            <div className="grid grid-cols-1 gap-3">
+              {ARTIST_OPTIONS.map((opt) => {
+                const selected = effectiveArtist === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => updateField("artist", opt.value)}
+                    className={`flex items-center gap-4 rounded-xl border p-4 text-left transition-colors cursor-pointer ${
+                      selected
+                        ? "border-accent-text bg-accent/15"
+                        : "border-white/40 bg-surface-raised/50 hover:border-white/60"
+                    }`}
+                  >
+                    {opt.value === "isiah-jackson" ? (
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-canvas">
+                        <OptimizedPhoto
+                          src={isiahPhoto}
+                          alt="Isiah Jackson"
+                          width={112}
+                          height={112}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    ) : opt.value === "courtney-fetzer" ? (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-canvas font-display text-lg font-bold text-ink-primary">
+                        CF
+                      </div>
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-canvas text-accent-text">
+                        <Sparkle size={22} weight="regular" aria-hidden="true" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-base font-semibold text-ink-primary">
+                          {opt.label}
+                        </span>
+                        <span className="font-mono text-xs text-accent-text">{opt.role}</span>
+                      </div>
+                      <p className="mt-1 mb-0 text-xs leading-relaxed text-ink-secondary">
+                        {opt.summary}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* First tattoo segmented pills */}
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+              Is this your first tattoo?
+            </legend>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {FIRST_TATTOO_OPTIONS.map((opt) => {
+                const selected = fields.firstTattoo === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => updateField("firstTattoo", opt.value)}
+                    className={`rounded-full border px-4 py-2.5 text-center text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                      selected
+                        ? "border-accent bg-accent text-white"
+                        : "border-white/40 bg-surface-raised/50 text-ink-primary hover:border-white/60"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Optional preferred timeframe */}
+          <div>
+            <label
+              htmlFor="book-dates"
+              className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+            >
+              Preferred timeframe (optional)
+            </label>
+            <input
+              id="book-dates"
+              name="dates"
+              type="text"
+              value={fields.dates}
+              onChange={(e) => updateField("dates", e.target.value)}
+              placeholder="e.g. Next 2 to 3 weeks, Fridays, or afternoons"
+              className="form-input"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3: Contact & Send */}
+      {step === 3 && (
+        <div className="space-y-6">
+          <div className="form-row-2">
+            <div>
+              <label
+                htmlFor="book-name"
+                className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+              >
+                Your name <span className="text-accent-text">*</span>
+              </label>
+              <input
+                id="book-name"
+                name="name"
+                type="text"
+                required
+                autoComplete="name"
+                placeholder="Alex Smith"
+                value={fields.name}
+                onChange={(e) => updateField("name", e.target.value)}
+                className="form-input"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="book-phone"
+                className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+              >
+                Phone <span className="text-accent-text">*</span>
+              </label>
+              <input
+                id="book-phone"
+                name="phone"
+                type="tel"
+                required
+                autoComplete="tel"
+                placeholder="(814) 555-0100"
+                value={fields.phone}
+                onChange={(e) => updateField("phone", e.target.value)}
+                className="form-input"
+              />
+            </div>
+          </div>
+
+          <div className="form-row-2">
+            <div>
+              <label
+                htmlFor="book-email"
+                className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+              >
+                Email <span className="text-accent-text">*</span>
+              </label>
+              <input
+                id="book-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="alex@example.com"
+                value={fields.email}
+                onChange={(e) => updateField("email", e.target.value)}
+                className="form-input"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="book-instagram"
+                className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+              >
+                Instagram (optional)
+              </label>
+              <input
+                id="book-instagram"
+                name="instagram"
+                type="text"
+                placeholder="@handle"
+                value={fields.instagram}
+                onChange={(e) => updateField("instagram", e.target.value)}
+                className="form-input"
+              />
+            </div>
+          </div>
+
+          {/* Live selection recap + $65 deposit clarity */}
+          <div className="rounded-xl border border-white/20 bg-canvas p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+                Request Summary
+              </span>
+              <div className="flex items-center gap-3 text-xs">
                 <button
                   type="button"
-                  onClick={() => removePhoto(p.id)}
-                  aria-label={`Remove ${p.file.name}`}
-                  style={{
-                    position: "absolute",
-                    top: 4,
-                    right: 4,
-                    width: 22,
-                    height: 22,
-                    background: "rgba(10, 10, 10, 0.88)",
-                    color: BONE_WHITE,
-                    border: "1px solid rgba(245, 241, 232, 0.5)",
-                    cursor: "pointer",
-                    fontSize: 12,
-                    lineHeight: 1,
-                    padding: 0,
-                  }}
+                  onClick={() => goToStep(1)}
+                  className="font-semibold text-accent-text hover:underline cursor-pointer"
                 >
-                  ✕
+                  Edit piece
                 </button>
-                <div style={{ fontSize: 10, padding: "3px 4px", textAlign: "center", opacity: 0.75 }}>
-                  {p.sizeKB} KB
-                </div>
+                <button
+                  type="button"
+                  onClick={() => goToStep(2)}
+                  className="font-semibold text-accent-text hover:underline cursor-pointer"
+                >
+                  Edit artist
+                </button>
               </div>
-            ))}
+            </div>
+
+            <dl className="mt-3 mb-0 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
+              <div>
+                <dt className="text-ink-muted">Size</dt>
+                <dd className="m-0 font-semibold text-ink-primary">{sizeLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Placement</dt>
+                <dd className="m-0 font-semibold text-ink-primary">{placementLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Artist</dt>
+                <dd className="m-0 font-semibold text-ink-primary">{artistLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Coverup</dt>
+                <dd className="m-0 font-semibold text-ink-primary">
+                  {effectiveCoverup ? "Yes" : "No"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Photos</dt>
+                <dd className="m-0 font-mono font-semibold text-ink-primary">
+                  {photos.length}/{MAX_PHOTOS}
+                </dd>
+              </div>
+              {fields.dates.trim() && (
+                <div>
+                  <dt className="text-ink-muted">Timeframe</dt>
+                  <dd className="m-0 truncate font-semibold text-ink-primary">
+                    {fields.dates.trim()}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <p className="mt-3.5 mb-0 border-t border-white/10 pt-3 text-xs leading-relaxed text-ink-secondary">
+              Consultations are free. Once you approve the design and lock your date, a{" "}
+              <strong className="font-mono text-ink-primary">
+                {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY}
+              </strong>{" "}
+              deposit applies toward the final cost of your tattoo.
+            </p>
+          </div>
+
+          <TurnstileField action="consultation" resetNonce={turnstileReset} />
+        </div>
+      )}
+
+      {/* Scoped inline validation / submission alert */}
+      <div aria-live="polite" className="min-h-0">
+        {(stepError || (result && !result.ok && result.error)) && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-accent-text bg-accent/15 p-3.5 text-sm text-ink-primary"
+          >
+            <WarningCircle
+              size={18}
+              weight="regular"
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-accent-text"
+            />
+            <span>{stepError ?? result?.error}</span>
           </div>
         )}
       </div>
 
-      <div className="form-row-2">
-        <FieldSelect
-          label="Approximate size"
-          name="size"
-          required
-          value={fields.size}
-          onChange={(v) => updateField("size", v)}
-          options={[
-            { value: "", label: "Select..." },
-            { value: "small", label: 'Small (under 4")' },
-            { value: "medium", label: 'Medium (4"–7")' },
-            { value: "large", label: 'Large (8"–12")' },
-            { value: "xl", label: 'Extra Large (12"+ / sleeve / back piece)' },
-            { value: "unsure", label: "Not sure yet" },
-          ]}
-        />
-        <FieldSelect
-          label="Placement"
-          name="placement"
-          required
-          value={fields.placement}
-          onChange={(v) => updateField("placement", v)}
-          options={[
-            { value: "", label: "Select..." },
-            { value: "forearm", label: "Forearm" },
-            { value: "upper-arm", label: "Upper arm" },
-            { value: "shoulder", label: "Shoulder" },
-            { value: "back", label: "Back" },
-            { value: "chest", label: "Chest" },
-            { value: "ribs", label: "Ribs" },
-            { value: "leg", label: "Leg / calf / thigh" },
-            { value: "wrist", label: "Wrist / hand" },
-            { value: "neck", label: "Neck" },
-            { value: "other", label: "Other (describe above)" },
-          ]}
-        />
-      </div>
+      {/* Step navigation & submit actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+        <div className="flex items-center gap-2.5">
+          {step > 1 && (
+            <button
+              type="button"
+              onClick={() => goToStep((step - 1) as WizardStep)}
+              className="btn-secondary border-white/40 hover:border-white/60"
+            >
+              <ArrowLeft size={16} weight="regular" aria-hidden="true" />
+              <span>Back</span>
+            </button>
+          )}
 
-      <div className="form-row-2">
-        <Field
-          label="Preferred timeframe"
-          name="dates"
-          placeholder="e.g. next 2–3 weeks or specific days"
-          value={fields.dates}
-          onChange={(v) => updateField("dates", v)}
-        />
-        <FieldSelect
-          label="Artist preference"
-          name="artist"
-          value={effectiveArtist}
-          onChange={(v) => updateField("artist", v)}
-          options={[
-            { value: "no-preference", label: "No preference — match me" },
-            { value: "isiah-jackson", label: "Isiah Jackson (Owner · Lead Artist)" },
-            { value: "courtney-fetzer", label: "Courtney Fetzer (Apprentice Artist)" },
-          ]}
-        />
-      </div>
+          {(fields.name || fields.size || fields.placement || effectiveIdea || photos.length > 0) && (
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-4 py-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-white/60 hover:text-ink-primary cursor-pointer"
+            >
+              <Trash size={14} weight="regular" aria-hidden="true" />
+              <span>Clear draft</span>
+            </button>
+          )}
+        </div>
 
-      <FieldSelect
-        label="Is this your first tattoo?"
-        name="firstTattoo"
-        value={fields.firstTattoo}
-        onChange={(v) => updateField("firstTattoo", v)}
-        options={[
-          { value: "no", label: "No, I have others" },
-          { value: "yes", label: "Yes — this will be my first" },
-          { value: "first-with-shop", label: "First at Bleeding Ink, but I have others" },
-        ]}
-      />
-
-      <TurnstileField action="consultation" resetNonce={turnstileReset} />
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 8 }}>
-        <button
-          type="submit"
-          disabled={pending}
-          className="btn-ui"
-          style={{
-            flex: 1,
-            minWidth: 220,
-            background: pending ? "rgba(139, 0, 0, 0.55)" : BLEED_RED,
-            color: BONE_WHITE,
-            border: `2px solid ${BLEED_RED}`,
-            padding: "16px 32px",
-            fontSize: 15,
-            fontWeight: 700,
-            letterSpacing: "0.05em",
-            textTransform: "uppercase",
-            cursor: pending ? "wait" : "pointer",
-            fontFamily: "var(--font-body)",
-            borderRadius: 2,
-          }}
-        >
-          {pending ? "Sending..." : "Send Consultation Request"}
-        </button>
-
-        {(fields.name || effectiveIdea || photos.length > 0) && (
+        {step === 1 && (
           <button
             type="button"
-            onClick={clearDraft}
-            style={{
-              background: "transparent",
-              color: BONE_WHITE,
-              border: "1px solid rgba(245, 241, 232, 0.35)",
-              padding: "16px 18px",
-              fontSize: 13,
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
-              cursor: "pointer",
-              borderRadius: 2,
-            }}
+            onClick={handleNextFromStep1}
+            className="btn-primary ml-auto"
           >
-            Clear draft
+            <span>Next: Artist &amp; Timing</span>
+            <ArrowRight size={16} weight="regular" aria-hidden="true" />
+          </button>
+        )}
+
+        {step === 2 && (
+          <button
+            type="button"
+            onClick={handleNextFromStep2}
+            className="btn-primary ml-auto"
+          >
+            <span>Next: Contact &amp; Send</span>
+            <ArrowRight size={16} weight="regular" aria-hidden="true" />
+          </button>
+        )}
+
+        {step === 3 && (
+          <button
+            type="submit"
+            disabled={pending}
+            className="btn-primary ml-auto min-w-[220px] disabled:cursor-wait disabled:opacity-65"
+          >
+            <PaperPlaneTilt size={16} weight="regular" aria-hidden="true" />
+            <span>{pending ? "Sending..." : "Send Consultation Request"}</span>
           </button>
         )}
       </div>
 
-      <p style={{ fontSize: 13, color: BONE_WHITE, opacity: 0.7, margin: 0, textAlign: "center" }}>
-        Free consultation. Draft saves locally on your device. We&rsquo;ll respond within {POLICIES.responseSla}.
+      <p className="m-0 text-center text-xs text-ink-muted">
+        Free consultation. Draft saves locally on your device. We respond within{" "}
+        {cleanPunctuation(POLICIES.responseSla)}.
       </p>
     </form>
-  );
-}
-
-function Field({
-  label,
-  name,
-  type = "text",
-  required,
-  placeholder,
-  autoComplete,
-  value,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  required?: boolean;
-  placeholder?: string;
-  autoComplete?: string;
-  value: string;
-  onChange: (val: string) => void;
-}) {
-  return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: BONE_WHITE }}>
-        {label} {required && <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>}
-      </span>
-      <input
-        name={name}
-        type={type}
-        required={required}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="form-input"
-        style={{ background: BONE_WHITE, color: INK_BLACK }}
-      />
-    </label>
-  );
-}
-
-function FieldTextarea({
-  label,
-  name,
-  required,
-  placeholder,
-  value,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  required?: boolean;
-  placeholder?: string;
-  value: string;
-  onChange: (val: string) => void;
-}) {
-  return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: BONE_WHITE }}>
-        {label} {required && <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>}
-      </span>
-      <textarea
-        name={name}
-        required={required}
-        placeholder={placeholder}
-        rows={4}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="form-input"
-        style={{ background: BONE_WHITE, color: INK_BLACK, resize: "vertical", fontFamily: "inherit" }}
-      />
-    </label>
-  );
-}
-
-function FieldSelect({
-  label,
-  name,
-  required,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  name: string;
-  required?: boolean;
-  value: string;
-  onChange: (val: string) => void;
-  options: { value: string; label: string }[];
-}) {
-  return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: BONE_WHITE }}>
-        {label} {required && <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>}
-      </span>
-      <select
-        name={name}
-        required={required}
-        className="form-input"
-        style={{ background: BONE_WHITE, color: INK_BLACK }}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

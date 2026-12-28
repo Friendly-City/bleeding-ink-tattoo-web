@@ -1,18 +1,18 @@
 /**
- * Contact — /contact.
+ * Contact - /contact.
  *
- * Two-column layout:
- * - Left: contact form (client component, server action)
- * - Right: shop info, hours, map, phone CTA
+ * Two-column Obsidian Atelier layout:
+ * - Left: elevated contact form card (client component + server action)
+ * - Right: studio address, clickable phone, live OpenStatusBadge + hours card, and dark-styled Google Map
  */
 
+import { ArrowUpRight, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
+import OpenStatusBadge from "@/components/OpenStatusBadge";
+import PageHeader from "@/components/PageHeader";
+import { OG_IMAGE, POLICIES, SHOP } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import SectionHeading from "@/components/SectionHeading";
+import { cleanPunctuation, mapsEmbedUrl, mapsLink, telLink } from "@/lib/utils";
 import ContactForm from "./ContactForm";
-import { SHOP, BLEED_RED_BRIGHT, BONE_WHITE, OG_IMAGE, POLICIES } from "@/lib/constants";
-import { mapsEmbedUrl, mapsLink, telLink } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "Contact",
@@ -22,160 +22,124 @@ export const metadata = buildMetadata({
 });
 
 export default function ContactPage() {
+  const responseWindow = cleanPunctuation(POLICIES.responseSla);
+
   return (
     <>
-      <Hero
-        variant="compact"
+      <PageHeader
         eyebrow="Contact"
         headline="Get in Touch"
-        tagline={`Free consultation, no obligation. Drop a message and we'll get back within ${POLICIES.responseSla}.`}
-      />
-
-      <Breadcrumbs
-        items={[
+        description={`Free consultation, no obligation. Drop a message or call the shop and we will get back within ${responseWindow}.`}
+        badge={<OpenStatusBadge />}
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Contact", href: "/contact" },
         ]}
       />
 
-      <section style={{ padding: "48px 24px 80px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: 48,
-            }}
-          >
-            {/* Form */}
-            <div>
-              <SectionHeading
-                surface="dark"
-                eyebrow="Send a Message"
-                heading="Tell us about your idea"
-                body="The more detail you give us — style, size, placement, references — the faster we can give you a useful reply."
-              />
+      <section className="bg-canvas py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left: elevated obsidian contact form */}
+            <div className="rounded-2xl border border-white/15 bg-surface p-6 sm:p-8 lg:col-span-7">
+              <div className="mb-6 border-b border-white/10 pb-5">
+                <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+                  Send a message
+                </h2>
+                <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-secondary">
+                  The more detail you share on style, size, placement, or questions, the faster we can send a useful reply.
+                </p>
+              </div>
               <ContactForm />
             </div>
 
-            {/* Shop info */}
-            <div>
-              <SectionHeading
-                surface="dark"
-                eyebrow="Visit or Call"
-                heading="Walk-ins welcome"
-              />
+            {/* Right: studio info, hours card, and dark-styled Google Map */}
+            <div className="space-y-6 lg:col-span-5">
+              <div className="rounded-2xl border border-white/15 bg-surface p-6 sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                  <h2 className="m-0 font-display text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+                    Visit or Call
+                  </h2>
+                  <OpenStatusBadge />
+                </div>
 
-              <div style={{ marginBottom: 32 }}>
-                <div
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    color: BLEED_RED_BRIGHT,
-                    marginBottom: 8,
-                  }}
-                >
-                  Address
+                {/* Address */}
+                <div className="mt-5">
+                  <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
+                    Address
+                  </div>
+                  <div className="mt-2 space-y-0.5 text-base leading-relaxed text-ink-secondary">
+                    <div className="font-semibold text-ink-primary">{SHOP.address.mall}</div>
+                    <div>
+                      {SHOP.address.street}
+                      {SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}
+                    </div>
+                    <div>
+                      {SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}
+                    </div>
+                  </div>
+                  <a
+                    href={mapsLink()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-accent-text no-underline transition-colors hover:text-ink-primary"
+                  >
+                    <MapPin size={15} weight="regular" aria-hidden="true" />
+                    <span>Open in Google Maps</span>
+                    <ArrowUpRight size={14} weight="regular" aria-hidden="true" />
+                  </a>
                 </div>
-                <div style={{ fontSize: 17, lineHeight: 1.6, color: BONE_WHITE }}>
-                  <div style={{ fontWeight: 700 }}>{SHOP.address.mall}</div>
-                  <div>{SHOP.address.street}{SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}</div>
-                  <div>{SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}</div>
+
+                {/* Phone */}
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
+                    Phone
+                  </div>
+                  <a
+                    href={telLink()}
+                    className="mt-2 inline-flex items-center gap-2.5 font-mono text-2xl font-bold tracking-tight text-ink-primary no-underline transition-colors hover:text-accent-text sm:text-3xl"
+                    aria-label={`Call Bleeding Ink at ${SHOP.phone.display}`}
+                  >
+                    <Phone size={22} weight="regular" aria-hidden="true" className="text-accent-text" />
+                    <span>{SHOP.phone.display}</span>
+                  </a>
                 </div>
-                <a
-                  href={mapsLink()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: "inline-block",
-                    marginTop: 12,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    color: BLEED_RED_BRIGHT,
-                    textDecoration: "none",
-                  }}
-                >
-                  Open in Google Maps →
-                </a>
+
+                {/* Hours */}
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <div className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
+                    Hours
+                  </div>
+                  <ul className="m-0 list-none divide-y divide-white/8 p-0 text-sm">
+                    {SHOP.hours.map((h) => {
+                      const isClosed = h.hours === "Closed";
+                      return (
+                        <li
+                          key={h.day}
+                          className="flex items-center justify-between gap-4 py-2"
+                        >
+                          <span className="font-medium text-ink-primary">{h.day}</span>
+                          <span
+                            className={`font-mono text-xs sm:text-sm ${
+                              isClosed ? "text-ink-muted" : "text-ink-secondary"
+                            }`}
+                          >
+                            {cleanPunctuation(h.hours)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
 
-              <div style={{ marginBottom: 32 }}>
-                <div
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    color: BLEED_RED_BRIGHT,
-                    marginBottom: 8,
-                  }}
-                >
-                  Phone
-                </div>
-                <a
-                  href={telLink()}
-                  style={{
-                    display: "inline-block",
-                    fontFamily: "var(--font-display)",
-                    fontSize: 36,
-                    color: BONE_WHITE,
-                    textDecoration: "none",
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  {SHOP.phone.display}
-                </a>
-              </div>
-
-              <div style={{ marginBottom: 32 }}>
-                <div
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    color: BLEED_RED_BRIGHT,
-                    marginBottom: 8,
-                  }}
-                >
-                  Hours
-                </div>
-                <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 15, lineHeight: 1.9 }}>
-                  {SHOP.hours.map((h) => (
-                    <li
-                      key={h.day}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 16,
-                        maxWidth: 300,
-                        color: BONE_WHITE,
-                      }}
-                    >
-                      <span>{h.day}</span>
-                      <span
-                        style={{
-                          fontWeight: h.hours === "Closed" ? 400 : 600,
-                          color: h.hours === "Closed" ? "rgba(245, 241, 232, 0.65)" : BONE_WHITE,
-                        }}
-                      >
-                        {h.hours}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
+              {/* Dark-styled Google Maps embed */}
+              <div className="overflow-hidden rounded-2xl border border-white/15 bg-surface">
                 <iframe
                   src={mapsEmbedUrl()}
                   width="100%"
-                  height="240"
-                  style={{ border: 0, display: "block" }}
+                  height="260"
+                  className="block w-full border-0 [filter:grayscale(0.35)_invert(0.92)_hue-rotate(180deg)_contrast(0.95)]"
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"

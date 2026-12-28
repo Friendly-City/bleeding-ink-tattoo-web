@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * ContactForm — client component for /contact.
+ * ContactForm - Obsidian Atelier client component for /contact.
  * Uses the server action submitContact() defined in ./actions.ts.
  */
 
 import { useState, useTransition } from "react";
-import { submitContact } from "./actions";
+import { CheckCircle, PaperPlaneTilt, WarningCircle } from "@phosphor-icons/react";
 import TurnstileField from "@/components/TurnstileField";
-import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE, INK_BLACK, POLICIES } from "@/lib/constants";
+import { POLICIES } from "@/lib/constants";
+import { cleanPunctuation } from "@/lib/utils";
+import { submitContact } from "./actions";
 
 const SUBJECTS = [
   "General inquiry",
@@ -26,6 +28,8 @@ export default function ContactForm() {
     error?: string;
     preview?: Record<string, string>;
   } | null>(null);
+
+  const responseWindow = cleanPunctuation(POLICIES.responseSla);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,157 +51,145 @@ export default function ContactForm() {
   if (result?.ok) {
     return (
       <div
-        style={{
-          padding: 32,
-          background: BONE_WHITE,
-          color: INK_BLACK,
-          border: `2px solid ${BLEED_RED}`,
-        }}
         role="status"
+        aria-live="polite"
+        className="rounded-2xl border border-status-open/40 bg-surface-raised p-7 sm:p-8"
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span
-            style={{
-              flexShrink: 0,
-              width: 32,
-              height: 32,
-              background: BLEED_RED,
-              color: BONE_WHITE,
-              borderRadius: 16,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 700,
-              fontSize: 18,
-            }}
-            aria-hidden="true"
-          >
-            ✓
-          </span>
-          <h3
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 26,
-              textTransform: "uppercase",
-              margin: 0,
-              letterSpacing: "-0.01em",
-            }}
-          >
-            Message received
-          </h3>
-        </div>
-        <p style={{ margin: "0 0 16px", opacity: 0.85, fontSize: 15, lineHeight: 1.6 }}>
-          We&rsquo;ll respond within <strong>{POLICIES.responseSla}</strong>. For anything urgent, give us a call during shop hours.
-        </p>
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-status-open/15 text-status-open">
+            <CheckCircle size={24} weight="regular" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="m-0 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+              Message received
+            </h3>
+            <p className="mt-2.5 mb-0 text-base leading-relaxed text-ink-secondary">
+              We will respond within{" "}
+              <strong className="font-semibold text-ink-primary">{responseWindow}</strong>. For
+              anything urgent, give us a call during shop hours.
+            </p>
 
-        {result.preview && (
-          <details
-            style={{
-              marginTop: 16,
-              paddingTop: 16,
-              borderTop: "1px solid rgba(10, 10, 10, 0.1)",
-            }}
-          >
-            <summary
-              style={{
-                cursor: "pointer",
-                fontSize: 13,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                marginBottom: 8,
-              }}
+            {result.preview && (
+              <details className="mt-5 border-t border-white/10 pt-4">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+                  Your submission
+                </summary>
+                <dl className="mt-3 mb-0 space-y-2 text-xs text-ink-secondary">
+                  {Object.entries(result.preview).map(([k, v]) => (
+                    <div key={k} className="flex flex-wrap gap-1.5">
+                      <dt className="font-semibold capitalize text-ink-primary">{k}:</dt>
+                      <dd className="m-0 break-words">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setResult(null)}
+              className="btn-secondary mt-6 border-white/40 hover:border-white/60"
             >
-              Your submission
-            </summary>
-            <dl style={{ margin: 0, fontSize: 13 }}>
-              {Object.entries(result.preview).map(([k, v]) => (
-                <div key={k} style={{ marginBottom: 6 }}>
-                  <dt style={{ display: "inline", fontWeight: 700, textTransform: "capitalize", marginRight: 6 }}>
-                    {k}:
-                  </dt>
-                  <dd style={{ display: "inline", margin: 0, opacity: 0.85 }}>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </details>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setResult(null)}
-          style={{
-            marginTop: 20,
-            background: "transparent",
-            color: BLEED_RED,
-            border: `2px solid ${BLEED_RED}`,
-            padding: "8px 18px",
-            fontSize: 13,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-            cursor: "pointer",
-          }}
-        >
-          Send another message
-        </button>
+              Send another message
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <form onSubmit={onSubmit} className="space-y-5">
       {/* Hidden anti-spam honeypot */}
       <div
         aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          width: 1,
-          height: 1,
-          overflow: "hidden",
-        }}
+        className="pointer-events-none fixed -left-[9999px] h-px w-px overflow-hidden"
       >
         <label htmlFor="contact-website">Website</label>
         <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div>
-        <label htmlFor="name" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-          Your name <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>
+        <label
+          htmlFor="name"
+          className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+        >
+          Your name <span className="text-accent-text">*</span>
         </label>
-        <input id="name" name="name" type="text" required autoComplete="name" className="form-input" />
+        <input
+          id="name"
+          name="name"
+          type="text"
+          required
+          autoComplete="name"
+          placeholder="Alex Smith"
+          className="form-input"
+        />
       </div>
 
       <div className="form-row-2">
         <div>
-          <label htmlFor="email" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-            Email <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>
+          <label
+            htmlFor="email"
+            className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+          >
+            Email <span className="text-accent-text">*</span>
           </label>
-          <input id="email" name="email" type="email" required autoComplete="email" className="form-input" />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="alex@example.com"
+            className="form-input"
+          />
         </div>
         <div>
-          <label htmlFor="phone" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
+          <label
+            htmlFor="phone"
+            className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+          >
             Phone (optional)
           </label>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" className="form-input" />
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="(814) 555-0100"
+            className="form-input"
+          />
         </div>
       </div>
 
       <div>
-        <label htmlFor="subject" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
+        <label
+          htmlFor="subject"
+          className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+        >
           What can we help with?
         </label>
-        <select id="subject" name="subject" className="form-input" defaultValue="General inquiry">
+        <select
+          id="subject"
+          name="subject"
+          className="form-input"
+          defaultValue="General inquiry"
+        >
           {SUBJECTS.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s} className="bg-surface text-ink-primary">
+              {s}
+            </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="message" style={{ display: "block", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-          Tell us about your idea <span style={{ color: BLEED_RED_BRIGHT }} aria-hidden="true">*</span>
+        <label
+          htmlFor="message"
+          className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary"
+        >
+          Tell us about your idea <span className="text-accent-text">*</span>
         </label>
         <textarea
           id="message"
@@ -205,40 +197,42 @@ export default function ContactForm() {
           required
           minLength={10}
           maxLength={4000}
-          rows={6}
-          className="form-input"
-          placeholder="Style, size, placement, references — anything that helps us picture what you have in mind."
+          rows={5}
+          className="form-input resize-y min-h-[140px]"
+          placeholder="Style, size, placement, or questions for our artists."
         />
       </div>
 
-      {result?.error && (
-        <div
-          role="alert"
-          style={{
-            padding: 14,
-            background: "rgba(230, 57, 70, 0.16)",
-            border: `2px solid ${BLEED_RED_BRIGHT}`,
-            color: BONE_WHITE,
-            fontSize: 14,
-          }}
-        >
-          {result.error}
-        </div>
-      )}
+      <div aria-live="polite" className="min-h-0">
+        {result?.error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-accent-text bg-accent/15 p-3.5 text-sm text-ink-primary"
+          >
+            <WarningCircle
+              size={18}
+              weight="regular"
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-accent-text"
+            />
+            <span>{result.error}</span>
+          </div>
+        )}
+      </div>
 
       <TurnstileField action="contact" resetNonce={turnstileReset} />
 
       <button
         type="submit"
         disabled={pending}
-        className="btn-primary"
-        style={{ fontSize: 16, padding: "16px 32px", cursor: pending ? "wait" : "pointer", opacity: pending ? 0.7 : 1 }}
+        className="btn-primary w-full py-3.5 text-base disabled:cursor-wait disabled:opacity-65 sm:w-auto sm:px-8"
       >
-        {pending ? "Sending..." : "Send Message"}
+        <PaperPlaneTilt size={17} weight="regular" aria-hidden="true" />
+        <span>{pending ? "Sending..." : "Send Message"}</span>
       </button>
 
-      <p style={{ fontSize: 13, opacity: 0.72, margin: 0 }}>
-        We respond within {POLICIES.responseSla}. Your info stays with us — we never share or sell it.
+      <p className="m-0 text-xs text-ink-muted">
+        We respond within {responseWindow}. Your info stays with us and is never shared or sold.
       </p>
     </form>
   );

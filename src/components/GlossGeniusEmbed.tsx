@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * GlossGeniusEmbed — hybrid booking mode switcher for /book.
+ * GlossGeniusEmbed - hybrid booking mode switcher for /book.
  *
  * When NEXT_PUBLIC_GLOSSGENIUS_URL is configured with a valid https://*.glossgenius.com
- * booking URL, renders a 2-tab switcher allowing clients to either submit the free
- * custom consultation form OR book directly & pay their $65 deposit via GlossGenius.
+ * booking URL, renders a segmented pill switcher allowing clients to either submit
+ * the free custom consultation wizard OR book directly & pay their deposit via GlossGenius.
  * When unconfigured, renders children (ConsultationForm) directly with zero clutter.
  */
 
 import { useState, type ReactNode } from "react";
-import { BLEED_RED, BONE_WHITE, DEPOSIT_MIN, INK_BLACK } from "@/lib/constants";
+import { ArrowUpRight, CalendarCheck, ChatCircleText } from "@phosphor-icons/react";
+import { DEPOSIT_MIN } from "@/lib/constants";
 import { formatUSD } from "@/lib/utils";
 
 interface GlossGeniusEmbedProps {
@@ -44,84 +45,66 @@ export default function GlossGeniusEmbed({ bookingUrl, children }: GlossGeniusEm
       <div
         role="tablist"
         aria-label="Booking options"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: 8,
-          marginBottom: 24,
-        }}
+        className="mb-6 grid grid-cols-1 gap-2 rounded-2xl border border-white/20 bg-canvas p-1.5 sm:grid-cols-2"
       >
         <button
           type="button"
           role="tab"
           aria-selected={tab === "consult"}
           onClick={() => setTab("consult")}
-          style={{
-            padding: "12px 16px",
-            background: tab === "consult" ? BLEED_RED : "rgba(245, 241, 232, 0.05)",
-            color: BONE_WHITE,
-            border: `2px solid ${tab === "consult" ? BLEED_RED : "rgba(245, 241, 232, 0.25)"}`,
-            fontSize: 13,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.04em",
-            cursor: "pointer",
-          }}
+          className={`flex items-center justify-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+            tab === "consult"
+              ? "border-accent bg-accent text-white"
+              : "border-white/40 bg-surface-raised/60 text-ink-secondary hover:border-white/60 hover:text-ink-primary"
+          }`}
         >
-          Free Custom Consultation
+          <ChatCircleText size={18} weight="regular" aria-hidden="true" />
+          <span>Free Custom Consultation</span>
         </button>
+
         <button
           type="button"
           role="tab"
           aria-selected={tab === "direct"}
           onClick={() => setTab("direct")}
-          style={{
-            padding: "12px 16px",
-            background: tab === "direct" ? BLEED_RED : "rgba(245, 241, 232, 0.05)",
-            color: BONE_WHITE,
-            border: `2px solid ${tab === "direct" ? BLEED_RED : "rgba(245, 241, 232, 0.25)"}`,
-            fontSize: 13,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.04em",
-            cursor: "pointer",
-          }}
+          className={`flex items-center justify-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+            tab === "direct"
+              ? "border-accent bg-accent text-white"
+              : "border-white/40 bg-surface-raised/60 text-ink-secondary hover:border-white/60 hover:text-ink-primary"
+          }`}
         >
-          Book Slot &amp; {formatUSD(DEPOSIT_MIN)} Deposit
+          <CalendarCheck size={18} weight="regular" aria-hidden="true" />
+          <span>Book Slot &amp; {formatUSD(DEPOSIT_MIN)} Deposit</span>
         </button>
       </div>
 
       {tab === "consult" ? (
         children
       ) : (
-        <div
-          style={{
-            background: "rgba(245, 241, 232, 0.04)",
-            border: "1px solid rgba(245, 241, 232, 0.16)",
-            padding: 16,
-          }}
-        >
-          <iframe
-            src={bookingUrl}
-            title="Bleeding Ink Online Booking (GlossGenius)"
-            width="100%"
-            height="680"
-            style={{ border: 0, display: "block", background: BONE_WHITE }}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-          <div style={{ marginTop: 14, textAlign: "center" }}>
+        <div className="overflow-hidden rounded-2xl border border-white/15 bg-surface-raised p-4 sm:p-5">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-white">
+            <iframe
+              src={bookingUrl}
+              title="Bleeding Ink Online Booking (GlossGenius)"
+              width="100%"
+              height="680"
+              className="block w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+          <div className="mt-4 flex flex-col items-center gap-2 text-center">
             <a
               href={bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary"
-              style={{ fontSize: 13, padding: "12px 20px", color: BONE_WHITE, background: BLEED_RED }}
+              className="btn-primary text-xs sm:text-sm"
             >
-              Open GlossGenius in New Tab ↗
+              <span>Open GlossGenius in New Tab</span>
+              <ArrowUpRight size={16} weight="regular" aria-hidden="true" />
             </a>
-            <p style={{ fontSize: 12, opacity: 0.72, margin: "10px 0 0", color: BONE_WHITE, background: INK_BLACK }}>
-              Having trouble with the embedded calendar on mobile? Use the button above to open directly.
+            <p className="m-0 text-xs text-ink-muted">
+              Having trouble with the embedded calendar on mobile? Open it directly in a new tab.
             </p>
           </div>
         </div>
