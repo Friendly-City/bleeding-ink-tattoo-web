@@ -16,7 +16,7 @@ DEFAULT_URL = "https://bleeding-ink-tattoo-web.inquiry-970.workers.dev"
 
 # (path, must_contain_substrings_or_None)
 ROUTES = [
-    ("/",                       ["Bleeding Ink", "Book Free Consultation", "Johnstown"]),
+    ("/",                       ["Bleeding Ink", "Book Now", "Johnstown"]),
     ("/artists",                ["Isiah Jackson", "Courtney Fetzer"]),
     ("/artists/isiah-jackson",  ["Isiah Jackson", "Owner"]),
     ("/artists/courtney-fetzer",["Courtney Fetzer", "Apprentice"]),
@@ -66,18 +66,21 @@ def main():
     start = time.time()
     results = []
     for path, must in ROUTES:
-        status, raw, _ = fetch(args.url, path)
+        status, raw, content_type = fetch(args.url, path)
         ok = status == 200 and len(raw) > 0
         body = raw.decode(errors="replace") if must else ""
         if ok and must:
             ok = all(m in body for m in must)
-        is_webp_invalid = ok and path.endswith(".webp") and not (len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
-        if is_webp_invalid:
+        is_webp_mime_invalid = ok and path.endswith(".webp") and "image/webp" not in content_type.lower()
+        is_webp_header_invalid = ok and path.endswith(".webp") and not (len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
+        if is_webp_mime_invalid or is_webp_header_invalid:
             ok = False
         marker = "PASS" if ok else "FAIL"
         miss = ""
         if not ok:
-            if is_webp_invalid:
+            if is_webp_mime_invalid:
+                miss = f" (unexpected WebP Content-Type: {content_type!r})"
+            elif is_webp_header_invalid:
                 miss = " (invalid WebP header)"
             elif status == 200 and must:
                 miss = " (missing: " + ",".join(m for m in must if m not in body) + ")"
