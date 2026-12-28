@@ -3,7 +3,7 @@
  *
  * Single source of truth: every policy figure, deposit amount, phone number,
  * shop hour range, and starting price is pulled dynamically from constants,
- * services, and utils — never hardcoded here.
+ * services, and utils, never hardcoded here.
  */
 
 import { getService } from "@/data/services";
@@ -63,7 +63,7 @@ const CLOSED_DAYS = SHOP.hours
 
 export const SHOP_HOURS_SUMMARY =
   OPEN_DAYS.length >= 2 && OPEN_HOURS
-    ? `${OPEN_DAYS[0]}–${OPEN_DAYS[OPEN_DAYS.length - 1]} ${OPEN_HOURS}`
+    ? `${OPEN_DAYS[0]}-${OPEN_DAYS[OPEN_DAYS.length - 1]} ${OPEN_HOURS}`
     : OPEN_HOURS;
 
 const CLOSED_DAYS_TEXT =
@@ -92,7 +92,7 @@ export const GUIDES: GuideArticle[] = [
   {
     slug: "first-tattoo-johnstown",
     title: "Your First Tattoo in Johnstown, PA",
-    metaTitle: "First Tattoo Guide — Johnstown, PA",
+    metaTitle: "First Tattoo Guide - Johnstown, PA",
     eyebrow: "First-Timer Guide · Cambria County",
     description: `What to expect before, during, and after your first tattoo at ${SHOP.name} in ${SHOP.address.mall}, ${SHOP.address.city}, ${SHOP.address.state}. Age rules, free consultations, ${formatUSD(DEPOSIT_MIN)} ${DEPOSIT_POLICY} deposits, prep tips, and aftercare.`,
     excerpt: `Everything local first-timers around Johnstown and Cambria County should know before stepping into the chair at ${SHOP.address.mall}.`,
@@ -141,9 +141,9 @@ export const GUIDES: GuideArticle[] = [
           `We're open ${SHOP_HOURS_SUMMARY} and closed ${CLOSED_DAYS_TEXT}. Appointments are preferred for custom pieces, and walk-ins are welcome for free consultations and smaller designs when chair time allows.`,
         ],
         bullets: [
-          `Age & ID: ${POLICIES.minAge}. Bring a valid government-issued photo ID even if you look older — we check every client.`,
+          `Age & ID: ${POLICIES.minAge}. Bring a valid government-issued photo ID even if you look older, as we check every client.`,
           `Deposit: Locking in a session requires a ${DEPOSIT_TEXT} deposit, which comes straight off your final tattoo price.`,
-          `Reschedules: Plans change — give us at least ${POLICIES.rescheduleNoticeHours} hours notice and we'll transfer your deposit one time.`,
+          `Reschedules: Plans change, so give us at least ${POLICIES.rescheduleNoticeHours} hours notice and we'll transfer your deposit one time.`,
           `Questions before visiting? Call ${SHOP.phone.display} during shop hours or send a request online; we reply within ${POLICIES.responseSla}.`,
         ],
       },
@@ -152,12 +152,12 @@ export const GUIDES: GuideArticle[] = [
         number: "02",
         heading: "Start with a free consultation",
         paragraphs: [
-          `Every custom piece begins with a quick conversation (${CONSULT_SERVICE?.duration ?? "15–30 min"}, ${formatStarting(CONSULT_SERVICE).toLowerCase()}). You don't need finished artwork in hand — rough reference photos, screenshots, or even a short description are plenty for ${SHOP.owner} and the team to work from.`,
+          `Every custom piece begins with a quick conversation (${CONSULT_SERVICE?.duration ?? "15-30 min"}, ${formatStarting(CONSULT_SERVICE).toLowerCase()}). You don't need finished artwork in hand; rough reference photos, screenshots, or even a short description are plenty for ${SHOP.owner} and the team to work from.`,
           `We'll look at where on your body the design makes the most sense, how big it needs to be to stay legible over time, and what budget fits cleanly before anything is drawn or scheduled.`,
         ],
         bullets: [
-          "Save 3–5 reference images that show the mood, line weight, or shading style you like.",
-          "Think about placement with daily clothes and sun exposure in mind — forearms, calves, and upper arms tend to be easier first sits than ribs or feet.",
+          "Save 3-5 reference images that show the mood, line weight, or shading style you like.",
+          "Think about placement with daily clothes and sun exposure in mind: forearms, calves, and upper arms tend to be easier first sits than ribs or feet.",
           "Ask honest questions about pain, session length, and how color ages on your skin tone.",
         ],
       },
@@ -169,7 +169,7 @@ export const GUIDES: GuideArticle[] = [
           "Most tough first sessions come down to skipping breakfast or showing up dehydrated. Taking care of the basics the night before makes the whole sit dramatically smoother.",
         ],
         bullets: [
-          "Eat a real, balanced meal 1–2 hours before your appointment — low blood sugar is the #1 reason first-timers feel lightheaded.",
+          "Eat a real, balanced meal 1-2 hours before your appointment, as low blood sugar is the #1 reason first-timers feel lightheaded.",
           "Drink plenty of water starting the day before and skip heavy alcohol the night prior.",
           "Wear loose, dark, breathable clothing that exposes the placement area comfortably (for example, a tank top for upper arm work or shorts for a calf piece).",
           "Skip thick lotions or self-tanner on the area the morning of your session, and bring your photo ID plus a light snack for longer sits.",
@@ -180,8 +180,8 @@ export const GUIDES: GuideArticle[] = [
         number: "04",
         heading: "What actually happens in the chair",
         paragraphs: [
-          "Before a needle ever touches your skin, we prep a fresh sterile setup, clean and shave the area if needed, and place the stencil. Take your time looking in the mirror — checking posture straight-on matters, and moving a stencil takes two minutes. Wearing a crooked tattoo lasts forever.",
-          `During the session, normal breathing and steady posture help your artist pull clean lines. If you need water, a stretch, or a breather, say so immediately — nobody expects you to tough it out silently. Payment options for your remaining balance (minus your ${formatUSD(DEPOSIT_MIN)} deposit): ${POLICIES.paymentMethods}.`,
+          "Before a needle ever touches your skin, we prep a fresh sterile setup, clean and shave the area if needed, and place the stencil. Take your time looking in the mirror: checking posture straight-on matters, and moving a stencil takes two minutes, while wearing a crooked tattoo lasts forever.",
+          `During the session, normal breathing and steady posture help your artist pull clean lines. If you need water, a stretch, or a breather, say so immediately; nobody expects you to tough it out silently. Payment options for your remaining balance (minus your ${formatUSD(DEPOSIT_MIN)} deposit): ${POLICIES.paymentMethods}.`,
         ],
       },
       {
@@ -190,7 +190,7 @@ export const GUIDES: GuideArticle[] = [
         heading: "Healing and your touch-up window",
         paragraphs: [
           `Fresh ink is half the job; how you care for it over the next few weeks locks in crisp lines and saturated color. Follow the step-by-step washing, moisturizing, sun, and swimming rules on our aftercare page instead of guessing from random social media advice.`,
-          `Once the tattoo has fully settled, reach out if any small spot healed light — touch-ups within ${POLICIES.touchUpWindow} are free with standard aftercare. If something ever feels swollen, hot, or wrong after day 3, call us right away at ${SHOP.phone.display} or check in with a doctor.`,
+          `Once the tattoo has fully settled, reach out if any small spot healed light; touch-ups within ${POLICIES.touchUpWindow} are free with standard aftercare. If something ever feels swollen, hot, or wrong after day 3, call us right away at ${SHOP.phone.display} or check in with a doctor.`,
         ],
       },
     ],
@@ -198,10 +198,10 @@ export const GUIDES: GuideArticle[] = [
   {
     slug: "coverup-tattoo-guide",
     title: "Coverup Tattoo Guide: What Actually Works",
-    metaTitle: "Coverup Tattoo Guide — Johnstown, PA",
+    metaTitle: "Coverup Tattoo Guide - Johnstown, PA",
     eyebrow: "Specialty Guide · Coverups & Reworks",
     description: `Honest local guide to coverup tattoos in ${SHOP.address.city}, ${SHOP.address.state}. Why scale and density matter, when laser lightening helps, what photos to bring, and how ${SHOP.name} quotes coverups.`,
-    excerpt: "Old ink doesn't need to be stuck on you forever — here's what actually hides it cleanly, and when we'll recommend laser lightening first.",
+    excerpt: "Old ink doesn't need to be stuck on you forever. Here's what actually hides it cleanly, and when we'll recommend laser lightening first.",
     readTime: "6 min read",
     publishedDate: "2026-12-27",
     modifiedDate: "2026-12-27",
@@ -243,14 +243,14 @@ export const GUIDES: GuideArticle[] = [
         number: "01",
         heading: "Why covering old ink isn't like fresh skin",
         paragraphs: [
-          "Tattoo pigment sits inside the dermis permanently — fresh ink doesn't act like opaque wall paint on top of it. Instead, lighter tones and dark layers visually blend together through the skin. That's why trying to pack white, yellow, or flesh-tone pigment directly over solid black lettering almost always turns muddy once healed.",
+          "Tattoo pigment sits inside the dermis permanently, so fresh ink doesn't act like opaque wall paint on top of it. Instead, lighter tones and dark layers visually blend together through the skin. That's why trying to pack white, yellow, or flesh-tone pigment directly over solid black lettering almost always turns muddy once healed.",
           "A great coverup solves the problem with design, contrast, and smart layering so your eye locks onto the new artwork rather than hunting for what used to sit underneath.",
         ],
       },
       {
         id: "scale-and-density",
         number: "02",
-        heading: "Scale 2–3× bigger and work with the old lines",
+        heading: "Scale 2-3× bigger and work with the old lines",
         paragraphs: [
           "Size is your biggest advantage on a coverup. Giving the new piece two to three times the footprint of the old tattoo opens up fresh surrounding skin for highlights, negative space, and crisp focal points.",
           "Just as important is texture and flow. Rather than fighting every existing straight bar head-on, we anchor rich shadows, petals, feathers, scales, fur, or architectural depth directly along the dark areas you already have.",
@@ -267,7 +267,7 @@ export const GUIDES: GuideArticle[] = [
         heading: "When laser lightening is the honest call",
         paragraphs: [
           "If a client walks into the Galleria wanting something light, open, or compact over dense solid black ink, the honest move isn't forcing a giant black blob onto their arm just to book a chair. A lot of coverups turn out ten times cleaner after one to three laser-lightening sessions.",
-          "You don't always need full removal — fading the darkest corners by even half dramatically expands your design choices, lets lighter color sit cleanly, and keeps the new piece smaller. We'll tell you straight up during your free consultation whether covering today makes sense or fading first saves you regret.",
+          "You don't always need full removal. Fading the darkest corners by even half dramatically expands your design choices, lets lighter color sit cleanly, and keeps the new piece smaller. We'll tell you straight up during your free consultation whether covering today makes sense or fading first saves you regret.",
         ],
       },
       {
@@ -278,10 +278,10 @@ export const GUIDES: GuideArticle[] = [
           `Whether you stop by ${LOCATION_TEXT} during ${SHOP_HOURS_SUMMARY} or submit online through our coverup booking option, a clean photo speeds everything up. We reply to online inquiries within ${POLICIES.responseSla}.`,
         ],
         bullets: [
-          "Shoot in bright, indirect daylight — skip overhead yellow bulbs, camera flash, and beauty filters.",
+          "Shoot in bright, indirect daylight, skipping overhead yellow bulbs, camera flash, and beauty filters.",
           "Hold the camera straight-on (not at a sharp angle) and step back far enough to show the surrounding bare skin.",
           "Measure the existing piece roughly in inches so we can judge scale honestly.",
-          "Tell us what styles you genuinely like, not just what you think will hide the old tattoo — you still have to wear the new piece every day.",
+          "Tell us what styles you genuinely like, not just what you think will hide the old tattoo, because you still have to wear the new piece every day.",
         ],
       },
       {
@@ -298,10 +298,10 @@ export const GUIDES: GuideArticle[] = [
   {
     slug: "tattoo-pricing-explained",
     title: "How Tattoo Pricing Works in Johnstown, PA",
-    metaTitle: "Tattoo Pricing Explained — Johnstown, PA",
+    metaTitle: "Tattoo Pricing Explained - Johnstown, PA",
     eyebrow: "Pricing Guide · No Hidden Rates",
     description: `Straight breakdown of tattoo pricing at ${SHOP.name} in ${SHOP.address.city}, ${SHOP.address.state}: why we quote by the piece instead of hourly, current starting prices, ${formatUSD(DEPOSIT_MIN)} ${DEPOSIT_POLICY} deposits, and payment policies.`,
-    excerpt: "No mystery hourly menus or surprise add-ons — here's how tattoo quotes are actually built and what determines the cost of your piece.",
+    excerpt: "No mystery hourly menus or surprise add-ons. Here's how tattoo quotes are actually built and what determines the cost of your piece.",
     readTime: "5 min read",
     publishedDate: "2026-12-27",
     modifiedDate: "2026-12-27",
@@ -358,7 +358,7 @@ export const GUIDES: GuideArticle[] = [
           `${CUSTOM_SERVICE?.name ?? "Custom Tattoos"}: ${formatStarting(CUSTOM_SERVICE)} (${CUSTOM_SERVICE?.duration ?? "varies by piece"}).`,
           `${COLOR_SERVICE?.name ?? "Color Work"}: ${formatStarting(COLOR_SERVICE)} (${COLOR_SERVICE?.duration ?? "varies by piece"}).`,
           `${COVERUP_SERVICE?.name ?? "Coverups"}: ${formatStarting(COVERUP_SERVICE)} (${COVERUP_SERVICE?.duration ?? "varies by piece"}).`,
-          `${CONSULT_SERVICE?.name ?? "Free Consultations"}: ${formatStarting(CONSULT_SERVICE)} (${CONSULT_SERVICE?.duration ?? "15–30 min"}).`,
+          `${CONSULT_SERVICE?.name ?? "Free Consultations"}: ${formatStarting(CONSULT_SERVICE)} (${CONSULT_SERVICE?.duration ?? "15-30 min"}).`,
         ],
       },
       {
@@ -382,7 +382,7 @@ export const GUIDES: GuideArticle[] = [
         heading: "Deposits, payment methods, and reschedules",
         paragraphs: [
           `Once you approve your concept and price range, a ${DEPOSIT_TEXT} deposit locks your date on the calendar and covers custom drawing and stencil prep. That full ${formatUSD(DEPOSIT_MIN)} applies directly toward your balance when you finish the tattoo.`,
-          `We accept ${POLICIES.paymentMethods.replace(/^C/, "c")}. Larger multi-session pieces are paid per session — we don't offer installment plans. If something urgent comes up, give us at least ${POLICIES.rescheduleNoticeHours} hours notice to transfer your deposit once; late cancellations and no-shows forfeit it.`,
+          `We accept ${POLICIES.paymentMethods.replace(/^C/, "c")}. Larger multi-session pieces are paid per session, and we don't offer installment plans. If something urgent comes up, give us at least ${POLICIES.rescheduleNoticeHours} hours notice to transfer your deposit once; late cancellations and no-shows forfeit it.`,
         ],
       },
       {
@@ -391,7 +391,7 @@ export const GUIDES: GuideArticle[] = [
         heading: "How to get a firm number before committing",
         paragraphs: [
           `Skip guessing from online averages built for big-city studios. Drop into ${LOCATION_TEXT} during ${SHOP_HOURS_SUMMARY} for a quick in-person look, or send your references through our booking page. We respond within ${POLICIES.responseSla}.`,
-          `Bring rough measurements in inches, a photo of the placement area (especially if we're working around old tattoos), and an honest budget if you have one — we'll tell you right away what fits cleanly. Remember ${POLICIES.minAge}, and standard aftercare keeps you covered for free touch-ups within ${POLICIES.touchUpWindow} of healing.`,
+          `Bring rough measurements in inches, a photo of the placement area (especially if we're working around old tattoos), and an honest budget if you have one, and we'll tell you right away what fits cleanly. Remember ${POLICIES.minAge}, and standard aftercare keeps you covered for free touch-ups within ${POLICIES.touchUpWindow} of healing.`,
         ],
       },
     ],

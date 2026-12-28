@@ -1,7 +1,7 @@
 /**
  * Coverup readiness evaluation logic for /coverups and CoverupReadinessChecker.
  *
- * Pure, deterministic helper — zero DOM dependencies so it stays unit-testable
+ * Pure, deterministic helper with zero DOM dependencies so it stays unit-testable
  * and SSR-safe. Always preserves `service=coverups` as the first query parameter
  * so /book automatically checks "Is this a coverup?" and opens photo upload.
  */
@@ -44,7 +44,7 @@ function buildCoverupBookHref(styleGoal: CoverupStyleGoal): string {
 function styleGuidance(styleGoal: CoverupStyleGoal, inkDensity: InkDensity): string {
   if (styleGoal === "color") {
     return inkDensity === "light"
-      ? "Deep, saturated color palettes work well over light ink; bring 2–3 color references."
+      ? "Deep, saturated color palettes work well over light ink; bring 2-3 color references."
       : "Choose rich, cool, or high-contrast saturated tones (crimson, deep teal, indigo) rather than light pastels.";
   }
 
@@ -52,7 +52,7 @@ function styleGuidance(styleGoal: CoverupStyleGoal, inkDensity: InkDensity): str
     return "Black & grey realism and heavy shadow packing excel at hiding old lines in natural texture.";
   }
 
-  return "Save 2–3 rough style references (dark botanicals, skulls, horror, geometric, or heavy color) so we can map flow together.";
+  return "Save 2-3 rough style references (dark botanicals, skulls, horror, geometric, or heavy color) so we can map flow together.";
 }
 
 export function evaluateCoverupReadiness(
@@ -67,9 +67,9 @@ export function evaluateCoverupReadiness(
       verdict: "laser-may-help",
       headline: "Laser lightening may help first",
       summary:
-        "Dense, solid black ink kept close to the original size rarely disappears cleanly in one pass. Even 1–3 laser-lightening sessions open up far better design options — and we'll give you an honest read free in person before you commit.",
+        "Dense, solid black ink kept close to the original size rarely disappears cleanly in one pass. Even 1-3 laser-lightening sessions open up far better design options, and we'll give you an honest read free in person before you commit.",
       checklist: [
-        "Consider 1–3 laser lightening sessions to break up solid black ink before covering.",
+        "Consider 1-3 laser lightening sessions to break up solid black ink before covering.",
         "Take a clear, straight-on daylight photo of the existing piece (no flash or filters).",
         "Avoid locking in a dense rework without an honest in-person skin and scar-tissue check.",
         styleNote,
@@ -85,9 +85,9 @@ export function evaluateCoverupReadiness(
       summary:
         inkDensity === "light"
           ? "Faded or light ink paired with room to scale up gives you the widest design freedom. Most pieces in this range cover cleanly in a single well-planned session."
-          : "Medium ink paired with flexibility to go 2–3× larger gives us room to build strong contrast and guide the eye away from the old lines.",
+          : "Medium ink paired with flexibility to go 2-3× larger gives us room to build strong contrast and guide the eye away from the old lines.",
       checklist: [
-        "Plan for 2–3× the footprint of your old tattoo so fresh focal points draw the eye.",
+        "Plan for 2-3× the footprint of your old tattoo so fresh focal points draw the eye.",
         "Snap a straight-on photo in natural daylight and upload it on the booking form.",
         hadLaser
           ? "Note how long ago your last laser session was (skin needs full healing before new ink)."
@@ -108,12 +108,12 @@ export function evaluateCoverupReadiness(
   const checklist: string[] = [
     "Take a well-lit, straight-on daylight photo showing the full piece and surrounding skin.",
     openToLarger
-      ? "Bring flexible placement ideas — expanding 2–3× widens what hides heavy black cleanly."
+      ? "Bring flexible placement ideas, as expanding 2-3× widens what hides heavy black cleanly."
       : "Be open to small extensions beyond the old edges if they help disguise stubborn lines.",
     hadLaser
       ? "Share the date of your most recent laser session so we confirm skin is fully healed."
       : inkDensity === "heavy-black"
-        ? "Ask during the free consult whether 1–3 laser lightening sessions would unlock lighter styles."
+        ? "Ask during the free consult whether 1-3 laser lightening sessions would unlock lighter styles."
         : "We'll check ink saturation and raised linework up close so the new piece stays legible.",
     styleNote,
   ];

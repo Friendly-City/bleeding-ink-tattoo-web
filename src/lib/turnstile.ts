@@ -67,7 +67,7 @@ export async function verifyTurnstileToken(
     return {
       ok: false,
       mode: "rejected",
-      error: "Verification is temporarily unavailable — please call the shop directly.",
+      error: "Verification is temporarily unavailable. Please call the shop directly.",
     };
   }
 
@@ -101,7 +101,7 @@ export async function verifyTurnstileToken(
       return {
         ok: false,
         mode: "rejected",
-        error: "Verification failed — please try again or call the shop directly.",
+        error: "Verification failed. Please try again or call the shop directly.",
       };
     }
     const parsed: unknown = await resp.json();
@@ -109,7 +109,7 @@ export async function verifyTurnstileToken(
       return {
         ok: false,
         mode: "rejected",
-        error: "Verification failed — please try again or call the shop directly.",
+        error: "Verification failed. Please try again or call the shop directly.",
       };
     }
     result = parsed as SiteverifyResponse;
@@ -117,7 +117,7 @@ export async function verifyTurnstileToken(
     return {
       ok: false,
       mode: "rejected",
-      error: "Verification failed — please try again or call the shop directly.",
+      error: "Verification failed. Please try again or call the shop directly.",
     };
   }
 
@@ -130,7 +130,7 @@ export async function verifyTurnstileToken(
     return {
       ok: false,
       mode: "rejected",
-      error: "Verification failed — please refresh the check and try again.",
+      error: "Verification failed. Please refresh the check and try again.",
     };
   }
 

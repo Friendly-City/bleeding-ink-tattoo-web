@@ -172,31 +172,6 @@ textarea:focus-visible {
   transform: scale(0.98);
 }
 
-/* Temporary alias for untouched legacy sections */
-.btn-secondary-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--color-ink-primary);
-  padding: 12px 24px;
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-  text-align: center;
-}
-
-.btn-secondary-dark:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.55);
-}
-
 /* Ghost CTA pill */
 .btn-ghost {
   display: inline-flex;
@@ -223,10 +198,6 @@ textarea:focus-visible {
 
 .btn-ghost:active {
   transform: scale(0.98);
-}
-
-.btn-ui:hover:not(:disabled) {
-  filter: brightness(1.06);
 }
 
 /* Skip-link - accessibility */

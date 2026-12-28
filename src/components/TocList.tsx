@@ -11,14 +11,25 @@ interface TocLink {
   label: string;
 }
 
-export default function TocList({ links }: { links: TocLink[] }) {
+export default function TocList({
+  links,
+  columns = 3,
+}: {
+  links: TocLink[];
+  columns?: 1 | 3;
+}) {
+  const gridCols =
+    columns === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+
   return (
-    <ol className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ol className={`m-0 grid list-none gap-2 p-0 ${gridCols}`}>
       {links.map((link) => (
         <li key={link.href}>
           <a href={link.href} className="toc-link">
-            <span className="flex items-center gap-2.5 truncate">
-              <span className="font-mono text-xs text-accent-text">{link.number}</span>
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="shrink-0 font-mono text-xs text-accent-text">
+                {link.number}
+              </span>
               <span className="truncate font-medium">{link.label}</span>
             </span>
             <ArrowRight

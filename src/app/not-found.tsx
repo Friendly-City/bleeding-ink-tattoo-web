@@ -1,100 +1,55 @@
-// No <html> wrapper here (Next.js 16 App Router gotcha — see AGENTS.md).
+// No <html> or <body> wrapper here (Next.js 16 App Router rule).
 import Link from "next/link";
-import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE } from "@/lib/constants";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 const QUICK_LINKS = [
   { href: "/portfolio", label: "Portfolio", desc: "Recent work" },
-  { href: "/book", label: "Book a Session", desc: "Free consultation" },
+  { href: "/book", label: "Book Now", desc: "Free consultation" },
   { href: "/artists", label: "Artists", desc: "Meet Isiah + Courtney" },
   { href: "/aftercare", label: "Aftercare", desc: "How to heal your tattoo" },
 ];
 
 export default function NotFound() {
   return (
-    <div
-      style={{
-        minHeight: "calc(100dvh - 200px)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 24,
-        padding: "120px 24px 60px",
-        textAlign: "center",
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 80 120"
-        style={{ width: 56, height: 84, fill: BLEED_RED, opacity: 0.7 }}
-      >
-        <path d="M40 0 C40 0 80 50 80 80 C80 100 62 120 40 120 C18 120 0 100 0 80 C0 50 40 0 40 0 Z" />
-      </svg>
-
-      <p
-        style={{
-          fontFamily: "var(--font-body)",
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: "0.2em",
-          textTransform: "uppercase",
-          color: BLEED_RED_BRIGHT,
-          margin: 0,
-        }}
-      >
+    <div className="flex min-h-[calc(100dvh-200px)] flex-col items-center justify-center gap-6 bg-canvas px-5 pt-32 pb-16 text-center sm:px-6">
+      <p className="m-0 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-text">
         Error 404
       </p>
 
-      <h1
-        style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "clamp(64px, 14vw, 160px)",
-          textTransform: "uppercase",
-          letterSpacing: "-0.04em",
-          lineHeight: 0.9,
-          margin: 0,
-        }}
-      >
+      <h1 className="m-0 font-display text-5xl font-bold tracking-[-0.03em] leading-[0.95] text-ink-primary sm:text-7xl lg:text-8xl">
         Lost in the ink
       </h1>
 
-      <p style={{ fontSize: 18, opacity: 0.78, maxWidth: 460, margin: 0 }}>
-        That page doesn&rsquo;t exist — or it bled out. Try one of these instead.
+      <p className="m-0 max-w-md text-base leading-relaxed text-ink-secondary sm:text-lg">
+        That page does not exist, or it moved. Try one of these instead.
       </p>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: 12,
-          width: "100%",
-          maxWidth: 640,
-          marginTop: 16,
-        }}
-      >
+      <div className="mt-2 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
         {QUICK_LINKS.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            style={{
-              display: "block",
-              padding: "16px 18px",
-              background: "rgba(245, 241, 232, 0.04)",
-              border: "1px solid rgba(245, 241, 232, 0.14)",
-              borderLeft: `4px solid ${BLEED_RED_BRIGHT}`,
-              color: BONE_WHITE,
-              textDecoration: "none",
-              textAlign: "left",
-            }}
+            className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface p-4 text-left no-underline transition-colors hover:border-white/25"
           >
-            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>{link.label}</div>
-            <div style={{ fontSize: 12, opacity: 0.7 }}>{link.desc}</div>
+            <div>
+              <div className="font-display text-base font-bold text-ink-primary transition-colors group-hover:text-accent-text">
+                {link.label}
+              </div>
+              <div className="mt-0.5 text-xs text-ink-muted">{link.desc}</div>
+            </div>
+            <ArrowRight
+              size={16}
+              weight="regular"
+              aria-hidden="true"
+              className="shrink-0 text-ink-muted transition-colors group-hover:text-accent-text"
+            />
           </Link>
         ))}
       </div>
 
-      <Link href="/" className="btn-primary" style={{ marginTop: 16, fontSize: 14 }}>
-        Back to home →
+      <Link href="/" className="btn-primary mt-2 whitespace-nowrap">
+        <span>Back to home</span>
+        <ArrowRight size={16} weight="regular" aria-hidden="true" />
       </Link>
     </div>
   );

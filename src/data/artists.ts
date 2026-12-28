@@ -1,5 +1,5 @@
 /**
- * Artists roster — v1 (confirmed Austin 2026-08-17).
+ * Artists roster - v1 (confirmed Austin 2026-08-17).
  *
  * Future: add more artists by appending to this array. Each artist's
  * /artists/[slug] page is auto-generated from this data.
@@ -16,7 +16,7 @@ export const ARTISTS: Artist[] = [
     instagram: "ibleedink_600",
     yearsTattooing: undefined, // owner to confirm
     specialties: ["Custom", "Black & Grey", "Coverups", "Color", "Fine Line"],
-    bio: "Owner and lead artist at Bleeding Ink. Custom pieces, black & grey realism, coverups, and color work are the focus. Approach is hands-on with every client — bring your idea, leave with ink you actually want to live with.",
+    bio: "Owner and lead artist at Bleeding Ink. Custom pieces, black & grey realism, coverups, and color work are the focus. Approach is hands-on with every client: bring your idea, leave with ink you actually want to live with.",
     joinedYear: 2024,
     photo: STUDIO_IMAGE,
   },

@@ -40,7 +40,7 @@ export const DEMO_REVIEWS: StudioReview[] = [
     location: "Johnstown, PA",
     rating: 5,
     style: "Coverup",
-    text: "Had an old piece I needed gone — Isiah reworked it into something I'm proud to show off. Bold lines, clean saturation, looks like it was always meant to be there.",
+    text: "Had an old piece I needed gone, and Isiah reworked it into something I'm proud to show off. Bold lines, clean saturation, looks like it was always meant to be there.",
   },
   {
     id: "demo-sk",

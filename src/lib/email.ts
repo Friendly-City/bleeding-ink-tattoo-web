@@ -107,7 +107,7 @@ export async function sendShopEmail(payload: ShopEmailPayload): Promise<SendEmai
       return {
         ok: false,
         mode: "sent",
-        error: "We could not deliver your request right now — please try again or call the shop directly.",
+        error: "We could not deliver your request right now. Please try again or call the shop directly.",
       };
     }
 
@@ -117,7 +117,7 @@ export async function sendShopEmail(payload: ShopEmailPayload): Promise<SendEmai
     return {
       ok: false,
       mode: "sent",
-      error: "Something went wrong on our end — please try again or call the shop directly.",
+      error: "Something went wrong on our end. Please try again or call the shop directly.",
     };
   }
 }

@@ -16,7 +16,6 @@ type Size = "sm" | "md" | "lg";
 interface ButtonBaseProps {
   variant?: Variant;
   size?: Size;
-  surface?: "dark" | "light";
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -49,7 +48,6 @@ export default function Button(props: ButtonProps) {
   const {
     variant = "primary",
     size = "md",
-    surface = "dark",
     children,
     className = "",
     style,
@@ -60,11 +58,7 @@ export default function Button(props: ButtonProps) {
     variant === "primary"
       ? "bg-accent text-white border border-accent hover:bg-accent-hover hover:border-accent-hover"
       : variant === "secondary"
-      ? surface === "light"
-        ? "bg-transparent text-canvas border border-canvas/30 hover:bg-canvas/5"
-        : "bg-transparent text-ink-primary border border-white/40 hover:bg-white/10 hover:border-white/60"
-      : surface === "light"
-      ? "bg-transparent text-canvas/80 border border-transparent hover:text-canvas hover:bg-canvas/5"
+      ? "bg-transparent text-ink-primary border border-white/40 hover:bg-white/10 hover:border-white/60"
       : "bg-transparent text-ink-secondary border border-transparent hover:text-ink-primary hover:bg-white/5";
 
   const classes = [

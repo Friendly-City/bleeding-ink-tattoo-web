@@ -3,6 +3,10 @@ import { getShopOpenStatus, parseHoursRange } from "@/lib/hours";
 
 describe("parseHoursRange", () => {
   it("parses standard Tue-Sat hours", () => {
+    expect(parseHoursRange("11:00 AM - 7:00 PM")).toEqual({
+      open: 11 * 60,
+      close: 19 * 60,
+    });
     expect(parseHoursRange("11:00 AM – 7:00 PM")).toEqual({
       open: 11 * 60,
       close: 19 * 60,

@@ -34,7 +34,7 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
     clientIp,
   });
   if (!verification.ok) {
-    return { ok: false, error: verification.error ?? "Verification failed — please try again." };
+    return { ok: false, error: verification.error ?? "Verification failed. Please try again." };
   }
 
   const name = String(formData.get("name") ?? "").trim();
@@ -44,7 +44,7 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   const message = String(formData.get("message") ?? "").trim();
 
   if (!name || name.length < 2 || name.length > 120) {
-    return { ok: false, error: "Please give us your name (2–120 characters)." };
+    return { ok: false, error: "Please give us your name (2-120 characters)." };
   }
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "Please give us a valid email address." };
@@ -53,10 +53,10 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
     return { ok: false, error: "Tell us a little more about what you have in mind (10+ characters)." };
   }
   if (message.length > 4000) {
-    return { ok: false, error: "Message is too long — keep it under 4,000 characters." };
+    return { ok: false, error: "Message is too long. Please keep it under 4,000 characters." };
   }
 
-  const subjectLine = `[Bleeding Ink] ${subject} — ${name}`;
+  const subjectLine = `[Bleeding Ink] ${subject} - ${name}`;
   const html = `
     <h2>New Contact Form Submission</h2>
     <table style="border-collapse: collapse;">

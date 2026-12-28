@@ -1,5 +1,5 @@
 /**
- * FAQ entries — shop policies, walk-ins, deposits, ages, aftercare basics.
+ * FAQ entries: shop policies, walk-ins, deposits, ages, aftercare basics.
  * All dynamic policy/contact values come from src/lib/constants.ts.
  */
 
@@ -10,7 +10,7 @@ export const FAQS: FAQ[] = [
   {
     question: "Do you take walk-ins?",
     answer:
-      "Yes! Walk-ins are always welcome. That said, appointments are preferred — booking ahead guarantees you a slot and lets your artist prepare the stencil. For larger custom work, we strongly recommend an appointment.",
+      "Yes! Walk-ins are always welcome. That said, appointments are preferred, as booking ahead guarantees you a slot and lets your artist prepare the stencil. For larger custom work, we strongly recommend an appointment.",
   },
   {
     question: "How much is a tattoo?",
@@ -23,7 +23,7 @@ export const FAQS: FAQ[] = [
   },
   {
     question: "What's your cancellation policy?",
-    answer: `Deposits are ${DEPOSIT_POLICY}. If you need to reschedule, please give us at least ${POLICIES.rescheduleNoticeHours} hours notice and we'll move your deposit to a new appointment date — one time only. Late cancellations or no-shows forfeit the deposit.`,
+    answer: `Deposits are ${DEPOSIT_POLICY}. If you need to reschedule, please give us at least ${POLICIES.rescheduleNoticeHours} hours notice and we'll move your deposit to a new appointment date, one time only. Late cancellations or no-shows forfeit the deposit.`,
   },
   {
     question: "How old do you have to be?",
@@ -41,7 +41,7 @@ export const FAQS: FAQ[] = [
   {
     question: "What are your hours?",
     answer:
-      "Closed Sunday and Monday. Tuesday through Saturday, 11:00 AM to 7:00 PM. We occasionally adjust hours for private events — call ahead or check our Facebook page for day-of updates.",
+      "Closed Sunday and Monday. Tuesday through Saturday, 11:00 AM to 7:00 PM. We occasionally adjust hours for private events, so call ahead or check our Facebook page for day-of updates.",
   },
   {
     question: "How do I book?",
@@ -50,7 +50,7 @@ export const FAQS: FAQ[] = [
   {
     question: "Do you do piercings?",
     answer:
-      "Currently we're focused on tattoo work — no piercings at the moment. Check back later.",
+      "Currently we're focused on tattoo work, with no piercings at the moment. Check back later.",
   },
 ];
 

@@ -117,7 +117,7 @@ export function getHealingStage(
       ],
       cautions: [
         "Avoid sunburn, alcohol, or heavy fragranced lotions on the area before your session.",
-        "Skip booking pools, hot tubs, lakes, or beach days for 2–3 weeks after your appointment.",
+        "Skip booking pools, hot tubs, lakes, or beach days for 2-3 weeks after your appointment.",
       ],
     };
   }
@@ -130,9 +130,9 @@ export function getHealingStage(
       anchorId: "first-24",
       headline: "Protect the wrap and keep it clean",
       todayFocus: [
-        "Leave your bandage on for the exact window your artist gave you (usually 2–6 hours).",
+        "Leave your bandage on for the exact window your artist gave you (usually 2-6 hours).",
         "After removing it, gently wash with lukewarm water and unscented soap using clean hands.",
-        "Pat dry with a clean paper towel and air-dry for 10–15 minutes before applying anything.",
+        "Pat dry with a clean paper towel and air-dry for 10-15 minutes before applying anything.",
         "Wear loose, clean, breathable clothing over the fresh piece.",
       ],
       cautions: [
@@ -152,7 +152,7 @@ export function getHealingStage(
       todayFocus: [
         "Wash morning and night with lukewarm water and fragrance-free soap using clean hands only.",
         "Pat completely dry with a clean paper towel before applying anything.",
-        "Apply a very thin layer of unscented ointment or lotion — skin should still breathe through it.",
+        "Apply a very thin layer of unscented ointment or lotion so the skin can still breathe through it.",
       ],
       cautions: [
         "Skip heavy coats of ointment that suffocate healing skin or trap bacteria.",
@@ -167,15 +167,15 @@ export function getHealingStage(
       daysSince: diffDays,
       label: `Day ${diffDays} · Peeling & Itching`,
       anchorId: "weeks-two-three",
-      headline: "Hands off the flakes — let it peel naturally",
+      headline: "Hands off the flakes, let it peel naturally",
       todayFocus: [
         "Continue gentle twice-daily washing with lukewarm water and unscented soap.",
         "Apply a thin layer of unscented lotion when skin feels tight or dry.",
         "Tap lightly over clean clothing if itching flares up, and cover the piece from direct sun.",
       ],
       cautions: [
-        "No picking, scratching, or peeling flakes or scabs — you can pull ink out and cause patchy scarring.",
-        "No swimming, pools, hot tubs, baths, or lakes until peeling is completely finished (at least 2–3 weeks).",
+        "No picking, scratching, or peeling flakes or scabs, as you can pull ink out and cause patchy scarring.",
+        "No swimming, pools, hot tubs, baths, or lakes until peeling is completely finished (at least 2-3 weeks).",
       ],
     };
   }
@@ -186,14 +186,14 @@ export function getHealingStage(
       daysSince: diffDays,
       label: `Day ${diffDays} · Surface Settling`,
       anchorId: "timeline",
-      headline: "Outer skin is closing — keep protecting the ink",
+      headline: "Outer skin is closing, keep protecting the ink",
       todayFocus: [
         "Moisturize daily with unscented lotion while lingering surface dryness fades.",
         "Keep the area covered outdoors, or apply SPF 30+ broad-spectrum sunscreen once fully closed.",
         "Confirm all peeling has completely stopped before submerging in pools, baths, or lakes.",
       ],
       cautions: [
-        "Avoid tanning beds and direct UV exposure — sun is the #1 cause of premature fading.",
+        "Avoid tanning beds and direct UV exposure; sun is the #1 cause of premature fading.",
         "Even when the tattoo looks mostly smooth, deeper skin layers are still settling underneath.",
       ],
     };
@@ -205,14 +205,14 @@ export function getHealingStage(
       daysSince: diffDays,
       label: `Day ${diffDays} · Settled & Touch-Up Check`,
       anchorId: "timeline",
-      headline: "Surface looks healed — protect and assess clarity",
+      headline: "Surface looks healed, protect and assess clarity",
       todayFocus: [
         "Apply SPF 30+ broad-spectrum sunscreen whenever your tattoo sees sunlight.",
         "Moisturize regularly to keep lines, shading, and color saturation crisp.",
-        `Check healed clarity for any touch-up within ${POLICIES.touchUpWindow} of your appointment (typically assessed after weeks 4–6).`,
+        `Check healed clarity for any touch-up within ${POLICIES.touchUpWindow} of your appointment (typically assessed after weeks 4-6).`,
       ],
       cautions: [
-        "Deeper skin layers finish remodeling over months 2–6, so ink settles gradually into its final tone.",
+        "Deeper skin layers finish remodeling over months 2-6, so ink settles gradually into its final tone.",
         `Spot a light or patchy area? Call ${SHOP.phone.display} within ${POLICIES.touchUpWindow} of your appointment so we can schedule a look.`,
       ],
     };
@@ -223,14 +223,14 @@ export function getHealingStage(
     daysSince: diffDays,
     label: `Day ${diffDays} · Fully Settled Ink`,
     anchorId: "timeline",
-    headline: "Healed and settled — keep protecting the ink",
+    headline: "Healed and settled, keep protecting the ink",
     todayFocus: [
       "Apply SPF 30+ broad-spectrum sunscreen whenever your tattoo sees sunlight.",
       "Moisturize regularly to keep lines, shading, and color saturation crisp.",
       `Complimentary touch-ups apply within ${POLICIES.touchUpWindow} of healing; paid refresh appointments are always available if older ink needs a boost.`,
     ],
     cautions: [
-      "Deeper skin layers remodel over months 2–6; consistent sun protection is what keeps healed ink crisp long-term.",
+      "Deeper skin layers remodel over months 2-6; consistent sun protection is what keeps healed ink crisp long-term.",
       `Want to freshen up older ink or add onto this piece? Call ${SHOP.phone.display} anytime to book a refresh consult.`,
     ],
   };

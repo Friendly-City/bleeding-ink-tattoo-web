@@ -1,12 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARTISTS } from "@/data/artists";
+import { FAQS } from "@/data/faqs";
 import { PORTFOLIO } from "@/data/portfolio";
 import { SERVICES } from "@/data/services";
 import { GUIDES, getGuide } from "@/data/guides";
 import { FALLBACK_INSTAGRAM_POSTS } from "@/lib/instagram";
-import { OG_IMAGE, SITE_URL, STUDIO_IMAGE } from "@/lib/constants";
+import { OG_IMAGE, POLICIES, SHOP, SITE_DESCRIPTION, SITE_URL, STUDIO_IMAGE } from "@/lib/constants";
 import { cleanPunctuation } from "@/lib/utils";
 import { toLocalWebpPath } from "@/components/OptimizedPhoto";
 import sitemap from "@/app/sitemap";
@@ -171,6 +172,63 @@ describe("Static asset & data integrity", () => {
       expect(
         scrollListenerPattern.test(source),
         `${relPath} must not register a scroll event listener`
+      ).toBe(false);
+    }
+  });
+
+  it("contains zero em-dashes in visible data and constant copy", () => {
+    const serializedCopy = JSON.stringify({
+      FAQS,
+      GUIDES,
+      SERVICES,
+      ARTISTS,
+      PORTFOLIO,
+      POLICIES,
+      SHOP,
+      SITE_DESCRIPTION,
+    });
+    expect(serializedCopy.includes("\u2014")).toBe(false);
+
+    const dataDir = path.resolve(__dirname, "../src/data");
+    const filesToCheck = [
+      ...readdirSync(dataDir)
+        .filter((f) => f.endsWith(".ts"))
+        .map((f) => path.join(dataDir, f)),
+      path.resolve(__dirname, "../src/lib/constants.ts"),
+    ];
+    for (const filePath of filesToCheck) {
+      const raw = readFileSync(filePath, "utf8");
+      const codeOnly = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      expect(
+        codeOnly.includes("\u2014"),
+        `Found em-dash (\\u2014) in ${path.relative(path.resolve(__dirname, ".."), filePath)}`
+      ).toBe(false);
+    }
+  });
+
+  it("contains zero legacy color tokens anywhere in src/", () => {
+    const legacyTokens = /\b(BLEED_RED|BLEED_RED_BRIGHT|INK_BLACK|BONE_WHITE|ASH_GRAY|GOLD)\b/;
+    const srcDir = path.resolve(__dirname, "../src");
+
+    function walk(dir: string): string[] {
+      const entries = readdirSync(dir, { withFileTypes: true });
+      const files: string[] = [];
+      for (const entry of entries) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          files.push(...walk(full));
+        } else if (/\.(ts|tsx|css)$/.test(entry.name)) {
+          files.push(full);
+        }
+      }
+      return files;
+    }
+
+    for (const filePath of walk(srcDir)) {
+      const content = readFileSync(filePath, "utf8");
+      expect(
+        legacyTokens.test(content),
+        `Legacy color token found in ${path.relative(srcDir, filePath)}`
       ).toBe(false);
     }
   });

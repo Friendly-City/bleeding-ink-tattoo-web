@@ -17,20 +17,6 @@ export const ACCENT_HOVER = "#B91C1C";    // Primary CTA hover & deep fill (6.47
 export const ACCENT_TEXT = "#F87171";     // Accent text, active links, errors on obsidian (7.3:1 on canvas)
 export const STATUS_OPEN = "#34D399";     // Live "Open now" semantic indicator dot/text (10.9:1 on canvas)
 
-// Temporary legacy aliases so untouched pages in Tasks 2-5 compile cleanly until Task 6 purges them
-/** @deprecated Use ACCENT / ACCENT_HOVER instead. */
-export const BLEED_RED = ACCENT_HOVER;
-/** @deprecated Use ACCENT_TEXT instead. */
-export const BLEED_RED_BRIGHT = ACCENT_TEXT;
-/** @deprecated Use CANVAS instead. */
-export const INK_BLACK = CANVAS;
-/** @deprecated Use INK_PRIMARY instead. */
-export const BONE_WHITE = INK_PRIMARY;
-/** @deprecated Use INK_MUTED instead. */
-export const ASH_GRAY = "#666666";
-/** @deprecated Use ACCENT_TEXT / STATUS_OPEN instead. */
-export const GOLD = "#C9A84C";
-
 // Business tokens (single source of truth - change here, propagates everywhere)
 export const DEPOSIT_MIN = 65;              // USD, non-refundable, confirmed 2026-08-17
 export const DEPOSIT_POLICY = "non-refundable";
@@ -41,8 +27,8 @@ export const POLICIES = {
   minAgeShort: "18+ only",
   touchUpWindow: "60 days",
   rescheduleNoticeHours: 48,
-  responseSla: "1–2 business days",
-  pricingPosture: "Starting prices shown for common pieces; final quotes are always given in person at your free consultation — no published hourly rates.",
+  responseSla: "1-2 business days",
+  pricingPosture: "Starting prices shown for common pieces; final quotes are always given in person at your free consultation, with no published hourly rates.",
   paymentMethods: "Cash, card, and Venmo",
   // Set once Google Business Profile is claimed (e.g. https://search.google.com/local/writereview?placeid=...)
   googleReviewUrl: "",
@@ -79,11 +65,11 @@ export const SHOP = {
   hours: [
     { day: "Sunday",    hours: "Closed" },
     { day: "Monday",    hours: "Closed" },
-    { day: "Tuesday",   hours: "11:00 AM – 7:00 PM" },
-    { day: "Wednesday", hours: "11:00 AM – 7:00 PM" },
-    { day: "Thursday",  hours: "11:00 AM – 7:00 PM" },
-    { day: "Friday",    hours: "11:00 AM – 7:00 PM" },
-    { day: "Saturday",  hours: "11:00 AM – 7:00 PM" },
+    { day: "Tuesday",   hours: "11:00 AM - 7:00 PM" },
+    { day: "Wednesday", hours: "11:00 AM - 7:00 PM" },
+    { day: "Thursday",  hours: "11:00 AM - 7:00 PM" },
+    { day: "Friday",    hours: "11:00 AM - 7:00 PM" },
+    { day: "Saturday",  hours: "11:00 AM - 7:00 PM" },
   ],
   social: {
     facebook: "https://www.facebook.com/BleedingInkTattooing/",

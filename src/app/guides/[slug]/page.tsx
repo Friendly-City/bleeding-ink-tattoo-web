@@ -1,36 +1,33 @@
 /**
- * Guide detail page — /guides/[slug].
+ * Guide detail page - /guides/[slug].
  *
  * Statically generates one evergreen article per entry in src/data/guides.ts,
- * with Article JSON-LD linked to ${SITE_URL}#business.
+ * with Article JSON-LD linked to ${SITE_URL}#business, readable 65ch prose, and
+ * a sticky desktop TOC sidebar.
  */
 
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/metadata";
-import Hero from "@/components/Hero";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import { ArrowRight, Check, Phone } from "@phosphor-icons/react/dist/ssr";
+import PageHeader from "@/components/PageHeader";
 import TocList from "@/components/TocList";
 import { GUIDES, SHOP_HOURS_SUMMARY, getGuide } from "@/data/guides";
 import {
-  ASH_GRAY,
-  BLEED_RED,
-  BLEED_RED_BRIGHT,
-  BONE_WHITE,
   DEPOSIT_MIN,
   DEPOSIT_POLICY,
-  GOLD,
-  INK_BLACK,
   POLICIES,
   SHOP,
   SITE_URL,
 } from "@/lib/constants";
-import { formatUSD, telLink } from "@/lib/utils";
+import { buildMetadata } from "@/lib/metadata";
+import { cleanPunctuation, formatUSD, telLink } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
+
+const HOURS_TEXT = cleanPunctuation(SHOP_HOURS_SUMMARY);
 
 export async function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -41,9 +38,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const guide = getGuide(slug);
   if (!guide) return { title: "Guide not found" };
 
+  const cleanMetaTitle = cleanPunctuation(guide.metaTitle);
+  const cleanDescription = cleanPunctuation(guide.description);
+
   const base = buildMetadata({
-    title: guide.metaTitle,
-    description: guide.description,
+    title: cleanMetaTitle,
+    description: cleanDescription,
     path: `/guides/${guide.slug}`,
     image: guide.image,
     keywords: guide.keywords,
@@ -56,8 +56,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       url: articleUrl,
       siteName: SHOP.name,
-      title: guide.metaTitle,
-      description: guide.description,
+      title: cleanMetaTitle,
+      description: cleanDescription,
       publishedTime: guide.publishedDate,
       modifiedTime: guide.modifiedDate,
       images: [{ url: guide.image, width: 1200, height: 630, alt: guide.title }],
@@ -74,13 +74,18 @@ export default async function GuideArticlePage({ params }: PageProps) {
   }
 
   const otherGuides = GUIDES.filter((g) => g.slug !== guide.slug);
+  const tocLinks = guide.sections.map((s) => ({
+    href: `#${s.id}`,
+    number: s.number,
+    label: cleanPunctuation(s.heading),
+  }));
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": `${SITE_URL}/guides/${guide.slug}#article`,
     headline: guide.title,
-    description: guide.description,
+    description: cleanPunctuation(guide.description),
     image: `${SITE_URL}${guide.image}`,
     datePublished: guide.publishedDate,
     dateModified: guide.modifiedDate,
@@ -100,274 +105,186 @@ export default async function GuideArticlePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
 
-      <Hero
-        variant="compact"
-        eyebrow={guide.eyebrow}
+      <PageHeader
+        eyebrow={cleanPunctuation(guide.eyebrow)}
         headline={guide.title}
-        tagline={guide.excerpt}
-        primaryCta={{ href: guide.cta.href, label: guide.cta.label }}
-        secondaryCta={
-          guide.cta.secondaryHref && guide.cta.secondaryLabel
-            ? { href: guide.cta.secondaryHref, label: guide.cta.secondaryLabel }
-            : undefined
-        }
-      />
-
-      <Breadcrumbs
-        items={[
+        description={cleanPunctuation(guide.excerpt)}
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Guides", href: "/guides" },
           { label: guide.title, href: `/guides/${guide.slug}` },
         ]}
+        actions={
+          <>
+            <Link href={guide.cta.href} className="btn-primary whitespace-nowrap">
+              {guide.cta.label}
+            </Link>
+            {guide.cta.secondaryHref && guide.cta.secondaryLabel && (
+              <Link
+                href={guide.cta.secondaryHref}
+                className="btn-secondary whitespace-nowrap"
+              >
+                {guide.cta.secondaryLabel}
+              </Link>
+            )}
+          </>
+        }
       />
 
-      {/* Article metadata + Table of contents */}
-      <nav
-        aria-label="Table of contents"
-        style={{
-          padding: "24px 20px 0",
-          background: INK_BLACK,
-          color: BONE_WHITE,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 840,
-            margin: "0 auto",
-            background: INK_BLACK,
-            border: "1px solid rgba(245, 241, 232, 0.18)",
-            padding: "22px 24px",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 12,
-              marginBottom: 16,
-              paddingBottom: 14,
-              borderBottom: "1px solid rgba(245, 241, 232, 0.12)",
-              fontSize: 12,
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-            }}
-          >
-            <span style={{ color: GOLD, fontWeight: 700 }}>{guide.readTime}</span>
-            <span style={{ color: "rgba(245, 241, 232, 0.72)" }}>
-              Updated <time dateTime={guide.modifiedDate}>{guide.modifiedDate}</time> · {SHOP.legal}
-            </span>
-          </div>
-
-          <h2
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 18,
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
-              margin: 0,
-              marginBottom: 12,
-              color: BLEED_RED_BRIGHT,
-            }}
-          >
-            In this guide
-          </h2>
-          <TocList
-            links={guide.sections.map((s) => ({
-              href: `#${s.id}`,
-              number: s.number,
-              label: s.heading,
-            }))}
-          />
-        </div>
-      </nav>
-
-      {/* Article sections */}
-      <article style={{ padding: "40px 20px 80px", background: INK_BLACK, color: BONE_WHITE }}>
-        <div style={{ maxWidth: 800, margin: "0 auto" }}>
-          {guide.sections.map((section, index) => (
-            <section
-              key={section.id}
-              id={section.id}
-              style={{
-                scrollMarginTop: 88,
-                paddingTop: 40,
-                paddingBottom: 40,
-                borderTop: index === 0 ? "none" : "1px solid rgba(245, 241, 232, 0.12)",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginBottom: 16 }}>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: 42,
-                    color: BLEED_RED_BRIGHT,
-                    lineHeight: 1,
-                    flexShrink: 0,
-                  }}
-                >
-                  {section.number}
-                </span>
-                <h2
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(26px, 4vw, 36px)",
-                    margin: 0,
-                    textTransform: "uppercase",
-                    letterSpacing: "-0.01em",
-                    lineHeight: 1.05,
-                    color: BONE_WHITE,
-                  }}
-                >
-                  {section.heading}
+      {/* Article layout: 65ch prose + sticky desktop TOC sidebar */}
+      <section className="bg-canvas py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+            {/* Main prose column */}
+            <div className="min-w-0">
+              {/* Mobile & tablet TOC */}
+              <nav
+                aria-label="Table of contents"
+                className="mb-10 rounded-2xl border border-white/10 bg-surface p-5 lg:hidden"
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 font-mono text-xs">
+                  <span className="font-semibold text-accent-text">{guide.readTime}</span>
+                  <span className="text-ink-muted">
+                    Updated <time dateTime={guide.modifiedDate}>{guide.modifiedDate}</time>
+                  </span>
+                </div>
+                <h2 className="mt-0 mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
+                  In this guide
                 </h2>
-              </div>
+                <TocList links={tocLinks} />
+              </nav>
 
-              {section.paragraphs.map((paragraph, pIdx) => (
-                <p
-                  key={pIdx}
-                  style={{
-                    fontSize: 16,
-                    lineHeight: 1.75,
-                    color: "rgba(245, 241, 232, 0.88)",
-                    marginTop: 0,
-                    marginBottom: 16,
-                  }}
-                >
-                  {paragraph}
-                </p>
-              ))}
-
-              {section.bullets && section.bullets.length > 0 && (
-                <ul
-                  style={{
-                    margin: "20px 0 0",
-                    padding: 0,
-                    listStyle: "none",
-                    fontSize: 16,
-                    lineHeight: 1.7,
-                    color: BONE_WHITE,
-                  }}
-                >
-                  {section.bullets.map((bullet, bIdx) => (
-                    <li
-                      key={bIdx}
-                      style={{
-                        marginBottom: 12,
-                        paddingLeft: 20,
-                        position: "relative",
-                      }}
-                    >
+              <article className="max-w-[65ch]">
+                {guide.sections.map((section, index) => (
+                  <section
+                    key={section.id}
+                    id={section.id}
+                    className={`scroll-mt-24 py-8 sm:py-10 ${
+                      index === 0 ? "pt-0" : "border-t border-white/10"
+                    }`}
+                  >
+                    <div className="mb-4 flex items-baseline gap-4">
                       <span
                         aria-hidden="true"
-                        style={{
-                          position: "absolute",
-                          left: 0,
-                          top: 0,
-                          color: BLEED_RED_BRIGHT,
-                          fontWeight: 700,
-                        }}
+                        className="shrink-0 font-mono text-2xl font-bold leading-none text-accent-text sm:text-3xl"
                       >
-                        ▸
+                        {section.number}
                       </span>
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
+                      <h2 className="m-0 font-display text-2xl font-bold tracking-[-0.02em] leading-[1.12] text-ink-primary sm:text-3xl">
+                        {cleanPunctuation(section.heading)}
+                      </h2>
+                    </div>
+
+                    <div className="space-y-4">
+                      {section.paragraphs.map((paragraph, pIdx) => (
+                        <p
+                          key={pIdx}
+                          className="m-0 text-base leading-relaxed text-ink-secondary"
+                        >
+                          {cleanPunctuation(paragraph)}
+                        </p>
+                      ))}
+                    </div>
+
+                    {section.bullets && section.bullets.length > 0 && (
+                      <ul className="mt-5 mb-0 list-none space-y-3 p-0 text-base leading-relaxed text-ink-primary">
+                        {section.bullets.map((bullet, bIdx) => (
+                          <li key={bIdx} className="flex items-start gap-3">
+                            <Check
+                              size={17}
+                              weight="regular"
+                              aria-hidden="true"
+                              className="mt-1 shrink-0 text-accent-text"
+                            />
+                            <span className="text-ink-secondary">
+                              {cleanPunctuation(bullet)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                ))}
+              </article>
+            </div>
+
+            {/* Sticky desktop TOC sidebar */}
+            <aside
+              aria-label="Guide table of contents"
+              className="hidden lg:sticky lg:top-24 lg:block"
+            >
+              <div className="rounded-2xl border border-white/10 bg-surface p-6">
+                <div className="mb-4 flex flex-col gap-1 border-b border-white/10 pb-4 font-mono text-xs">
+                  <span className="font-semibold text-accent-text">{guide.readTime}</span>
+                  <span className="text-ink-muted">
+                    Updated <time dateTime={guide.modifiedDate}>{guide.modifiedDate}</time>
+                    {" / "}
+                    {SHOP.legal}
+                  </span>
+                </div>
+
+                <h2 className="mt-0 mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
+                  In this guide
+                </h2>
+
+                <TocList links={tocLinks} columns={1} />
+
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <Link href={guide.cta.href} className="btn-primary w-full whitespace-nowrap">
+                    {guide.cta.label}
+                  </Link>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
-      </article>
+      </section>
 
       {/* Related pages + sibling guides */}
-      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "72px 24px" }}>
-        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
-          <h2
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(28px, 4vw, 38px)",
-              textTransform: "uppercase",
-              letterSpacing: "-0.01em",
-              margin: 0,
-              marginBottom: 24,
-            }}
-          >
+      <section className="border-t border-white/10 bg-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <h2 className="m-0 mb-8 font-display text-3xl font-bold tracking-[-0.02em] text-ink-primary sm:text-4xl">
             Next steps at {SHOP.name}
           </h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-              gap: 20,
-              marginBottom: 40,
-            }}
-          >
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {guide.relatedLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 8,
-                  padding: 22,
-                  background: "#FFFFFF",
-                  border: "1px solid rgba(10, 10, 10, 0.14)",
-                  color: INK_BLACK,
-                  textDecoration: "none",
-                }}
+                className="group flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-surface p-6 no-underline transition-colors hover:border-white/25"
               >
-                <span
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    color: BLEED_RED,
-                  }}
-                >
-                  {link.label} →
-                </span>
-                <span style={{ fontSize: 14, lineHeight: 1.55, color: ASH_GRAY }}>
-                  {link.description}
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.01em] text-ink-primary transition-colors group-hover:text-accent-text">
+                    <span>{link.label}</span>
+                  </span>
+                  <p className="m-0 text-sm leading-relaxed text-ink-secondary">
+                    {cleanPunctuation(link.description)}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-text">
+                  <span>Open</span>
+                  <ArrowRight size={14} weight="regular" aria-hidden="true" />
                 </span>
               </Link>
             ))}
           </div>
 
-          <div style={{ borderTop: "1px solid rgba(10, 10, 10, 0.14)", paddingTop: 28 }}>
-            <h3
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.12em",
-                color: BLEED_RED,
-                margin: 0,
-                marginBottom: 14,
-              }}
-            >
+          <div className="mt-12 border-t border-white/10 pt-8">
+            <h3 className="m-0 mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-accent-text">
               More local guides
             </h3>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <div className="flex flex-wrap gap-3">
               {otherGuides.map((g) => (
                 <Link
                   key={g.slug}
                   href={`/guides/${g.slug}`}
-                  className="btn-secondary"
-                  style={{ fontSize: 13, padding: "10px 18px" }}
+                  className="btn-secondary whitespace-nowrap px-4 py-2 text-xs"
                 >
                   {g.title}
                 </Link>
               ))}
-              <Link
-                href="/guides"
-                className="btn-secondary"
-                style={{ fontSize: 13, padding: "10px 18px" }}
-              >
+              <Link href="/guides" className="btn-ghost whitespace-nowrap px-4 py-2 text-xs">
                 All Guides
               </Link>
             </div>
@@ -376,77 +293,25 @@ export default async function GuideArticlePage({ params }: PageProps) {
       </section>
 
       {/* Bottom CTA */}
-      <section style={{ padding: "72px 24px", background: INK_BLACK }}>
-        <div
-          style={{
-            maxWidth: 860,
-            margin: "0 auto",
-            padding: "44px 28px",
-            background: BLEED_RED,
-            color: BONE_WHITE,
-            textAlign: "center",
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(32px, 5vw, 48px)",
-              textTransform: "uppercase",
-              letterSpacing: "-0.02em",
-              lineHeight: 0.96,
-              margin: 0,
-              marginBottom: 14,
-            }}
-          >
-            Ready to talk through your piece?
-          </h2>
-          <p
-            style={{
-              fontSize: 17,
-              lineHeight: 1.6,
-              margin: "0 auto 28px",
-              maxWidth: 620,
-              color: "rgba(245, 241, 232, 0.94)",
-            }}
-          >
-            Free consultations at {SHOP.address.mall} ({SHOP_HOURS_SUMMARY}). {formatUSD(DEPOSIT_MIN)}{" "}
-            {DEPOSIT_POLICY} deposit only when you lock a session. {POLICIES.minAgeShort}.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
-            <Link
-              href={guide.cta.href}
-              style={{
-                display: "inline-block",
-                padding: "14px 28px",
-                background: BONE_WHITE,
-                color: BLEED_RED,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                textDecoration: "none",
-                fontSize: 14,
-                letterSpacing: "0.02em",
-                border: `2px solid ${BONE_WHITE}`,
-              }}
-            >
-              {guide.cta.label}
-            </Link>
-            <a
-              href={telLink()}
-              style={{
-                display: "inline-block",
-                padding: "14px 28px",
-                background: "transparent",
-                color: BONE_WHITE,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                textDecoration: "none",
-                fontSize: 14,
-                letterSpacing: "0.02em",
-                border: `2px solid ${BONE_WHITE}`,
-              }}
-            >
-              Call {SHOP.phone.display}
-            </a>
+      <section className="border-t border-white/10 bg-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-white/15 bg-surface p-8 text-center sm:p-10">
+            <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.02em] text-ink-primary sm:text-4xl">
+              Ready to talk through your piece?
+            </h2>
+            <p className="mx-auto mt-3 mb-0 max-w-[56ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+              Free consultations at {SHOP.address.mall} ({HOURS_TEXT}). {formatUSD(DEPOSIT_MIN)}{" "}
+              {DEPOSIT_POLICY} deposit only when you lock a session. {POLICIES.minAgeShort}.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link href={guide.cta.href} className="btn-primary whitespace-nowrap">
+                {guide.cta.label}
+              </Link>
+              <a href={telLink()} className="btn-secondary whitespace-nowrap">
+                <Phone size={16} weight="regular" aria-hidden="true" />
+                <span>Call {SHOP.phone.display}</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>

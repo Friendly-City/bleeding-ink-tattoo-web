@@ -1,6 +1,5 @@
 /**
- * Hero - Obsidian Atelier asymmetric photo-first split hero for Home,
- * plus a clean obsidian compact header fallback for transitional inner pages.
+ * Hero - Obsidian Atelier asymmetric photo-first split hero for Home.
  *
  * Server Component (zero client JS beyond the OpenStatusBadge leaf).
  */
@@ -10,13 +9,11 @@ import OpenStatusBadge from "@/components/OpenStatusBadge";
 import OptimizedPhoto from "@/components/OptimizedPhoto";
 
 export interface HeroProps {
-  variant?: "home" | "compact";
+  variant?: "home";
   headline: string;
   tagline?: string;
-  eyebrow?: string;
   primaryCta?: { href: string; label: string };
   secondaryCta?: { href: string; label: string };
-  backgroundImage?: string;
 }
 
 const HERO_PHOTOS = [
@@ -35,64 +32,11 @@ const HERO_PHOTOS = [
 ] as const;
 
 export default function Hero({
-  variant = "home",
   headline,
   tagline,
-  eyebrow,
   primaryCta,
   secondaryCta,
-  backgroundImage,
 }: HeroProps) {
-  if (variant === "compact") {
-    return (
-      <section
-        className="relative overflow-hidden border-b border-white/10 bg-canvas pt-28 pb-10 sm:pt-32 sm:pb-12"
-        style={
-          backgroundImage
-            ? {
-                backgroundImage: `linear-gradient(rgba(11, 11, 14, 0.72), rgba(11, 11, 14, 0.94)), url(${backgroundImage})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : undefined
-        }
-      >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          {eyebrow && (
-            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-              {eyebrow}
-            </div>
-          )}
-
-          <h1 className="max-w-4xl font-display text-4xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-5xl lg:text-6xl">
-            {headline}
-          </h1>
-
-          {tagline && (
-            <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
-              {tagline}
-            </p>
-          )}
-
-          {(primaryCta || secondaryCta) && (
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              {primaryCta && (
-                <Link href={primaryCta.href} className="btn-primary whitespace-nowrap">
-                  {primaryCta.label}
-                </Link>
-              )}
-              {secondaryCta && (
-                <Link href={secondaryCta.href} className="btn-secondary whitespace-nowrap">
-                  {secondaryCta.label}
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="flex min-h-[min(88dvh,820px)] items-center border-b border-white/10 bg-canvas pt-24 pb-12 lg:pt-28 lg:pb-14">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
