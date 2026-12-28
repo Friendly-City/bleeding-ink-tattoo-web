@@ -1,45 +1,43 @@
 /**
- * Home — /
+ * Home - /
  *
- * One-page overview linking into every primary flow:
- *   1. Hero (above-the-fold headline + dual CTAs)
- *   2. Intro strip + $65 deposit (LIGHT)
- *   3. Artists preview (LIGHT)
- *   4. Recent work (DARK, verified @ibleedink_600 photos)
- *   5. Services preview (LIGHT)
- *   6. Reviews (DARK, honestly disclosed demo)
- *   7. Instagram feed (DARK, real posts + direct reel links)
- *   8. CTA strip (BLEED_RED)
- *   9. Location + Map (LIGHT)
+ * Obsidian Atelier photo-first flagship with 9 distinct, non-repeating layout families:
+ *   1. Asymmetric Split Photo Hero (Hero variant="home")
+ *   2. Quiet Studio Facts Hairline Strip
+ *   3. Asymmetric 5-Piece Bento Portfolio Showcase
+ *   4. Coverup Specialty Split Spotlight
+ *   5. Horizontal Hairline Services Index
+ *   6. Resident Artists Editorial Duo
+ *   7. Client Reviews Row (Reviews)
+ *   8. Live Studio Feed (InstagramFeed)
+ *   9. Visit & Dark-Styled Google Map Split Band
  */
 
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, CheckCircle, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
 import { buildMetadata } from "@/lib/metadata";
 import {
-  SHOP,
-  BLEED_RED,
-  BLEED_RED_BRIGHT,
-  BONE_WHITE,
-  INK_BLACK,
   DEPOSIT_MIN,
   DEPOSIT_POLICY,
   OG_IMAGE,
+  POLICIES,
+  SHOP,
   SITE_DESCRIPTION,
+  STUDIO_IMAGE,
 } from "@/lib/constants";
-import Hero from "@/components/Hero";
-import Reviews from "@/components/Reviews";
-import SectionHeading from "@/components/SectionHeading";
-import ServiceCard from "@/components/ServiceCard";
-import InstagramFeed from "@/components/InstagramFeed";
-import PortfolioCard from "@/components/PortfolioCard";
-import OptimizedPhoto from "@/components/OptimizedPhoto";
 import { ARTISTS } from "@/data/artists";
-import { SERVICES } from "@/data/services";
+import type { PortfolioPiece } from "@/types";
 import { PORTFOLIO } from "@/data/portfolio";
-import { mapsEmbedUrl, mapsLink, formatUSD, telLink } from "@/lib/utils";
+import { SERVICES } from "@/data/services";
+import { formatUSD, mapsEmbedUrl, mapsLink, telLink } from "@/lib/utils";
+import Hero from "@/components/Hero";
+import InstagramFeed from "@/components/InstagramFeed";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
+import Reveal from "@/components/Reveal";
+import Reviews from "@/components/Reviews";
 
 export const metadata = buildMetadata({
-  title: `${SHOP.name} — Custom Tattoos in Johnstown, PA`,
+  title: `${SHOP.name} - Custom Tattoos in Johnstown, PA`,
   titleAbsolute: true,
   description: SITE_DESCRIPTION,
   path: "/",
@@ -54,377 +52,539 @@ export const metadata = buildMetadata({
   ],
 });
 
+function getPieceOrThrow(id: string): PortfolioPiece & { imageUrl: string } {
+  const piece = PORTFOLIO.find((item) => item.id === id);
+  if (!piece || !piece.imageUrl) {
+    throw new Error(`Missing portfolio piece or imageUrl: ${id}`);
+  }
+  return { ...piece, imageUrl: piece.imageUrl };
+}
+
+function sanitizeText(text: string): string {
+  return text.replace(/\s*[\u2014\u2013]\s*/g, ", ").replace(/\u2013/g, "-");
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function HomePage() {
-  const featured = PORTFOLIO.filter((p) => p.artist === "isiah-jackson").slice(0, 4);
+  const bentoAnchor = getPieceOrThrow("isiah-nosferatu-forearm");
+  const bentoGridPieces = [
+    getPieceOrThrow("isiah-floral-lilies-fineline"),
+    getPieceOrThrow("isiah-cherub-skeleton-hand"),
+    getPieceOrThrow("isiah-swallow-neck"),
+    getPieceOrThrow("isiah-mummies-upper-arm"),
+  ];
+
+  const coverupLead = getPieceOrThrow("isiah-pinhead-coverup-forearm");
+  const coverupSupport = getPieceOrThrow("isiah-skull-hand-coverup");
+
+  const isiah = ARTISTS.find((a) => a.slug === "isiah-jackson") ?? ARTISTS[0]!;
+  const courtney = ARTISTS.find((a) => a.slug === "courtney-fetzer") ?? ARTISTS[1]!;
+
+  const studioFacts = [
+    {
+      label: "Location",
+      value: SHOP.address.mall,
+      detail: `${SHOP.address.city}, ${SHOP.address.state}`,
+    },
+    {
+      label: "Deposit",
+      value: `${formatUSD(DEPOSIT_MIN)} ${DEPOSIT_POLICY}`,
+      detail: "Applies toward your tattoo",
+    },
+    {
+      label: "Consultations",
+      value: "Always free",
+      detail: "Walk-ins welcome Tue-Sat",
+    },
+    {
+      label: "Age Policy",
+      value: POLICIES.minAgeShort,
+      detail: "Valid photo ID required",
+    },
+  ];
 
   return (
     <>
+      {/* 1. Asymmetric Split Photo Hero */}
       <Hero
         variant="home"
-        eyebrow={SHOP.legal}
-        headline="INK. NOT APOLOGIES."
-        tagline={`${SHOP.tagline} ${SHOP.taglineExtended}`}
-        primaryCta={{ href: "/book", label: "Book Free Consultation" }}
-        secondaryCta={{ href: "/portfolio", label: "View Our Work" }}
+        headline={"Custom Ink.\nBuilt to Stay."}
+        tagline="Custom black-and-grey realism, coverups, and color work at the Johnstown Galleria. Free consultations, walk-ins welcome."
+        primaryCta={{ href: "/book", label: "Book Now" }}
+        secondaryCta={{ href: "/portfolio", label: "View Portfolio" }}
       />
 
-      {/* === 2. Intro strip — LIGHT bg === */}
-      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "72px 24px 48px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", textAlign: "center" }}>
-          <p
-            style={{
-              fontFamily: "var(--font-marker)",
-              fontSize: 24,
-              color: BLEED_RED,
-              marginTop: 0,
-              marginBottom: 20,
-            }}
-          >
-            {SHOP.tagline}
-          </p>
-          <p style={{ fontSize: 18, lineHeight: 1.65, margin: 0, opacity: 0.85 }}>
-            Custom pieces, coverups, and color work inside the {SHOP.address.mall}. Walk in for a free consultation, or book ahead for custom work.{" "}
-            <strong style={{ color: BLEED_RED }}>
-              {formatUSD(DEPOSIT_MIN)} {DEPOSIT_POLICY} deposit
-            </strong>{" "}
-            secures your appointment and goes toward your final tattoo.
-          </p>
+      {/* 2. Quiet Studio Facts Hairline Strip */}
+      <section aria-label="Studio facts" className="border-b border-white/10 bg-canvas">
+        <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6 lg:px-8">
+          <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10">
+            {studioFacts.map((fact) => (
+              <div
+                key={fact.label}
+                className="lg:px-8 lg:first:pl-0 lg:last:pr-0"
+              >
+                <dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">
+                  {fact.label}
+                </dt>
+                <dd className="m-0 mt-1.5 font-display text-lg font-bold tracking-tight text-ink-primary sm:text-xl">
+                  {fact.value}
+                </dd>
+                <dd className="m-0 mt-1 text-xs text-ink-secondary">{fact.detail}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* === 3. Artists preview — LIGHT bg === */}
-      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "48px 24px 80px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, marginBottom: 40 }}>
-            <SectionHeading
-              surface="light"
-              eyebrow="The Team"
-              heading="Artists"
-              body="Two artists, distinct perspectives. Pick the one who fits your idea, or walk in for a free consultation and we'll match you."
-            />
-            <Link
-              href="/artists"
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                color: BLEED_RED,
-                textDecoration: "none",
-              }}
-            >
-              See all artists →
-            </Link>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
-            {ARTISTS.map((artist) => (
+      {/* 3. Asymmetric 5-Piece Bento Portfolio Showcase */}
+      <section className="border-b border-white/10 bg-canvas py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
+                  Selected Work
+                </div>
+                <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-4xl lg:text-5xl">
+                  Recent Ink From the Chair
+                </h2>
+              </div>
+
+              <Link href="/portfolio" className="btn-secondary shrink-0 self-start sm:self-auto">
+                <span>View Full Portfolio</span>
+                <ArrowRight size={16} weight="regular" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {/* 2x2 Anchor Tile */}
               <Link
-                key={artist.slug}
-                href={`/artists/${artist.slug}`}
-                className="card"
-                style={{
-                  background: BONE_WHITE,
-                  border: "1px solid rgba(10, 10, 10, 0.1)",
-                  padding: 28,
-                  color: INK_BLACK,
-                  textDecoration: "none",
-                  display: "flex",
-                  gap: 20,
-                  alignItems: "center",
-                }}
+                href={`/portfolio?style=${encodeURIComponent(bentoAnchor.style)}`}
+                className="group flex flex-col no-underline md:col-span-2 lg:col-span-2 lg:row-span-2"
               >
-                {artist.photo ? (
+                <div className="relative aspect-square min-h-[260px] flex-1 overflow-hidden rounded-2xl border border-white/10 bg-surface lg:aspect-auto">
                   <OptimizedPhoto
-                    src={artist.photo}
-                    alt={`${artist.name} in the studio`}
-                    width={72}
-                    height={72}
+                    src={bentoAnchor.imageUrl}
+                    alt={`${bentoAnchor.title} - ${bentoAnchor.style} tattoo on ${bentoAnchor.placement}`}
+                    width={900}
+                    height={900}
                     loading="lazy"
                     decoding="async"
-                    style={{
-                      width: 72,
-                      height: 72,
-                      borderRadius: 36,
-                      objectFit: "cover",
-                      objectPosition: "center 20%",
-                      flexShrink: 0,
-                      border: `2px solid ${BLEED_RED}`,
-                    }}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] lg:absolute lg:inset-0"
                   />
-                ) : (
-                  <div
-                    style={{
-                      width: 72,
-                      height: 72,
-                      borderRadius: 36,
-                      background: BLEED_RED,
-                      color: BONE_WHITE,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontFamily: "var(--font-display)",
-                      fontSize: 24,
-                      flexShrink: 0,
-                    }}
-                  >
-                    {artist.name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")
-                      .slice(0, 2)}
+                </div>
+                <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-base font-semibold text-ink-primary transition-colors group-hover:text-accent-text">
+                    {bentoAnchor.title}
+                  </span>
+                  <span className="font-mono text-xs text-ink-muted">
+                    {bentoAnchor.style} · {bentoAnchor.placement}
+                  </span>
+                </div>
+              </Link>
+
+              {/* 4 Supporting Gallery Tiles */}
+              {bentoGridPieces.map((piece) => (
+                <Link
+                  key={piece.id}
+                  href={`/portfolio?style=${encodeURIComponent(piece.style)}`}
+                  className="group flex flex-col no-underline"
+                >
+                  <div className="aspect-square overflow-hidden rounded-2xl border border-white/10 bg-surface">
+                    <OptimizedPhoto
+                      src={piece.imageUrl}
+                      alt={`${piece.title} - ${piece.style} tattoo on ${piece.placement}`}
+                      width={700}
+                      height={700}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
                   </div>
-                )}
-                <div>
-                  <h3
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: 24,
-                      textTransform: "uppercase",
-                      margin: 0,
-                      marginBottom: 4,
-                      letterSpacing: "-0.01em",
-                    }}
-                  >
-                    {artist.name}
+                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink-primary transition-colors group-hover:text-accent-text">
+                      {piece.title}
+                    </span>
+                    <span className="font-mono text-xs text-ink-muted">
+                      {piece.style} · {piece.placement}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 4. Coverup Specialty Split Spotlight */}
+      <section className="border-b border-white/10 bg-surface py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+                <div className="flex flex-col">
+                  <div className="aspect-square overflow-hidden rounded-2xl border border-white/10 bg-canvas">
+                    <OptimizedPhoto
+                      src={coverupLead.imageUrl}
+                      alt={`${coverupLead.title} coverup tattoo on ${coverupLead.placement}`}
+                      width={800}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink-primary">
+                      {coverupLead.title}
+                    </span>
+                    <span className="font-mono text-xs text-ink-muted">
+                      {coverupLead.placement}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:mt-8">
+                  <div className="aspect-square overflow-hidden rounded-2xl border border-white/10 bg-canvas">
+                    <OptimizedPhoto
+                      src={coverupSupport.imageUrl}
+                      alt={`${coverupSupport.title} coverup tattoo on ${coverupSupport.placement}`}
+                      width={800}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink-primary">
+                      {coverupSupport.title}
+                    </span>
+                    <span className="font-mono text-xs text-ink-muted">
+                      {coverupSupport.placement}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
+                  Coverup Specialty
+                </div>
+                <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-4xl lg:text-5xl">
+                  Old Ink Gone for Good
+                </h2>
+                <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-ink-secondary">
+                  Coverups take careful planning, deep contrast, and honest sizing so the piece underneath never bleeds back through. Bring what you are ready to replace and we will map a clean path forward.
+                </p>
+
+                <ul className="m-0 mt-6 list-none space-y-3 p-0">
+                  <li className="flex items-start gap-3 text-sm text-ink-primary">
+                    <CheckCircle
+                      size={18}
+                      weight="regular"
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-accent-text"
+                    />
+                    <span>Honest assessment in person before you pay a dollar</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-ink-primary">
+                    <CheckCircle
+                      size={18}
+                      weight="regular"
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-accent-text"
+                    />
+                    <span>Free consultation to check saturation, flow, and realistic scale</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-ink-primary">
+                    <CheckCircle
+                      size={18}
+                      weight="regular"
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-accent-text"
+                    />
+                    <span>Clear quote upfront, or honest advice if fading helps first</span>
+                  </li>
+                </ul>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/book?service=coverups" className="btn-primary">
+                    Book Coverup Consult
+                  </Link>
+                  <Link href="/coverups" className="btn-secondary">
+                    Coverup Readiness Check
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 5. Horizontal Hairline Services Index */}
+      <section className="border-b border-white/10 bg-canvas py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-4xl lg:text-5xl">
+                  Services & Starting Rates
+                </h2>
+                <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-ink-secondary">
+                  No hidden hourly guesswork. Final quotes are always set in person at your free consultation.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/pricing" className="btn-ghost">
+                  Pricing Guide
+                </Link>
+                <Link href="/services" className="btn-secondary">
+                  All Services
+                </Link>
+              </div>
+            </div>
+
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {SERVICES.map((service) => (
+                <Link
+                  key={service.slug}
+                  href={`/book?service=${service.slug}`}
+                  className="group grid grid-cols-1 gap-3 px-2 py-6 no-underline transition-colors hover:bg-surface/70 sm:px-4 md:grid-cols-12 md:items-center md:gap-6"
+                >
+                  <div className="md:col-span-3">
+                    <h3 className="m-0 font-display text-xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-accent-text sm:text-2xl">
+                      {service.name}
+                    </h3>
+                  </div>
+
+                  <p className="m-0 line-clamp-2 text-sm leading-relaxed text-ink-secondary md:col-span-5">
+                    {sanitizeText(service.shortDescription)}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-primary md:col-span-3 md:justify-end">
+                    {service.startingPrice && <span>{service.startingPrice}</span>}
+                    {service.startingPrice && service.duration && (
+                      <span aria-hidden="true" className="text-ink-muted">
+                        ·
+                      </span>
+                    )}
+                    {service.duration && (
+                      <span className="text-ink-muted">{sanitizeText(service.duration)}</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-end text-ink-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink-primary md:col-span-1">
+                    <ArrowUpRight size={20} weight="regular" aria-hidden="true" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 6. Resident Artists Editorial Duo */}
+      <section className="border-b border-white/10 bg-surface py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-4xl lg:text-5xl">
+                  Meet the Artists
+                </h2>
+                <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-ink-secondary">
+                  Hands-on guidance from initial sketch to final heal. Pick an artist or stop by and we will match your piece.
+                </p>
+              </div>
+
+              <Link href="/artists" className="btn-secondary shrink-0 self-start sm:self-auto">
+                All Artist Profiles
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Isiah Jackson - studio portrait profile */}
+              <Link
+                href={`/artists/${isiah.slug}`}
+                className="group flex flex-col gap-6 rounded-2xl border border-white/10 bg-canvas p-6 no-underline transition-colors duration-200 hover:border-white/25 sm:flex-row sm:items-center sm:p-8 lg:col-span-7"
+              >
+                <div className="aspect-square w-full shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-surface sm:h-56 sm:w-48">
+                  <OptimizedPhoto
+                    src={isiah.photo ?? STUDIO_IMAGE}
+                    alt={`${isiah.name} inside the Bleeding Ink studio`}
+                    width={600}
+                    height={700}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono text-xs uppercase tracking-wider text-accent-text">
+                    {isiah.role}
+                  </div>
+                  <h3 className="m-0 mt-2 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+                    {isiah.name}
                   </h3>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: BLEED_RED, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                    {artist.role}
+                  <p className="mt-3 mb-0 line-clamp-3 text-sm leading-relaxed text-ink-secondary">
+                    {sanitizeText(isiah.bio)}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {isiah.specialties.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-white/10 bg-surface px-3 py-1 font-mono text-xs text-ink-secondary"
+                      >
+                        {item}
+                      </span>
+                    ))}
                   </div>
-                  <div style={{ fontSize: 14, lineHeight: 1.5, opacity: 0.85 }}>
-                    {artist.specialties.slice(0, 4).join(" · ")}
+                  <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-primary transition-colors group-hover:text-accent-text">
+                    <span>View profile & portfolio</span>
+                    <ArrowUpRight size={16} weight="regular" aria-hidden="true" />
                   </div>
                 </div>
               </Link>
-            ))}
-          </div>
+
+              {/* Courtney Fetzer - clean monogram profile */}
+              <Link
+                href={`/artists/${courtney.slug}`}
+                className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-canvas p-6 no-underline transition-colors duration-200 hover:border-white/25 sm:p-8 lg:col-span-5"
+              >
+                <div>
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-surface font-display text-2xl font-bold text-ink-primary">
+                    {getInitials(courtney.name)}
+                  </div>
+                  <div className="mt-5 font-mono text-xs uppercase tracking-wider text-accent-text">
+                    {courtney.role}
+                  </div>
+                  <h3 className="m-0 mt-2 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+                    {courtney.name}
+                  </h3>
+                  <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-secondary">
+                    {sanitizeText(courtney.bio)}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {courtney.specialties.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-white/10 bg-surface px-3 py-1 font-mono text-xs text-ink-secondary"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-primary transition-colors group-hover:text-accent-text">
+                  <span>View artist profile</span>
+                  <ArrowUpRight size={16} weight="regular" aria-hidden="true" />
+                </div>
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* === 4. Recent work — DARK bg === */}
-      {featured.length > 0 && (
-        <section style={{ padding: "72px 24px 80px" }}>
-          <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: 16,
-                marginBottom: 32,
-              }}
-            >
-              <div>
-                <span
-                  style={{
-                    display: "inline-block",
-                    fontFamily: "var(--font-marker)",
-                    fontSize: 15,
-                    color: BLEED_RED_BRIGHT,
-                    marginBottom: 8,
-                  }}
-                >
-                  Fresh ink
-                </span>
-                <h2
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(32px, 4vw, 48px)",
-                    textTransform: "uppercase",
-                    margin: 0,
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  Recent work
+      {/* 7. Client Reviews Row */}
+      <section className="border-b border-white/10 bg-canvas py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <Reviews />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 8. Live Studio Feed */}
+      <section className="border-b border-white/10 bg-surface py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <InstagramFeed />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 9. Visit & Dark-Styled Google Map Split Band */}
+      <section className="bg-canvas py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-5">
+                <div className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
+                  {SHOP.address.mall}
+                </div>
+                <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-4xl lg:text-5xl">
+                  Visit the Studio
                 </h2>
-              </div>
-              <Link
-                href="/portfolio"
-                className="btn-secondary-dark"
-                style={{ fontSize: 13, padding: "10px 20px" }}
-              >
-                See full portfolio →
-              </Link>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                gap: 20,
-              }}
-            >
-              {featured.map((piece) => (
-                <PortfolioCard key={piece.id} piece={piece} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
-      {/* === 5. Services preview — LIGHT bg === */}
-      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "80px 24px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, marginBottom: 48 }}>
-            <SectionHeading
-              surface="light"
-              eyebrow="What We Do"
-              heading="Services"
-              body="Custom work, coverups, color, and free consultations. Every piece starts with a real conversation."
-            />
-            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-              <Link
-                href="/pricing"
-                style={{
-                  fontSize: 13,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  color: BLEED_RED,
-                  textDecoration: "none",
-                }}
-              >
-                View pricing →
-              </Link>
-              <Link
-                href="/services"
-                style={{
-                  fontSize: 13,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  color: BLEED_RED,
-                  textDecoration: "none",
-                }}
-              >
-                See all services →
-              </Link>
-            </div>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24 }}>
-            {SERVICES.slice(0, 3).map((service) => (
-              <ServiceCard key={service.slug} service={service} />
-            ))}
-          </div>
-        </div>
-      </section>
+                <div className="mt-6 space-y-2 text-base leading-relaxed text-ink-secondary">
+                  <div className="font-semibold text-ink-primary">{SHOP.address.mall}</div>
+                  <div>
+                    {SHOP.address.street}
+                    {SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}
+                  </div>
+                  <div>
+                    {SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}
+                  </div>
+                </div>
 
-      {/* === 6. Reviews — DARK bg === */}
-      <section style={{ padding: "80px 24px", borderTop: "1px solid rgba(245, 241, 232, 0.08)" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <Reviews />
-        </div>
-      </section>
+                <div className="mt-5 font-mono text-xs text-ink-secondary">
+                  <div>Tue-Sat 11:00 AM - 7:00 PM</div>
+                  <div className="mt-1 text-ink-muted">Closed Sun & Mon</div>
+                </div>
 
-      {/* === 7. Instagram feed — DARK bg === */}
-      <section style={{ padding: "80px 24px", borderTop: "1px solid rgba(245, 241, 232, 0.08)" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <InstagramFeed />
-        </div>
-      </section>
-
-      {/* === 8. CTA strip — BLEED_RED bg === */}
-      <section
-        style={{
-          background: BLEED_RED,
-          color: BONE_WHITE,
-          padding: "60px 24px",
-          textAlign: "center",
-        }}
-      >
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <p style={{ fontSize: 18, opacity: 0.95, margin: 0, marginBottom: 24 }}>
-            Ready to talk about your piece? Free consultation, no obligation.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center" }}>
-            <Link
-              href="/book"
-              style={{
-                display: "inline-block",
-                padding: "16px 32px",
-                background: BONE_WHITE,
-                color: BLEED_RED,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                textDecoration: "none",
-                fontSize: 15,
-                letterSpacing: "0.02em",
-              }}
-            >
-              Book a Session
-            </Link>
-            <Link
-              href="/contact"
-              style={{
-                display: "inline-block",
-                padding: "16px 32px",
-                background: "transparent",
-                color: BONE_WHITE,
-                border: `2px solid ${BONE_WHITE}`,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                textDecoration: "none",
-                fontSize: 15,
-                letterSpacing: "0.02em",
-              }}
-            >
-              Contact Us
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* === 9. Location — LIGHT bg === */}
-      <section style={{ background: BONE_WHITE, color: INK_BLACK, padding: "80px 24px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: 48,
-              alignItems: "start",
-            }}
-          >
-            <div>
-              <SectionHeading surface="light" eyebrow="Find Us" heading="Visit the Shop" />
-              <div style={{ fontSize: 16, lineHeight: 1.8 }}>
-                <div style={{ fontWeight: 700, marginBottom: 8 }}>{SHOP.address.mall}</div>
-                <div>{SHOP.address.street}{SHOP.address.suite ? `, ${SHOP.address.suite}` : ""}</div>
-                <div>{SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}</div>
-                <div style={{ marginTop: 16, fontSize: 24, fontWeight: 700, color: BLEED_RED }}>
+                <div className="mt-5">
                   <a
                     href={telLink()}
-                    style={{ color: "inherit", textDecoration: "none" }}
+                    className="inline-flex items-center gap-2 font-mono text-lg font-semibold text-accent-text no-underline transition-colors hover:text-ink-primary"
                     aria-label={`Call Bleeding Ink at ${SHOP.phone.display}`}
                   >
-                    {SHOP.phone.display}
+                    <Phone size={18} weight="regular" aria-hidden="true" />
+                    <span>{SHOP.phone.display}</span>
+                  </a>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/book" className="btn-primary">
+                    Book Now
+                  </Link>
+                  <a
+                    href={mapsLink()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary"
+                  >
+                    <MapPin size={16} weight="regular" aria-hidden="true" />
+                    <span>Get Directions</span>
                   </a>
                 </div>
               </div>
-              <div style={{ marginTop: 24 }}>
-                <a
-                  href={mapsLink()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                  style={{ fontSize: 14 }}
-                >
-                  Get Directions
-                </a>
+
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-surface lg:col-span-7">
+                <iframe
+                  src={mapsEmbedUrl()}
+                  width="100%"
+                  height="360"
+                  className="block w-full border-0 [filter:grayscale(0.35)_invert(0.92)_hue-rotate(180deg)_contrast(0.95)]"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title={`Map showing ${SHOP.address.mall} location`}
+                />
               </div>
             </div>
-            <div>
-              <iframe
-                src={mapsEmbedUrl()}
-                width="100%"
-                height="260"
-                style={{ border: 0, display: "block" }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title={`Map showing ${SHOP.address.mall} location`}
-              />
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>

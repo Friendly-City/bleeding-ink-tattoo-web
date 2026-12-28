@@ -1,137 +1,80 @@
 /**
- * InstagramFeed — displays latest @ibleedink_600 posts on the home page.
+ * InstagramFeed - displays latest @ibleedink_600 posts on the home page.
  *
  * Uses src/lib/instagram.ts: automatically switches to live posts when
  * BEHOLD_FEED_URL or INSTAGRAM_ACCESS_TOKEN is configured (zero cookies,
  * zero scraping), and falls back cleanly to verified local portfolio posts.
  */
 
-import { BONE_WHITE, BLEED_RED_BRIGHT, INK_BLACK, SHOP } from "@/lib/constants";
+import { ArrowUpRight, InstagramLogo } from "@phosphor-icons/react/dist/ssr";
+import { SHOP } from "@/lib/constants";
 import { fetchInstagramPosts } from "@/lib/instagram";
-import OptimizedPhoto from "./OptimizedPhoto";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
+
+function sanitizeCaption(text: string): string {
+  return text.replace(/\s*[\u2014\u2013]\s*/g, ", ");
+}
 
 export default async function InstagramFeed() {
   const { posts } = await fetchInstagramPosts(6);
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 12,
-          marginBottom: 24,
-        }}
-      >
-        <h2
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(28px, 4vw, 36px)",
-            textTransform: "uppercase",
-            letterSpacing: "-0.01em",
-            margin: 0,
-            color: BONE_WHITE,
-          }}
-        >
-          Follow {SHOP.social.instagramHandle}
-        </h2>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] text-ink-primary sm:text-4xl lg:text-5xl">
+            From {SHOP.social.instagramHandle}
+          </h2>
+          <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+            Recent sessions, healed pieces, and walk-in openings straight from the studio floor.
+          </p>
+        </div>
+
         <a
           href={SHOP.social.instagram}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-secondary-dark"
-          style={{
-            padding: "8px 16px",
-            fontSize: 13,
-          }}
+          className="btn-secondary shrink-0 self-start sm:self-auto"
         >
-          Open Instagram →
+          <InstagramLogo size={17} weight="regular" aria-hidden="true" />
+          <span>{SHOP.social.instagramHandle}</span>
+          <ArrowUpRight size={15} weight="regular" aria-hidden="true" />
         </a>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: 4,
-        }}
-      >
-        {posts.map((post) => (
-          <a
-            key={post.id}
-            href={post.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ig-card"
-            style={{
-              position: "relative",
-              aspectRatio: "1 / 1",
-              background: INK_BLACK,
-              display: "block",
-              textDecoration: "none",
-              overflow: "hidden",
-              border: "1px solid rgba(245, 241, 232, 0.12)",
-            }}
-            aria-label={`Instagram post: ${post.caption}`}
-          >
-            <OptimizedPhoto
-              src={post.image}
-              alt={post.caption}
-              width={900}
-              height={900}
-              style={{
-                display: "block",
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-              }}
-              loading="lazy"
-              decoding="async"
-            />
-
-            <div
-              className="ig-hover-overlay"
-              style={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.45) 60%, transparent 100%)",
-                opacity: 0,
-                transition: "opacity 0.2s ease",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                padding: 12,
-              }}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {posts.map((post) => {
+          const caption = sanitizeCaption(post.caption);
+          return (
+            <a
+              key={post.id}
+              href={post.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative block aspect-square overflow-hidden rounded-2xl border border-white/10 bg-surface"
+              aria-label={`Instagram post: ${caption}`}
             >
-              <p
-                style={{
-                  fontSize: 13,
-                  color: BONE_WHITE,
-                  margin: 0,
-                  marginBottom: 4,
-                  lineHeight: 1.3,
-                  fontWeight: 500,
-                }}
-              >
-                {post.caption}
-              </p>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: BLEED_RED_BRIGHT,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  fontWeight: 700,
-                }}
-              >
-                {post.style}
+              <OptimizedPhoto
+                src={post.image}
+                alt={caption}
+                width={600}
+                height={600}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+
+              <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-canvas/95 via-canvas/45 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                <p className="m-0 line-clamp-2 text-xs font-medium leading-snug text-ink-primary">
+                  {caption}
+                </p>
+                <span className="mt-1 font-mono text-[10px] uppercase tracking-wider text-accent-text">
+                  {post.style}
+                </span>
               </div>
-            </div>
-          </a>
-        ))}
+            </a>
+          );
+        })}
       </div>
     </div>
   );
