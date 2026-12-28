@@ -97,8 +97,8 @@ export default function GiftCardsPage() {
                   className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(220,38,38,0.18),transparent_58%)]"
                 />
                 <div className="relative flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-surface-raised font-display text-lg font-bold tracking-tight text-ink-primary">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-surface-raised font-display text-lg font-bold tracking-tight text-ink-primary">
                       BI
                     </span>
                     <div>
@@ -110,7 +110,7 @@ export default function GiftCardsPage() {
                       </div>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 font-mono text-xs font-medium text-accent-text">
+                  <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 font-mono text-xs font-medium text-accent-text">
                     <Gift size={14} weight="regular" aria-hidden="true" />
                     <span>{formatUSD(DEPOSIT_MIN)}+</span>
                   </span>
@@ -157,7 +157,7 @@ export default function GiftCardsPage() {
                 <ol className="m-0 flex list-none flex-col gap-3 p-0 text-sm leading-relaxed text-ink-primary">
                   {[
                     `Visit ${SHOP.address.mall} during open hours (${HOURS_TEXT}).`,
-                    `Choose any amount from ${formatUSD(DEPOSIT_MIN)} up (${POLICIES.paymentMethods}).`,
+                    `Choose any amount from ${formatUSD(DEPOSIT_MIN)} up (${POLICIES.paymentMethods.replace(/^C/, "c")}).`,
                     "Take home your signed physical certificate, good anytime with no expiration.",
                   ].map((step, i) => (
                     <li key={step} className="flex items-start gap-3">

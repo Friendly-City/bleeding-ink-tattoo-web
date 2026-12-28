@@ -8,7 +8,7 @@
 import { useState, useTransition } from "react";
 import { CheckCircle, PaperPlaneTilt, WarningCircle } from "@phosphor-icons/react";
 import TurnstileField from "@/components/TurnstileField";
-import { POLICIES } from "@/lib/constants";
+import { POLICIES, SHOP } from "@/lib/constants";
 import { cleanPunctuation } from "@/lib/utils";
 import { submitContact } from "./actions";
 
@@ -42,6 +42,11 @@ export default function ContactForm() {
         if (res.ok) {
           form.reset();
         }
+      } catch {
+        setResult({
+          ok: false,
+          error: `Could not send your request right now. Check your connection and try again, or call ${SHOP.phone.display}.`,
+        });
       } finally {
         setTurnstileReset((n) => n + 1);
       }

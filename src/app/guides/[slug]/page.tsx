@@ -107,12 +107,12 @@ export default async function GuideArticlePage({ params }: PageProps) {
 
       <PageHeader
         eyebrow={cleanPunctuation(guide.eyebrow)}
-        headline={guide.title}
+        headline={cleanPunctuation(guide.title)}
         description={cleanPunctuation(guide.excerpt)}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Guides", href: "/guides" },
-          { label: guide.title, href: `/guides/${guide.slug}` },
+          { label: cleanPunctuation(guide.title), href: `/guides/${guide.slug}` },
         ]}
         actions={
           <>
@@ -279,7 +279,7 @@ export default async function GuideArticlePage({ params }: PageProps) {
                 <Link
                   key={g.slug}
                   href={`/guides/${g.slug}`}
-                  className="btn-secondary whitespace-nowrap px-4 py-2 text-xs"
+                  className="btn-secondary max-w-full whitespace-normal text-center leading-snug px-4 py-2 text-xs"
                 >
                   {g.title}
                 </Link>

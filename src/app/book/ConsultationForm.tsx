@@ -42,7 +42,7 @@ import {
   validateStep3,
   type BookingDraft,
 } from "@/lib/booking-wizard";
-import { DEPOSIT_MIN, DEPOSIT_POLICY, POLICIES, STUDIO_IMAGE } from "@/lib/constants";
+import { DEPOSIT_MIN, DEPOSIT_POLICY, POLICIES, SHOP, STUDIO_IMAGE } from "@/lib/constants";
 import { cleanPunctuation, formatUSD } from "@/lib/utils";
 import { submitConsultation } from "./actions";
 
@@ -416,6 +416,11 @@ export default function ConsultationForm() {
           setFields(createEmptyDraft());
           setStep(1);
         }
+      } catch {
+        setResult({
+          ok: false,
+          error: `Could not send your request right now. Check your connection and try again, or call ${SHOP.phone.display}.`,
+        });
       } finally {
         setTurnstileReset((n) => n + 1);
       }
@@ -576,7 +581,7 @@ export default function ConsultationForm() {
               type="checkbox"
               checked={effectiveCoverup}
               onChange={(e) => updateField("isCoverup", e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#DC2626] cursor-pointer"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-accent cursor-pointer"
             />
             <span className="text-sm leading-relaxed text-ink-primary">
               <strong className="block font-semibold">
@@ -879,6 +884,12 @@ export default function ConsultationForm() {
               type="text"
               value={fields.dates}
               onChange={(e) => updateField("dates", e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleNextFromStep2();
+                }
+              }}
               placeholder="e.g. Next 2 to 3 weeks, Fridays, or afternoons"
               className="form-input"
             />
