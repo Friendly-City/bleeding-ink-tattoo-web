@@ -1,88 +1,107 @@
-/**
- * Navbar — site header with sticky backdrop, accessible mobile drawer, tap-to-call.
- *
- * - Wordmark uses BLEED_RED_BRIGHT (#E63946, 4.75:1 on INK_BLACK)
- * - Includes all top-level pages (including /pricing and /about)
- * - Collapses cleanly to hamburger below 1024px so desktop nav stays single-line
- * - Focus moves into drawer on open and restores to menu button on close
- */
-
 "use client";
+
+/**
+ * Navbar - Obsidian Atelier floating frosted-glass capsule header.
+ *
+ * - Zero scroll listeners
+ * - 5 primary links + keyboard-accessible More popover + phone icon + Book Now pill
+ * - Accessible full-screen mobile drawer with focus trap, Escape close, and focus restore
+ */
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BLEED_RED, BLEED_RED_BRIGHT, BONE_WHITE, INK_BLACK, SHOP } from "@/lib/constants";
+import { CaretDown, List, Phone, X } from "@phosphor-icons/react";
+import { SHOP } from "@/lib/constants";
 import { telLink } from "@/lib/utils";
+import OpenStatusBadge from "@/components/OpenStatusBadge";
 
-const NAV_LINKS = [
-  { href: "/artists",   label: "Artists" },
+const PRIMARY_LINKS = [
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/services",  label: "Services" },
-  { href: "/pricing",   label: "Pricing" },
+  { href: "/artists", label: "Artists" },
+  { href: "/coverups", label: "Coverups" },
+  { href: "/services", label: "Services" },
   { href: "/aftercare", label: "Aftercare" },
-  { href: "/faq",       label: "FAQ" },
-  { href: "/about",     label: "About" },
-  { href: "/contact",   label: "Contact" },
-  { href: "/book",      label: "Book" },
 ] as const;
 
-function PhoneIcon() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
-    </svg>
-  );
-}
+const MORE_LINKS = [
+  { href: "/flash", label: "Walk-Ins & Flash" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/guides", label: "Guides" },
+  { href: "/gift-cards", label: "Gift Cards" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+] as const;
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const moreContainerRef = useRef<HTMLDivElement>(null);
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const wasOpenRef = useRef(false);
+  const wasDrawerOpenRef = useRef(false);
 
-  // Sticky scroll behavior — backdrop after 32px scroll
+  const isCurrent = (href: string) =>
+    pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
+
+  const isMoreActive = MORE_LINKS.some((link) => isCurrent(link.href));
+
+  // Close More popover on click outside or Escape
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!moreOpen) return;
 
-  // Body scroll lock + focus management when mobile drawer opens/closes
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        moreContainerRef.current &&
+        !moreContainerRef.current.contains(e.target as Node)
+      ) {
+        setMoreOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMoreOpen(false);
+        moreBtnRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [moreOpen]);
+
+  // Body scroll lock + focus management for mobile drawer
   useEffect(() => {
     if (drawerOpen) {
-      wasOpenRef.current = true;
+      wasDrawerOpenRef.current = true;
       document.body.style.overflow = "hidden";
       closeBtnRef.current?.focus();
     } else {
       document.body.style.overflow = "";
-      if (wasOpenRef.current) {
-        wasOpenRef.current = false;
+      if (wasDrawerOpenRef.current) {
+        wasDrawerOpenRef.current = false;
         menuBtnRef.current?.focus();
       }
     }
+
     return () => {
       document.body.style.overflow = "";
     };
   }, [drawerOpen]);
 
-  // Escape key & focus trap while drawer is open
+  // Escape key & focus trap while mobile drawer is open
   useEffect(() => {
     if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => {
+
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setDrawerOpen(false);
         return;
@@ -97,6 +116,7 @@ export default function Navbar() {
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         if (!first || !last) return;
+
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -106,249 +126,247 @@ export default function Navbar() {
         }
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [drawerOpen]);
-
-  const headerStyle: React.CSSProperties = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 50,
-    background: scrolled ? "rgba(10, 10, 10, 0.96)" : "transparent",
-    backdropFilter: scrolled ? "blur(10px)" : "none",
-    WebkitBackdropFilter: scrolled ? "blur(10px)" : "none",
-    transition: "background 0.2s ease",
-    borderBottom: scrolled ? "1px solid rgba(230, 57, 70, 0.3)" : "none",
-  };
-
-  const isCurrent = (href: string) =>
-    pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
 
   return (
     <>
-      <header style={headerStyle}>
+      <header className="no-print pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:px-6">
         <nav
-          style={{
-            maxWidth: 1280,
-            margin: "0 auto",
-            padding: "14px 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 16,
-          }}
           aria-label="Main"
+          className="pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-full border border-white/10 bg-surface/80 px-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:h-[60px] sm:px-5"
         >
-          {/* Wordmark — Anton display font */}
+          {/* Wordmark */}
           <Link
             href="/"
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 26,
-              fontWeight: 400,
-              letterSpacing: "-0.02em",
-              color: BONE_WHITE,
-              textDecoration: "none",
-              textTransform: "uppercase",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-            aria-label="Bleeding Ink — Home"
+            aria-label="Bleeding Ink - Home"
+            className="shrink-0 whitespace-nowrap font-display text-lg font-bold uppercase tracking-[-0.03em] text-ink-primary no-underline sm:text-xl"
           >
-            Bleeding <span style={{ color: BLEED_RED_BRIGHT }}>Ink</span>
+            Bleeding <span className="text-accent-text">Ink</span>
+            <span
+              aria-hidden="true"
+              className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-accent align-super"
+            />
           </Link>
 
-          {/* Center nav (desktop >= 1024px) */}
-          <div
-            className="desktop-nav"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 18,
-            }}
-          >
-            {NAV_LINKS.map((link) => {
+          {/* Desktop Center Navigation (>= 1024px) */}
+          <div className="hidden items-center gap-1 lg:flex">
+            {PRIMARY_LINKS.map((link) => {
               const active = isCurrent(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="nav-link"
                   aria-current={active ? "page" : undefined}
-                  style={{
-                    opacity: active ? 1 : 0.85,
-                    borderBottom: active ? `2px solid ${BLEED_RED_BRIGHT}` : "2px solid transparent",
-                    paddingBottom: 4,
-                  }}
+                  className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-white/10 text-ink-primary"
+                      : "text-ink-secondary hover:bg-white/5 hover:text-ink-primary"
+                  }`}
                 >
                   {link.label}
                 </Link>
               );
             })}
+
+            {/* More Popover */}
+            <div ref={moreContainerRef} className="relative">
+              <button
+                ref={moreBtnRef}
+                id="nav-more-btn"
+                type="button"
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                aria-controls="nav-more-menu"
+                onClick={() => setMoreOpen((prev) => !prev)}
+                className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                  isMoreActive || moreOpen
+                    ? "bg-white/10 text-ink-primary"
+                    : "text-ink-secondary hover:bg-white/5 hover:text-ink-primary"
+                }`}
+              >
+                <span>More</span>
+                <CaretDown
+                  size={14}
+                  weight="regular"
+                  aria-hidden="true"
+                  className={`transition-transform duration-150 ${
+                    moreOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {moreOpen && (
+                <div
+                  id="nav-more-menu"
+                  role="menu"
+                  aria-labelledby="nav-more-btn"
+                  className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-white/10 bg-surface/95 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+                >
+                  {MORE_LINKS.map((link) => {
+                    const active = isCurrent(link.href);
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        role="menuitem"
+                        onClick={() => setMoreOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium no-underline transition-colors ${
+                          active
+                            ? "bg-white/10 text-accent-text"
+                            : "text-ink-secondary hover:bg-white/5 hover:text-ink-primary"
+                        }`}
+                      >
+                        {link.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Right side — tap-to-call (desktop >= 1024px) */}
-          <a
-            href={telLink()}
-            className="desktop-cta btn-ui"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "9px 14px",
-              background: BLEED_RED,
-              color: BONE_WHITE,
-              textDecoration: "none",
-              fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: "0.02em",
-              textTransform: "uppercase",
-              border: `2px solid ${BLEED_RED}`,
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-          >
-            <PhoneIcon />
-            <span>{SHOP.phone.display}</span>
-          </a>
+          {/* Desktop Right Actions (>= 1024px) */}
+          <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+            <a
+              href={telLink()}
+              aria-label={`Call ${SHOP.phone.display}`}
+              title={`Call ${SHOP.phone.display}`}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-ink-primary transition-colors hover:border-white/30 hover:bg-white/10"
+            >
+              <Phone size={18} weight="regular" aria-hidden="true" />
+            </a>
+            <Link
+              href="/book"
+              className="whitespace-nowrap rounded-full bg-accent px-5 py-2.5 text-sm font-semibold tracking-tight text-white no-underline transition-all duration-150 hover:bg-accent-hover active:scale-[0.98]"
+            >
+              Book Now
+            </Link>
+          </div>
 
-          {/* Hamburger (mobile & tablet < 1024px) */}
-          <button
-            ref={menuBtnRef}
-            type="button"
-            className="mobile-menu-btn"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={drawerOpen}
-            aria-controls="mobile-drawer"
-            style={{
-              display: "none",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 44,
-              height: 44,
-              background: "transparent",
-              border: `2px solid ${BONE_WHITE}`,
-              color: BONE_WHITE,
-              cursor: "pointer",
-              padding: 0,
-            }}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
+          {/* Mobile & Tablet Right Controls (< 1024px) */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <Link
+              href="/book"
+              className="hidden whitespace-nowrap rounded-full bg-accent px-4 py-2 text-xs font-semibold tracking-tight text-white no-underline transition-colors hover:bg-accent-hover sm:inline-flex"
+            >
+              Book Now
+            </Link>
+            <button
+              ref={menuBtnRef}
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+              aria-controls="mobile-drawer"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-ink-primary transition-colors hover:bg-white/10"
+            >
+              <List size={20} weight="regular" aria-hidden="true" />
+            </button>
+          </div>
         </nav>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Full-screen Mobile Drawer */}
       {drawerOpen && (
         <div
+          id="mobile-drawer"
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          id="mobile-drawer"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: INK_BLACK,
-            zIndex: 100,
-            display: "flex",
-            flexDirection: "column",
-            padding: "20px 24px",
-            overflowY: "auto",
-          }}
+          className="no-print fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-canvas/95 px-5 py-5 backdrop-blur-2xl"
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
             <Link
               href="/"
               onClick={() => setDrawerOpen(false)}
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: 28,
-                color: BONE_WHITE,
-                textTransform: "uppercase",
-                letterSpacing: "-0.02em",
-                textDecoration: "none",
-              }}
+              className="font-display text-xl font-bold uppercase tracking-[-0.03em] text-ink-primary no-underline"
             >
-              Bleeding <span style={{ color: BLEED_RED_BRIGHT }}>Ink</span>
+              Bleeding <span className="text-accent-text">Ink</span>
             </Link>
             <button
               ref={closeBtnRef}
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              style={{
-                width: 44,
-                height: 44,
-                background: "transparent",
-                border: `2px solid ${BONE_WHITE}`,
-                color: BONE_WHITE,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: 0,
-              }}
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-surface text-ink-primary transition-colors hover:bg-surface-raised"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="18" y1="6" x2="6" y2="18" />
-              </svg>
+              <X size={20} weight="regular" aria-hidden="true" />
             </button>
           </div>
 
-          <nav style={{ display: "flex", flexDirection: "column", gap: 0 }} aria-label="Mobile">
-            {NAV_LINKS.map((link) => {
-              const active = isCurrent(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setDrawerOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: 32,
-                    color: active ? BLEED_RED_BRIGHT : BONE_WHITE,
-                    textDecoration: "none",
-                    textTransform: "uppercase",
-                    padding: "12px 0",
-                    borderBottom: "1px solid rgba(245, 241, 232, 0.14)",
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+          <div className="py-4">
+            <OpenStatusBadge />
+          </div>
+
+          <nav aria-label="Mobile" className="flex flex-col gap-6">
+            <div>
+              <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                Studio
+              </div>
+              <div className="flex flex-col">
+                {PRIMARY_LINKS.map((link) => {
+                  const active = isCurrent(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setDrawerOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`border-b border-white/10 py-3 font-display text-2xl font-bold tracking-[-0.02em] no-underline transition-colors ${
+                        active ? "text-accent-text" : "text-ink-primary hover:text-accent-text"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                More
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {MORE_LINKS.map((link) => {
+                  const active = isCurrent(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setDrawerOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`rounded-xl border px-3.5 py-2.5 text-sm font-medium no-underline transition-colors ${
+                        active
+                          ? "border-accent/40 bg-surface-raised text-accent-text"
+                          : "border-white/10 bg-surface text-ink-secondary hover:border-white/20 hover:text-ink-primary"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </nav>
 
-          <div style={{ marginTop: "auto", paddingTop: 28 }}>
+          <div className="mt-auto flex flex-col gap-3 pt-8">
+            <Link
+              href="/book"
+              onClick={() => setDrawerOpen(false)}
+              className="flex w-full items-center justify-center rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-accent-hover"
+            >
+              Book Now
+            </Link>
             <a
               href={telLink()}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-                width: "100%",
-                padding: "16px 24px",
-                background: BLEED_RED,
-                color: BONE_WHITE,
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: 16,
-                letterSpacing: "0.02em",
-                textTransform: "uppercase",
-              }}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-surface px-6 py-3.5 text-sm font-semibold text-ink-primary no-underline transition-colors hover:bg-surface-raised"
             >
-              <PhoneIcon />
+              <Phone size={18} weight="regular" aria-hidden="true" />
               <span>Call {SHOP.phone.display}</span>
             </a>
           </div>

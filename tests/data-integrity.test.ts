@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARTISTS } from "@/data/artists";
@@ -150,6 +150,20 @@ describe("Static asset & data integrity", () => {
         expect(img.endsWith(".png"), `Sitemap guide image must be raster PNG: ${img}`).toBe(true);
         expect(publicFileExists(img), `Missing sitemap guide image on disk: ${img}`).toBe(true);
       }
+    }
+  });
+
+  it("Navbar and MobileStickyCTA do not register scroll event listeners", () => {
+    const scrollListenerPattern = /addEventListener\(\s*["']scroll["']/;
+    for (const relPath of [
+      "src/components/Navbar.tsx",
+      "src/components/MobileStickyCTA.tsx",
+    ]) {
+      const source = readFileSync(path.resolve(__dirname, "..", relPath), "utf8");
+      expect(
+        scrollListenerPattern.test(source),
+        `${relPath} must not register a scroll event listener`
+      ).toBe(false);
     }
   });
 });

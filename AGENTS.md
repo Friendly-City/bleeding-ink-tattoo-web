@@ -1,193 +1,125 @@
-# Bleeding Ink Tattoo — Agent Guide
+# Bleeding Ink Tattoo - Agent Guide
 
-Marketing + booking website for Bleeding Ink tattoo shop at Johnstown Galleria, 500 Galleria Dr, Johnstown PA 15904. Built with Next.js 16 + React 19 + TypeScript + Tailwind CSS v4. Deployed to `bleedinginktattoo.com`.
+Marketing and booking website for Bleeding Ink Tattooing at Johnstown Galleria, 500 Galleria Dr, Johnstown, PA 15904. Built with Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 ("Obsidian Atelier" design system). Deployed to `bleedinginktattoo.com`.
 
 ## Technology Stack
 
 | Layer | Tech |
 |-------|------|
-| Framework | Next.js 16.2.6 (App Router) |
-| UI Library | React 19.2.4 |
+| Framework | Next.js 16 (App Router) |
+| UI Library | React 19 |
 | Language | TypeScript 5 |
-| Styling | Tailwind CSS v4 + inline styles |
-| Fonts | `next/font/google` — **Anton** (display) + **Inter** (body) + **Permanent Marker** (accents) |
-| Linting | ESLint 9 + `eslint-config-next` (core-web-vitals + typescript) |
-| Build | Next.js with Turbopack (`TURBOPACK=` explicitly unset in build script) |
+| Styling | Tailwind CSS v4 (`@theme` semantic tokens in `src/app/globals.css`) |
+| Fonts | `next/font/google` - **Bricolage Grotesque** (display) + **Plus Jakarta Sans** (body) + **JetBrains Mono** (specs) |
+| Icons | `@phosphor-icons/react` (`weight="regular"` globally; `/dist/ssr` in Server Components) |
+| Testing | Vitest 3 (`npm test`) |
+| Linting | ESLint 9 + `eslint-config-next` |
+| Hosting / Build | Cloudflare Workers via `@opennextjs/cloudflare` + Wrangler (`npm run build`, `npm run preview`, `npm run deploy`) |
 
 ## Project Structure
 
 ```
 src/
-├── app/                # Pages and layouts
-│   ├── layout.tsx      # Root layout — fonts, metadata, JSON-LD schema
+├── app/                # Pages and layouts (24 routes)
+│   ├── layout.tsx      # Root layout - fonts, grain overlay, metadata, JSON-LD schema
 │   ├── page.tsx        # Home page
 │   ├── artists/
-│   │   ├── page.tsx
-│   │   └── [slug]/
-│   │       └── page.tsx
 │   ├── portfolio/
 │   ├── services/
+│   ├── coverups/
+│   ├── flash/
+│   ├── pricing/
+│   ├── gift-cards/
+│   ├── aftercare/      # Includes 1-page US Letter @media print sheet
+│   ├── guides/
 │   ├── contact/
 │   ├── faq/
-│   ├── book/           # GlossGenius booking embed
-│   ├── globals.css     # Tailwind theme + custom CSS animations & utilities
+│   ├── about/
+│   ├── legal/
+│   ├── book/           # Consultation form + optional GlossGenius embed
+│   ├── globals.css     # Tailwind v4 @theme tokens + shared pill/form/print CSS
 │   └── not-found.tsx   # 404 page
-├── components/         # Shared React components
-├── data/               # Artists, portfolio, services, FAQ, business info
-├── lib/                # Utilities, server actions
-│   ├── constants.ts    # Brand color tokens + strings (single source of truth)
+├── components/         # Shared React components (Server + Client leaves)
+├── data/               # Artists, portfolio, services, FAQs, guides
+├── lib/                # Utilities, hours, reviews, IG, server actions
+│   ├── constants.ts    # Obsidian Atelier color tokens + shop policies (single source of truth)
 │   └── utils.ts
 └── types/              # TypeScript types
 public/
-├── images/             # Portfolio + studio photos (uploaded post-launch)
+├── images/             # Studio + portfolio WebP/JPEG photos
+├── og/                 # 1200x630 raster PNG OpenGraph images
 └── icons/              # Favicon + app icons
+tests/                  # Vitest unit & data-integrity suites
 ```
 
-Multi-page Next.js app with one server action for the contact form. Static pages are prerendered; interactive bits use client `*Content.tsx` components when needed.
-
-## Build and Development Commands
+## Build, Test, and Development Commands
 
 ```bash
-npm run dev     # Dev server on localhost:3009
-npm run build   # Production build
-npm run start   # Serve production build
-npm run lint    # ESLint check
+npm run dev        # Dev server on localhost:3009
+npm run build      # Production Next.js build
+npm run typecheck  # TypeScript check (tsc --noEmit)
+npm run lint       # ESLint check
+npm test           # Vitest suite (vitest run)
+npm run build:cf   # OpenNext Cloudflare Workers build
 ```
 
-There are **no tests** in this project. No test runner is installed.
+## Known Pitfalls
 
-## Known Pitfalls (carry over from jadas-jazz-cafe-web + new discoveries)
+- **Tailwind v4 + lightningcss + Windows**: First `next dev` against a fresh project may fail with `node process exited with exit code: 0xc0000142` (Turbopack lightningcss worker DLL init failure). Workaround: use `npx next build && npx next start` for local verification instead of `next dev`.
+- **No `global-error.tsx`**: Next 16 App Router is incompatible.
+- **No `<html>` wrappers in `not-found.tsx`**: only `<div>` content.
+- **Next lint quirks**: `next lint` removed in Next 16; `npm run lint` runs plain `eslint`.
+- **Phosphor icons RSC safety**: Always import from `@phosphor-icons/react/dist/ssr` in Server Components and from `@phosphor-icons/react` in `"use client"` components.
 
-- **Tailwind v4 + lightningcss + Windows**: First `next dev` against a fresh project may fail every request with `node process exited with exit code: 0xc0000142` (Turbopack lightningcss worker DLL init failure). Workaround: use `npx next build && npx next start` for local verification instead of `next dev`. Build, deploy, and Vercel all unaffected. (Confirmed 2026-08-17 against this project; jadas-jazz-cafe-web works in dev because the worker was already spawned by a previous session.)
+## Code Style Guidelines - Obsidian Atelier
 
-1. **`jsx: "preserve"` is NOT needed** — we use default `"react-jsx"`. Don't change to `"preserve"`.
-2. **No `global-error.tsx`** — Next 16 App Router is incompatible.
-3. **No `<html>` wrappers in `not-found.tsx`** — only `<div>` content.
-4. **`next.config.ts` uses `experimental.turbo`** — keep as is from the copy.
-5. **WSL2 SIGBUS** — not relevant, this is Windows native.
-6. **Next lint quirks** — `next lint` removed in Next 16, use plain `eslint` (already configured).
+### Styling Pattern (Tailwind v4 Semantic Tokens)
 
-## Code Style Guidelines
+The legacy inline `style={{}}` pattern, `Anton` / `Permanent Marker` / `Inter` fonts, and alternating bone-white (`#F5F1E8`) / ink-black (`#0A0A0A`) bands are **retired**.
 
-### Styling Pattern (Critical)
+All new and updated UI uses **Tailwind CSS v4** utility classes backed by the `@theme` tokens in `src/app/globals.css`, plus shared component classes (`.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.form-input`, `.grain-overlay`, `.animate-fade-up`, and `@media print` `.print-care-*` rules).
 
-Styles are applied primarily via **inline `style={{}}` objects**, NOT Tailwind utility classes. Tailwind is used only for:
-- Global utilities: `scroll-smooth`, `antialiased`, `min-h-full`
-- Font family classes: `font-display`, `font-body`, `font-marker`
-- Component classes defined in `globals.css`: `btn-primary`, `btn-secondary`, `nav-link`, `drip-divider`, `hero-overlay`
+### Color Tokens (`src/app/globals.css` + `src/lib/constants.ts`)
 
-**Do not refactor inline styles to Tailwind utility classes.** Match jadas-jazz-cafe-web pattern.
-
-### Brand Color Constants (single source of truth in `src/lib/constants.ts`)
-
-```ts
-export const BLEED_RED  = "#8B0000";  // primary CTAs, accents, blood references
-export const INK_BLACK  = "#0A0A0A";  // text, dark sections (nav, footer, hero text)
-export const BONE_WHITE = "#F5F1E8";  // page background, light text on dark
-export const ASH_GRAY   = "#8A8A8A";  // secondary text, muted accents
-export const GOLD       = "#C9A84C";  // optional CTA pop, prices, hover
-```
-
-These same colors are registered in `globals.css` under `@theme` as Tailwind v4 CSS variables, but the **source of truth for JS usage** is the constants file. **Deposit amount of $65** also lives here as `DEPOSIT_MIN`.
+| Token | Hex / Value | Usage |
+|-------|-------------|-------|
+| `bg-canvas` / `CANVAS` | `#0B0B0E` | Primary obsidian page background |
+| `bg-surface` / `SURFACE` | `#131317` | Elevated cards, form panels, modals |
+| `bg-surface-raised` / `SURFACE_RAISED` | `#1B1B22` | Interactive hover states, inputs, chips |
+| `text-ink-primary` / `INK_PRIMARY` | `#F4F4F6` | Headings, primary copy, active labels |
+| `text-ink-secondary` / `INK_SECONDARY` | `#A1A1AA` | Body paragraphs, descriptions, helper text |
+| `text-ink-muted` / `INK_MUTED` | `#90909C` | Captions, metadata, placeholders |
+| `bg-accent` / `ACCENT` | `#DC2626` | Primary solid CTA fills (`#FFFFFF` text) |
+| `bg-accent-hover` / `ACCENT_HOVER` | `#B91C1C` | Primary CTA hover fill |
+| `text-accent-text` / `ACCENT_TEXT` | `#F87171` | Accent text, active links, validation errors |
+| `text-status-open` / `STATUS_OPEN` | `#34D399` | Live "Open now" semantic indicator only |
 
 ### Typography
 
-- `font-display` → **Anton** (condensed sans) — hero headlines, section titles, big statements
-- `font-body` → **Inter** (sans-serif) — body text, labels, prices, navigation
-- `font-marker` → **Permanent Marker** (handwritten) — taglines, memorial footer, accents
+- `font-display` -> **Bricolage Grotesque** (weights `600`, `700`, `800`) - hero/page headlines and wordmark (`leading-[1.05]`, tight negative tracking)
+- `font-body` -> **Plus Jakarta Sans** (weights `400`, `500`, `600`, `700`) - body text (`max-w-[65ch]`, `leading-relaxed`), navigation, forms
+- `font-mono` -> **JetBrains Mono** (weights `400`, `500`) - concise tabular specs (hours, `$65` deposit figures, dimensions, dates)
 
-All three are loaded in `layout.tsx` via `next/font/google` and exposed as CSS variables.
+### Shape, Motion & Icon Rules
 
-### Component Organization
-
-Shared components live in `src/components/`. Page-specific interactive content lives in `src/app/<page>/*Content.tsx` client components, while `page.tsx` files remain server components that export metadata.
-
-Components to build (in order):
-- `Navbar`, `Footer`, `Button`, `Hero`
-- `SectionHeader`, `PageWrapper`
-- `FormInput`, `FormTextarea`, `ContactForm` (client)
-- `ArtistCard`, `PortfolioGrid` (client, filterable)
-- `FAQAccordion` (client)
-- `MapEmbed` (server, Google Maps iframe)
+- **Shape consistency**: `rounded-2xl` (media containers, cards, modals), `rounded-xl` (inputs, dropzones, compact callouts), `rounded-full` (pill CTAs, filter chips, status badges, floating navbar & mobile dock).
+- **Icons**: `@phosphor-icons/react` (`weight="regular"` globally). Do not hand-roll SVG UI icons.
+- **Motion**: Zero `window.addEventListener("scroll", ...)` listeners anywhere. Use `<Reveal>` (`IntersectionObserver`) and CSS transitions gated by `prefers-reduced-motion`.
+- **Copy**: Avoid decorative em-dashes (`—`) in UI copy; use clean hyphens `-`, commas, or periods.
+- **Single source of truth**: Deposit amount (`$65`, `DEPOSIT_MIN`), `POLICIES`, and `SHOP` business info live ONLY in `src/lib/constants.ts`. Never hardcode.
 
 ### Responsive Design
 
-Responsive overrides handled in inline `<style>{`...`}</style>` blocks at the bottom of `page.tsx` files. Breakpoint: `768px`. Mobile-first throughout — Instagram bio link is the primary traffic source.
+Mobile-first Tailwind responsive utilities (`sm:`, `md:`, `lg:`) with zero horizontal overflow down to `320px`. Mobile visitors (< 768px) get the floating `<MobileStickyCTA />` pill dock (hidden on `/book` and print).
 
-## Pages
+## Content & Business Data
 
-| Page | Route | Key Content |
-|------|-------|-------------|
-| Home | `/` | Hero, featured work, artist callouts, coverup specialty, final CTA |
-| Artists | `/artists` | Grid of all artists |
-| Artist detail | `/artists/[slug]` | Hero photo, bio, specialties, IG grid, "Book" CTA |
-| Portfolio | `/portfolio` | Style-filtered grid with lightbox |
-| Services | `/services` | What we do, deposit ($65), walk-ins, age policy, aftercare |
-| Contact | `/contact` | Address, hours, phone, map embed, contact form |
-| FAQ | `/faq` | Accordion with permalinks for shareability |
-| Book | `/book` | GlossGenius embed for booking + deposits |
-
-Each page has a server `page.tsx` exporting metadata and a client `*Content.tsx` when interactivity is required.
-
-## Content Data
-
-All editable content lives in `src/data/`:
-- `business.ts` — name, phone, address, hours, email, socials, URLs
-- `artists.ts` — array of artist objects (slug, name, bio, specialties, IG, photo)
-- `portfolio.ts` — array of portfolio items (placeholder until Isiah uploads)
-- `services.ts` — services offered, deposit, walk-ins policy
-- `faq.ts` — array of {question, answer} pairs
-
-**Business info (confirmed 2026-08-17):**
-- Name: Bleeding Ink Tattooing
-- Owner: Isiah Jackson
-- Address: 500 Galleria Dr, Johnstown PA 15904 (in Johnstown Galleria)
-- Phone: (215) 980-1386
-- Hours: Closed Sun & Mon · Tue–Sat 11:00 AM – 7:00 PM
-- Deposit: $65 minimum, non-refundable
-- IG: https://www.instagram.com/ibleedink_600/
-- FB: https://www.facebook.com/BleedingInkTattooing/
-- Email: none yet (contact form route TBD)
-
-**Artist roster v1:**
-- Isiah Jackson (owner, head artist) — bio TBD
-- Courtney Fetzer (apprentice, started Jun 19 2026) — bio TBD
-
-## Metadata & SEO
-
-`layout.tsx` contains comprehensive metadata:
-- OpenGraph + Twitter card tags
-- JSON-LD `LocalBusiness` + `TattooParlor` schema (Schema.org)
-- Robots directives (`index: true, follow: true`)
-- Canonical base URL: `https://bleedinginktattoo.com`
-
-Each page exports its own metadata via `generateMetadata()` or static `metadata` export.
-
-## Deployment
-
-- **Target**: Next.js full-stack app (server actions enabled for contact form)
-- **Platform**: Vercel (free tier, instant deploys)
-- **Environment variables** required for form submissions (see `.env.example`)
-- **Backend**: Resend email API for contact form
-
-## Environment Variables
-
-Copy `.env.example` to `.env.local` and fill in. See file for details.
-
-For production, verify `bleedinginktattoo.com` in Resend and update `RESEND_FROM_EMAIL` to a branded address like `Bleeding Ink <hello@bleedinginktattoo.com>`.
+All editable content lives in `src/data/` and `src/lib/constants.ts`:
+- `SHOP`: Bleeding Ink Tattooing, Owner Isiah Jackson, Johnstown Galleria (`500 Galleria Dr, Johnstown, PA 15904`), `(215) 980-1386`, Closed Sun & Mon, Tue-Sat 11:00 AM - 7:00 PM, `$65` minimum non-refundable deposit.
+- **Artist roster**: Isiah Jackson (Owner & Lead Artist), Courtney Fetzer (Apprentice).
 
 ## Security Considerations
 
-- No auth, sessions, cookies, or sensitive data handling
-- Form submissions use server actions; Resend API key never reaches the client
-- External links use `target="_blank"` with `rel="noopener noreferrer"`
-- Google Maps embed uses standard `referrerPolicy="no-referrer-when-downgrade"`
-- Keep dependencies up to date (`next`, `react`, `react-dom`, `resend`)
-
-## Important Conventions for Agents
-
-1. **Preserve the inline-style pattern.** Do not migrate styles to Tailwind utilities.
-2. **Keep business data in `src/data/`.** When updating prices, hours, or info, update both data files and any hardcoded values in JSX.
-3. **Update metadata** in page files and `layout.tsx` when business info changes.
-4. **Test on mobile** after any layout changes — IG traffic is mobile-first.
-5. **Single source of truth**: deposit amount ($65) lives ONLY in `src/lib/constants.ts` as `DEPOSIT_MIN`. Never hardcode.
+- Form submissions use Next.js server actions with honeypot + Turnstile support; Resend API key never reaches the client.
+- External links use `target="_blank"` with `rel="noopener noreferrer"`.
+- Google Maps embed uses `referrerPolicy="no-referrer-when-downgrade"`.

@@ -1,12 +1,7 @@
 /**
- * SectionHeading — reusable heading block for content sections.
- *
- * Optional eyebrow text (kicker), big headline, optional body copy.
- * Anton display font on headline; Inter for eyebrow/body.
- * Pass surface="light" when rendered on BONE_WHITE, or surface="dark" (default) on INK_BLACK.
+ * SectionHeading - reusable Obsidian Atelier heading block for content sections.
+ * Server Component.
  */
-
-import { BLEED_RED, BLEED_RED_BRIGHT } from "@/lib/constants";
 
 interface SectionHeadingProps {
   eyebrow?: string;
@@ -23,44 +18,31 @@ export default function SectionHeading({
   align = "left",
   surface = "dark",
 }: SectionHeadingProps) {
-  const eyebrowColor = surface === "light" ? BLEED_RED : BLEED_RED_BRIGHT;
+  const isLight = surface === "light";
+  const wrapperAlign = align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-3xl text-left";
+  const eyebrowColor = isLight ? "text-accent-hover" : "text-accent-text";
+  const headingColor = isLight ? "text-canvas" : "text-ink-primary";
+  const bodyColor = isLight ? "text-canvas/75" : "text-ink-secondary";
 
   return (
-    <div style={{ textAlign: align, marginBottom: 48, maxWidth: align === "center" ? 720 : 960 }}>
+    <div className={`mb-10 sm:mb-12 ${wrapperAlign}`}>
       {eyebrow && (
         <div
-          style={{
-            fontSize: 12,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.15em",
-            color: eyebrowColor,
-            marginBottom: 12,
-          }}
+          className={`mb-3 text-xs font-semibold uppercase tracking-[0.16em] ${eyebrowColor}`}
         >
           {eyebrow}
         </div>
       )}
       <h2
-        style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "clamp(36px, 6vw, 64px)",
-          lineHeight: 0.95,
-          letterSpacing: "-0.02em",
-          textTransform: "uppercase",
-          margin: 0,
-        }}
+        className={`m-0 font-display text-3xl font-bold tracking-[-0.03em] leading-[1.05] sm:text-4xl lg:text-5xl ${headingColor}`}
       >
         {heading}
       </h2>
       {body && (
         <p
-          style={{
-            fontSize: 17,
-            lineHeight: 1.6,
-            marginTop: 20,
-            opacity: 0.85,
-          }}
+          className={`mt-4 text-base leading-relaxed sm:text-lg ${
+            align === "center" ? "mx-auto max-w-[60ch]" : "max-w-[65ch]"
+          } ${bodyColor}`}
         >
           {body}
         </p>
