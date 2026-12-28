@@ -8,6 +8,7 @@ import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import Hero from "@/components/Hero";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
 import { ARTISTS } from "@/data/artists";
 import {
   BLEED_RED,
@@ -95,8 +96,7 @@ export default function AboutPage() {
           </div>
 
           <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <OptimizedPhoto
               src={STUDIO_IMAGE}
               alt="Isiah Jackson inside the Bleeding Ink studio at the Johnstown Galleria"
               width={960}

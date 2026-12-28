@@ -84,7 +84,7 @@ const SIZE_RANGES = [
   {
     tier: "Tiny / Fine-Line",
     size: "Up to ~2–3″",
-    range: `${formatUSD(100)}–${formatUSD(150)}`,
+    range: "Quoted in person",
     duration: "30–60 min",
     notes: "Initials, minimalist symbols, crisp dates, or tiny single-needle pieces.",
   },

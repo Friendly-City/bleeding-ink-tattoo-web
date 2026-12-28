@@ -3,6 +3,7 @@
  */
 
 import Link from "next/link";
+import OptimizedPhoto from "@/components/OptimizedPhoto";
 import { BLEED_RED, BONE_WHITE, INK_BLACK } from "@/lib/constants";
 import type { Artist } from "@/types";
 
@@ -25,8 +26,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
       }}
     >
       {artist.photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <OptimizedPhoto
           src={artist.photo}
           alt={`${artist.name} inside the Bleeding Ink studio`}
           width={960}

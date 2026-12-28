@@ -199,20 +199,39 @@ export function getHealingStage(
     };
   }
 
+  if (diffDays <= 60) {
+    return {
+      stageId: "settled",
+      daysSince: diffDays,
+      label: `Day ${diffDays} · Settled & Touch-Up Check`,
+      anchorId: "timeline",
+      headline: "Surface looks healed — protect and assess clarity",
+      todayFocus: [
+        "Apply SPF 30+ broad-spectrum sunscreen whenever your tattoo sees sunlight.",
+        "Moisturize regularly to keep lines, shading, and color saturation crisp.",
+        `Check healed clarity for any touch-up within ${POLICIES.touchUpWindow} of your appointment (typically assessed after weeks 4–6).`,
+      ],
+      cautions: [
+        "Deeper skin layers finish remodeling over months 2–6, so ink settles gradually into its final tone.",
+        `Spot a light or patchy area? Call ${SHOP.phone.display} within ${POLICIES.touchUpWindow} of your appointment so we can schedule a look.`,
+      ],
+    };
+  }
+
   return {
     stageId: "settled",
     daysSince: diffDays,
-    label: `Day ${diffDays} · Settled & Touch-Up Check`,
+    label: `Day ${diffDays} · Fully Settled Ink`,
     anchorId: "timeline",
-    headline: "Surface looks healed — protect and assess clarity",
+    headline: "Healed and settled — keep protecting the ink",
     todayFocus: [
       "Apply SPF 30+ broad-spectrum sunscreen whenever your tattoo sees sunlight.",
       "Moisturize regularly to keep lines, shading, and color saturation crisp.",
-      `Check healed clarity for any touch-up within our ${POLICIES.touchUpWindow} touch-up window (typically assessed after weeks 4–6).`,
+      `Complimentary touch-ups apply within ${POLICIES.touchUpWindow} of healing; paid refresh appointments are always available if older ink needs a boost.`,
     ],
     cautions: [
-      "Deeper skin layers finish remodeling over months 2–6, so ink settles gradually into its final tone.",
-      `Spot a light or patchy area? Call ${SHOP.phone.display} within ${POLICIES.touchUpWindow} so we can schedule a look.`,
+      "Deeper skin layers remodel over months 2–6; consistent sun protection is what keeps healed ink crisp long-term.",
+      `Want to freshen up older ink or add onto this piece? Call ${SHOP.phone.display} anytime to book a refresh consult.`,
     ],
   };
 }

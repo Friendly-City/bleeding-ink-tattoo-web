@@ -113,7 +113,7 @@ export function evaluateCoverupReadiness(
     hadLaser
       ? "Share the date of your most recent laser session so we confirm skin is fully healed."
       : inkDensity === "heavy-black"
-        ? "Ask during the free consult whether 1–2 laser lightening sessions would unlock lighter styles."
+        ? "Ask during the free consult whether 1–3 laser lightening sessions would unlock lighter styles."
         : "We'll check ink saturation and raised linework up close so the new piece stays legible.",
     styleNote,
   ];

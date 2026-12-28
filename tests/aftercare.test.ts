@@ -52,6 +52,19 @@ describe("getHealingStage", () => {
     expect(combinedText).toContain(POLICIES.touchUpWindow);
   });
 
+  it("keeps settled stage copy natural past 60 days without urging a 60-day call window", () => {
+    const stage = getHealingStage("2026-06-30", "2026-12-27");
+    expect(stage).not.toBeNull();
+    expect(stage?.stageId).toBe("settled");
+    expect(stage?.daysSince).toBe(180);
+    expect(stage?.anchorId).toBe("timeline");
+
+    const combinedText = [...stage!.todayFocus, ...stage!.cautions].join(" ");
+    expect(combinedText).toContain(POLICIES.touchUpWindow);
+    expect(combinedText).toMatch(/refresh/i);
+    expect(combinedText).not.toMatch(/call.*within 60 days/i);
+  });
+
   it("returns upcoming stage with daysSince 0 and prep checklist for future date", () => {
     const stage = getHealingStage("2099-01-01", "2026-12-27");
     expect(stage).not.toBeNull();

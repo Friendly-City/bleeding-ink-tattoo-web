@@ -25,7 +25,8 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   }
 
   // Env-gated Cloudflare Turnstile verification (disabled mode when secret is unset)
-  const turnstileToken = String(formData.get("cf-turnstile-response") ?? "");
+  const rawTurnstile = formData.get("cf-turnstile-response");
+  const turnstileToken = typeof rawTurnstile === "string" ? rawTurnstile : "";
   const clientIp = await getClientIp();
   const verification = await verifyTurnstileToken({
     token: turnstileToken,

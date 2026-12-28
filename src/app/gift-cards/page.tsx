@@ -100,7 +100,7 @@ export default function GiftCardsPage() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
               gap: 24,
             }}
           >
@@ -263,7 +263,7 @@ export default function GiftCardsPage() {
                 >
                   {[
                     `Drop by ${SHOP.address.mall} during open hours (${SHOP_HOURS_SUMMARY}).`,
-                    `Pick any amount from ${formatUSD(DEPOSIT_MIN)} up (${POLICIES.paymentMethods}).`,
+                    `Pick any amount from ${formatUSD(DEPOSIT_MIN)} up (${POLICIES.paymentMethods.replace(/^C/, "c")}).`,
                     "Take home your signed physical certificate — good anytime, never expires.",
                   ].map((step, i) => (
                     <li key={step} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -375,7 +375,7 @@ export default function GiftCardsPage() {
             maxWidth: 1120,
             margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(290px, 100%), 1fr))",
             gap: 40,
             alignItems: "start",
           }}

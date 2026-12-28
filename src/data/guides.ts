@@ -118,7 +118,7 @@ export const GUIDES: GuideArticle[] = [
       {
         href: "/aftercare",
         label: "Aftercare Guide",
-        description: "Interactive healing stage tracker and printable care sheet for days 1–42+.",
+        description: "Interactive healing stage tracker and printable care sheet for day 0 through settled ink.",
       },
       {
         href: "/pricing",
@@ -382,7 +382,7 @@ export const GUIDES: GuideArticle[] = [
         heading: "Deposits, payment methods, and reschedules",
         paragraphs: [
           `Once you approve your concept and price range, a ${DEPOSIT_TEXT} deposit locks your date on the calendar and covers custom drawing and stencil prep. That full ${formatUSD(DEPOSIT_MIN)} applies directly toward your balance when you finish the tattoo.`,
-          `We accept ${POLICIES.paymentMethods}. Larger multi-session pieces are paid per session — we don't offer installment plans. If something urgent comes up, give us at least ${POLICIES.rescheduleNoticeHours} hours notice to transfer your deposit once; late cancellations and no-shows forfeit it.`,
+          `We accept ${POLICIES.paymentMethods.replace(/^C/, "c")}. Larger multi-session pieces are paid per session — we don't offer installment plans. If something urgent comes up, give us at least ${POLICIES.rescheduleNoticeHours} hours notice to transfer your deposit once; late cancellations and no-shows forfeit it.`,
         ],
       },
       {
@@ -391,7 +391,7 @@ export const GUIDES: GuideArticle[] = [
         heading: "How to get a firm number before committing",
         paragraphs: [
           `Skip guessing from online averages built for big-city studios. Drop into ${LOCATION_TEXT} during ${SHOP_HOURS_SUMMARY} for a quick in-person look, or send your references through our booking page. We respond within ${POLICIES.responseSla}.`,
-          `Bring rough measurements in inches, a photo of the placement area (especially if we're working around old tattoos), and an honest budget if you have one — we'll tell you right away what fits cleanly. Remember ${POLICIES.minAge}, and standard aftercare keeps you covered under our ${POLICIES.touchUpWindow} free touch-up window.`,
+          `Bring rough measurements in inches, a photo of the placement area (especially if we're working around old tattoos), and an honest budget if you have one — we'll tell you right away what fits cleanly. Remember ${POLICIES.minAge}, and standard aftercare keeps you covered for free touch-ups within ${POLICIES.touchUpWindow} of healing.`,
         ],
       },
     ],

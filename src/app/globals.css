@@ -239,7 +239,11 @@ textarea:focus-visible {
   opacity: 1 !important;
 }
 
-/* FAQ accordion icon rotation */
+/* FAQ accordion icon rotation & native marker suppression */
+summary::-webkit-details-marker {
+  display: none;
+}
+
 .faq-details[open] .faq-icon {
   transform: rotate(45deg);
 }
@@ -330,7 +334,7 @@ textarea:focus-visible {
 }
 
 @page {
-  margin: 0.45in;
+  margin: 0.32in;
 }
 
 @media print {
@@ -355,9 +359,9 @@ textarea:focus-visible {
   }
 
   .print-care-header {
-    border-bottom: 2px solid #000000;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    border-bottom: 1.5px solid #000000;
+    padding-bottom: 6pt;
+    margin-bottom: 8pt;
     color: #000000 !important;
   }
 
@@ -371,11 +375,12 @@ textarea:focus-visible {
     max-width: none !important;
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 12px 22px !important;
+    row-gap: 8pt !important;
+    column-gap: 16pt !important;
   }
 
   .print-care-article {
-    padding: 8px 0 10px !important;
+    padding: 4pt 0 !important;
     border-top: 1px solid #999999 !important;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -390,33 +395,42 @@ textarea:focus-visible {
     grid-column: 1 / -1;
   }
 
+  .print-care-article > div:first-child {
+    gap: 8pt !important;
+    margin-bottom: 2pt !important;
+  }
+
   .print-care-article h2 {
-    font-size: 13pt !important;
+    font-size: 10.5pt !important;
     line-height: 1.15 !important;
+    margin-bottom: 1.5pt !important;
     color: #000000 !important;
   }
 
   .print-care-number {
-    font-size: 14pt !important;
+    font-size: 11pt !important;
     color: #000000 !important;
   }
 
   .print-care-summary {
-    font-size: 9pt !important;
+    font-size: 8pt !important;
+    line-height: 1.25 !important;
     color: #222222 !important;
     opacity: 1 !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 3pt !important;
   }
 
   .print-care-list {
-    font-size: 8.5pt !important;
-    line-height: 1.38 !important;
+    font-size: 7.8pt !important;
+    line-height: 1.28 !important;
     color: #000000 !important;
   }
 
   .print-care-list li {
-    margin-bottom: 4px !important;
-    padding-left: 12px !important;
+    font-size: 7.8pt !important;
+    line-height: 1.28 !important;
+    margin-bottom: 2pt !important;
+    padding-left: 10pt !important;
   }
 
   .print-care-bullet {
@@ -424,11 +438,11 @@ textarea:focus-visible {
   }
 
   .print-care-footer {
-    margin-top: 12px;
-    padding-top: 8px;
+    margin-top: 6pt;
+    padding-top: 5pt;
     border-top: 1px solid #000000;
-    font-size: 8.5pt;
-    line-height: 1.4;
+    font-size: 7.5pt;
+    line-height: 1.3;
     color: #000000 !important;
   }
 }

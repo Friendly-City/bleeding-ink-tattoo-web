@@ -277,8 +277,6 @@ export default function CoverupReadinessChecker() {
 
       {/* Right: live assessment readout */}
       <div
-        aria-live="polite"
-        aria-atomic="true"
         style={{
           background: INK_BLACK,
           color: BONE_WHITE,
@@ -290,7 +288,8 @@ export default function CoverupReadinessChecker() {
           alignSelf: "stretch",
         }}
       >
-        <div>
+        {/* Concise aria-live region — verdict badge & headline only */}
+        <div aria-live="polite" aria-atomic="true">
           <span
             style={{
               display: "inline-block",

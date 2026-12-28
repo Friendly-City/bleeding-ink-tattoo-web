@@ -153,15 +153,15 @@ export default function AftercarePage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "baseline",
-            gap: 16,
-            flexWrap: "wrap",
+            gap: 12,
+            flexWrap: "nowrap",
           }}
         >
-          <div>
+          <div style={{ flex: "1 1 auto" }}>
             <div
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: "20pt",
+                fontSize: "15pt",
                 textTransform: "uppercase",
                 letterSpacing: "-0.01em",
                 lineHeight: 1,
@@ -175,7 +175,7 @@ export default function AftercarePage() {
               {SHOP.address.city}, {SHOP.address.state} {SHOP.address.zip}
             </div>
           </div>
-          <div style={{ textAlign: "right", fontSize: "9pt", lineHeight: 1.35 }}>
+          <div style={{ flexShrink: 0, textAlign: "right", fontSize: "9pt", lineHeight: 1.35 }}>
             <div>
               <strong>{SHOP.phone.display}</strong>
             </div>
