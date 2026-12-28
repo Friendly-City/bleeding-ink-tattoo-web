@@ -347,6 +347,14 @@ export default function ConsultationForm() {
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (step === 1) {
+      handleNextFromStep1();
+      return;
+    }
+    if (step === 2) {
+      handleNextFromStep2();
+      return;
+    }
     setResult(null);
 
     const err1 = validateStep1({
