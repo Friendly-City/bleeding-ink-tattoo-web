@@ -133,9 +133,9 @@ export default function PortfolioLightbox({
         if (delta > 50) goPrev();
         else if (delta < -50) goNext();
       }}
-      className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-canvas/90 p-4 backdrop-blur-2xl sm:p-6"
+      className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-canvas/90 p-4 backdrop-blur-2xl sm:p-6"
     >
-      <div className="relative grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-white/15 bg-surface text-ink-primary shadow-2xl lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="relative my-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-white/15 bg-surface text-ink-primary shadow-2xl lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         {/* Top-right counter + close controls */}
         <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
           <span className="rounded-full border border-white/30 bg-canvas/85 px-3 py-1.5 font-mono text-xs text-ink-primary backdrop-blur-md">
